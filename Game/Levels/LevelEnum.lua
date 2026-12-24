@@ -7,6 +7,7 @@ local LevelEnum = {
     SoldierDropBall = 4,
     PlayGround = 5,
     SoldierLoadCannon = 6,
-    TowerBlastFort = 7
+    TowerBlastFort = 7,
+    LevelSelector = 8
 }
 return LevelEnum

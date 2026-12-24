@@ -32,6 +32,10 @@ function LevelLoader:loadLevel(level)
         local TowerBlastFortLevel = require("Game.Levels.BlastFort.BlastFortLevel")
         TowerBlastFortLevel:load()
         currentLevel = TowerBlastFortLevel
+    elseif (level == LevelEnum.LevelSelector) then
+        local LevelSelector = require("Game.Levels.LevelSelector.LevelSelector")
+        LevelSelector:load()
+        currentLevel = LevelSelector
     else
         error("Unknown level: " .. tostring(level))
     end
