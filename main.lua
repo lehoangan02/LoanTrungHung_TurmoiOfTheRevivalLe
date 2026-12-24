@@ -3,7 +3,7 @@ local Main = {}
 BASE_W = 240
 BASE_H = 240
 
-function love.load()
+function love.load(args)
     love.window.setTitle("Turmoi of The Revival Le")
     love.window.setMode(BASE_W, BASE_H, { highdpi = true, resizable = true })
     
@@ -15,6 +15,11 @@ function love.load()
     
     Main.gameManager = GameManager.new()
     Main.gameManager:start()
+
+    -- "love . play balldrop", "love . test": see Tests/README.md
+    if args[1] then
+        require("Tests.Commands").run(args)
+    end
 end
 
 function love.resize(w, h)

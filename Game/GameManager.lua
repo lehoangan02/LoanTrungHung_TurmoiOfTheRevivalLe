@@ -50,6 +50,11 @@ function GameManager:update(dt)
 end
 
 function GameManager:loadLevel(levelEnum, transitionEnum)
+    -- A held button asks again every frame. Restarting the transition each time would never let it finish.
+    if TransitionManager.isTransitioning and TransitionManager.state == "out" and TransitionManager.nextLevel then
+        return
+    end
+
     transitionEnum = transitionEnum or TransitionEnum.Fade
     
     local typeStr = "fade"

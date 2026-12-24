@@ -4,8 +4,6 @@ local HoldTextButton = require("Game.UI.Button.HoldTextButton")
 local LevelCard = setmetatable({}, HoldTextButton)
 LevelCard.__index = LevelCard
 
-local InputManager = require("Game.Input.InputManager")
-
 LevelCard.WIDTH = 64
 LevelCard.HEIGHT = 48
 
@@ -15,17 +13,7 @@ function LevelCard:new(title, frameImage, thumbnailImage, thumbnailQuad, onCompl
     instance.frameImage = frameImage
     instance.thumbnailImage = thumbnailImage
     instance.thumbnailQuad = thumbnailQuad
-    instance.armed = false
     return instance
-end
-
-function LevelCard:update(dt)
-    -- The hold that opened this screen must be released before it can pick a card
-    if not self.armed then
-        self.armed = not InputManager:isLeftRudderPressed()
-        return
-    end
-    HoldTextButton.update(self, dt)
 end
 
 function LevelCard:draw(scale, offsetX, offsetY)

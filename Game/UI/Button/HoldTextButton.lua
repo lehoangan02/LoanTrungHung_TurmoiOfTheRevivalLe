@@ -16,10 +16,17 @@ function HoldTextButton:new(x, y , width, height, onComplete, color, text)
     instance.centerY = y + height / 2
     instance.text = text or ""
     instance.infocus = false
+    instance.armed = false
     return instance
 end
 
 function HoldTextButton:update(dt)
+    -- A hold that started before this button appeared must be released before it counts
+    if not self.armed then
+        self.armed = not InputManager:isLeftRudderPressed()
+        return
+    end
+
     local isHeld = self.infocus and InputManager:isLeftRudderPressed()
     local SPEED = 230
     local DECAY_SPEED = 20

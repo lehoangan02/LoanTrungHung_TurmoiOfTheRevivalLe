@@ -1,0 +1,129 @@
+-- Command line for jumping to and testing parts of the game. See Tests/README.md.
+local Commands = {}
+
+local Driver = require("Tests.Driver")
+local parts = require("Tests.Parts")
+
+local realPrint = print
+
+local function findPart(name)
+    for _, part in ipairs(parts) do
+        if part.name == name then return part end
+    end
+end
+
+local function usage(problem)
+    if problem then realPrint(problem .. "\n") end
+    realPrint("love . play <part>            play from that part")
+    realPrint("love . test [part ...]        run the automatic tests (all of them, or just these)")
+    realPrint("love . shot <part> [seconds]  save a picture of that part, optionally some seconds in")
+    realPrint("\nParts:")
+    for _, part in ipairs(parts) do
+        realPrint(string.format("  %-16s %s", part.name, part.about))
+    end
+end
+
+local function openPart(part)
+    Driver.takeControls()
+    Driver.openLevel(part.level)
+    if part.setup then part.setup() end
+end
+
+local function play(part)
+    openPart(part)
+    Driver.releaseControls()
+    love.timer.step() -- do not count the skipped time as one long frame
+end
+
+local function shot(part, seconds)
+    love.window.setMode(480, 480, { vsync = 0 })
+    love.resize(480, 480)
+    openPart(part)
+    Driver.wait(seconds)
+    local file = part.name .. ".png"
+    love.graphics.captureScreenshot(function(image)
+        image:encode("png", file)
+        realPrint("Saved " .. love.filesystem.getSaveDirectory() .. "/" .. file)
+        love.event.quit(0)
+    end)
+end
+
+-- Test files are Tests/Cases/<name>.lua and return { { "what it checks", function }, ... }
+local function test(names)
+    if #names == 0 then
+        for _, file in ipairs(love.filesystem.getDirectoryItems("Tests/Cases")) do
+            local name = file:match("^(.+)%.lua$")
+            if name then table.insert(names, name) end
+        end
+    end
+
+    love.window.setMode(BASE_W, BASE_H, { vsync = 0 })
+    love.resize(BASE_W, BASE_H)
+    Driver.takeControls()
+
+    local passed, failed = 0, 0
+    for _, name in ipairs(names) do
+        for _, case in ipairs(require("Tests.Cases." .. name)) do
+            local description, run = case[1], case[2]
+            local log = {}
+            print = function(...)
+                local line = {}
+                for i = 1, select("#", ...) do line[i] = tostring((select(i, ...))) end
+                table.insert(log, table.concat(line, "\t"))
+            end
+            math.randomseed(1)
+            love.math.setRandomSeed(1)
+            local ok, message = xpcall(run, debug.traceback)
+            print = realPrint
+
+            if ok then
+                passed = passed + 1
+                realPrint("PASS  " .. name .. ": " .. description)
+            else
+                failed = failed + 1
+                realPrint("FAIL  " .. name .. ": " .. description)
+                realPrint(message)
+                realPrint("Last game output:")
+                for i = math.max(1, #log - 9), #log do realPrint("  " .. log[i]) end
+            end
+        end
+    end
+    realPrint(string.format("\n%d passed, %d failed", passed, failed))
+    love.event.quit(failed == 0 and 0 or 1)
+end
+
+function Commands.run(args)
+    io.stdout:setvbuf("line")
+    local command, name = args[1], args[2]
+
+    if command == "test" then
+        local names = { unpack(args, 2) }
+        for _, testName in ipairs(names) do
+            if not love.filesystem.getInfo("Tests/Cases/" .. testName .. ".lua") then
+                realPrint("No tests called '" .. testName .. "'. Test files are in Tests/Cases.")
+                love.event.quit(1)
+                return
+            end
+        end
+        test(names)
+        return
+    end
+
+    if command ~= "play" and command ~= "shot" then
+        usage(command ~= "help" and "Unknown command '" .. command .. "'")
+        love.event.quit(command == "help" and 0 or 1)
+        return
+    end
+
+    local part = name and findPart(name)
+    if not part then
+        usage(name and "Unknown part '" .. name .. "'" or "Which part?")
+        love.event.quit(1)
+    elseif command == "play" then
+        play(part)
+    else
+        shot(part, tonumber(args[3]) or 0)
+    end
+end
+
+return Commands

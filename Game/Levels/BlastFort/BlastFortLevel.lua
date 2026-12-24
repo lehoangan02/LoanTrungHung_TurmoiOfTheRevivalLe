@@ -144,13 +144,17 @@ function BlastFortLevel:load()
         if other.isBall then
             print("Ball hit the ground")
             other.parent.to_explode = true
-            BlastFortLevel.controlBooleans.displayTrajectoryVisualization = false
-            
-            if not BlastFortLevel.isWon and not BlastFortLevel.isLost then
-                BlastFortLevel.isLost = true
-                BlastFortLevel.lostScreen:trigger("You Missed!", "Retry")
-            end
+            BlastFortLevel:miss()
         end
+    end
+end
+
+function BlastFortLevel:miss()
+    BlastFortLevel.controlBooleans.displayTrajectoryVisualization = false
+
+    if not BlastFortLevel.isWon and not BlastFortLevel.isLost then
+        BlastFortLevel.isLost = true
+        BlastFortLevel.lostScreen:trigger("You Missed!", "Retry")
     end
 end
 
@@ -185,6 +189,13 @@ function BlastFortLevel:update(dt)
     end
 
     BlastFortLevel.world:update(dt)
+
+    -- A ball that flies past the fort never touches the ground, so it counts as a miss here
+    local ball = BlastFortLevel.cannonBall
+    if ball.collider and ball:getPosition() > BASE_W + ball.radius then
+        ball:deactivate()
+        BlastFortLevel:miss()
+    end
 
     if BlastFortLevel.shakeTime > 0 then
         BlastFortLevel.shakeTime = BlastFortLevel.shakeTime - dt
