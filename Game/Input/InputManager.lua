@@ -97,6 +97,11 @@ function InputManager:isEventKY040LeftTurned()
     return KY040:isEventPressed("ENCODER_LEFT")
 end
 
+-- Knob clicks this frame: right is positive, left is negative
+function InputManager:getKnobClicks()
+    return KY040:getCount("ENCODER_RIGHT") - KY040:getCount("ENCODER_LEFT")
+end
+
 function InputManager:getLeftStickRotation()
     return controller:leftStickRotation()
 end

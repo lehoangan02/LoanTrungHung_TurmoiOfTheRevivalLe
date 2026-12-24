@@ -9,6 +9,8 @@ KY040.udp:setsockname("127.0.0.1", 5005)
 
 -- State of encoder/buttons
 KY040.state = {}
+-- How many times each event arrived this frame. Fast turns send several clicks at once.
+KY040.counts = {}
 
 -- Update state from incoming UDP events
 function KY040:update()
@@ -16,6 +18,7 @@ function KY040:update()
     for k,_ in pairs(self.state) do
         self.state[k] = false
     end
+    self.counts = {}
 
     while true do
         local data, err = self.udp:receive()
@@ -23,12 +26,17 @@ function KY040:update()
 
         -- Dynamically set the event to true
         self.state[data] = true
+        self.counts[data] = (self.counts[data] or 0) + 1
     end
 end
 
 -- Check if a specific event is pressed
 function KY040:isEventPressed(eventName)
     return self.state[eventName] or false
+end
+
+function KY040:getCount(eventName)
+    return self.counts[eventName] or 0
 end
 
 function KY040:close()

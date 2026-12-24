@@ -79,24 +79,58 @@ function Blocker.new(world, gameMap, visualLayerName, colliderLayerName, machine
     self.wireAnchorX = wireAnchorX
     self.wireAnchorY = wireAnchorY
 
-    local wireAnchorBody = love.physics.newBody(world._world, wireAnchorX, wireAnchorY, "static")
+    self.wireAnchorBody = love.physics.newBody(world._world, wireAnchorX, wireAnchorY, "static")
     
     local blockerLeftEdgeX = startX - (obj.width / 2)
     self.wireMaxLength = blockerLeftEdgeX - wireAnchorX
 
-    self.wireJoint = love.physics.newRopeJoint(
-        wireAnchorBody, 
-        self.blocker.body, 
-        wireAnchorX, wireAnchorY,
-        blockerLeftEdgeX, startY,
-        self.wireMaxLength
-    )
+    self:attachWire()
 
     self.springBody = love.physics.newBody(world._world, 0, 0, "static")
 
     self.isWireCut = false
 
     return self
+end
+
+function Blocker:attachWire()
+    local x, y = self.blocker:getPosition()
+    self.wireJoint = love.physics.newRopeJoint(
+        self.wireAnchorBody,
+        self.blocker.body,
+        self.wireAnchorX, self.wireAnchorY,
+        x - self.obj.width / 2, y,
+        self.wireMaxLength
+    )
+end
+
+local function copyRope(rope)
+    local copy = { segLen = rope.segLen, nodes = {} }
+    for i, node in ipairs(rope.nodes) do
+        copy.nodes[i] = { x = node.x, y = node.y, oldx = node.oldx, oldy = node.oldy }
+    end
+    return copy
+end
+
+-- The wire's state, for rewinding. The blocker's body is saved with the level's other colliders.
+function Blocker:save()
+    if not self.isWireCut then return { isWireCut = false } end
+    return { isWireCut = true, rope1 = copyRope(self.rope1), rope2 = copyRope(self.rope2) }
+end
+
+-- Call after the blocker's body is back in place
+function Blocker:restore(saved)
+    if saved.isWireCut then
+        if self.wireJoint then
+            self.wireJoint:destroy()
+            self.wireJoint = nil
+        end
+        self.rope1, self.rope2 = copyRope(saved.rope1), copyRope(saved.rope2)
+    elseif not self.wireJoint then
+        self:attachWire()
+    end
+    self.isWireCut = saved.isWireCut
+    self:followBody()
 end
 
 function Blocker:cutWire(x, y)
@@ -130,6 +164,30 @@ function Blocker:cutWire(x, y)
     self.rope2 = buildRope(leftEdgeX, currentY, x, y)
 end
 
+-- Move the picture and the spring to where the blocker's body is
+function Blocker:followBody()
+    local currentX, currentY = self.blocker:getPosition()
+    self.visualLayer.x = currentX - self.blockerStartPosition.x
+    self.visualLayer.y = currentY - self.blockerStartPosition.y
+
+    local rightEdgeX = currentX + (self.obj.width / 2)
+    local springWidth = self.anchorX - rightEdgeX
+
+    if self.springFixture then
+        self.springFixture:destroy()
+        self.springFixture = nil
+    end
+
+    if springWidth > 2 then 
+        local centerX = rightEdgeX + (springWidth / 2)
+        local springHeight = self.springImage:getHeight()
+
+        local shape = love.physics.newRectangleShape(centerX, self.anchorY, springWidth, springHeight)
+        self.springFixture = love.physics.newFixture(self.springBody, shape)
+        self.springFixture:setGroupIndex(-self.machineID)
+    end
+end
+
 function Blocker:update(dt)
     if self.blocker and self.visualLayer then
         local currentX, currentY = self.blocker:getPosition()
@@ -141,25 +199,7 @@ function Blocker:update(dt)
         local forceX = -stiffness * diffX - damping * velX
         self.blocker:applyForce(forceX, 0)
 
-        self.visualLayer.x = diffX
-        self.visualLayer.y = currentY - self.blockerStartPosition.y
-
-        local rightEdgeX = currentX + (self.obj.width / 2)
-        local springWidth = self.anchorX - rightEdgeX
-
-        if self.springFixture then
-            self.springFixture:destroy()
-            self.springFixture = nil
-        end
-
-        if springWidth > 2 then 
-            local centerX = rightEdgeX + (springWidth / 2)
-            local springHeight = self.springImage:getHeight()
-
-            local shape = love.physics.newRectangleShape(centerX, self.anchorY, springWidth, springHeight)
-            self.springFixture = love.physics.newFixture(self.springBody, shape)
-            self.springFixture:setGroupIndex(-self.machineID)
-        end
+        self:followBody()
 
         if self.isWireCut then
             -- Fetch the dynamic rotating gravity directly from the Box2D world

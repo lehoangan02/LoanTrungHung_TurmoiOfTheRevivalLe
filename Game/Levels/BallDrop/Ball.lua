@@ -27,6 +27,10 @@ function Ball.new(world, x, y)
     instance.ballCollider:setLinearVelocity(0, 100)
     
     instance.ballCollider.ball = instance
+    -- The collider stays after an explosion so time can be wound back, but must not be seen
+    instance.ballCollider.draw = function(collider)
+        if not instance.exploded then collider:__draw__() end
+    end
     
     local BallDropLevel = require("Game.Levels.BallDrop.BallDropLevel")
     instance.ballCollider.fixture:setCategory(BallDropLevel.CATEGORY_BALL)
@@ -63,16 +67,7 @@ function Ball.new(world, x, y)
                 anim = anim
             })
             
-            if BallDropLevel.gameMap.layers["Stars"] then
-                for idx, tObj in pairs(BallDropLevel.gameMap.layers["Stars"].objects) do
-                    if tObj == other.tiledObject then
-                        table.remove(BallDropLevel.gameMap.layers["Stars"].objects, idx)
-                        break
-                    end
-                end
-            end
-            other:destroy()
-            BallDropLevel.starsCollected = (BallDropLevel.starsCollected or 0) + 1
+            BallDropLevel:collectStar(other.tiledObject)
         end
     end
     
@@ -92,8 +87,14 @@ function Ball:explode()
         self.exploded = true
         self.explodeAnimation:gotoFrame(1)
         self.explodeAnimation:resume()
-        self.ballCollider:destroy()
     end
+end
+
+-- Undo an explosion. The level puts the collider back where it was first.
+function Ball:revive(rotation)
+    self.exploded = false
+    self.ballRotation = rotation
+    self.ballX, self.ballY = self.ballCollider:getPosition()
 end
 
 function Ball:rotateBall(dt, world)

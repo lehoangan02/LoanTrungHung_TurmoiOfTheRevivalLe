@@ -1,6 +1,6 @@
 # Ball Drop is less fun to play than Lost Your Marbles
 
-**Status:** open, nothing fixed yet
+**Status:** open. Crank rewind is built; the other fixes are not.
 **Written:** 25 December 2026, against commit `f37b9c9`
 
 Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost Your Marbles* on the Playdate (see the [References board](https://app.milanote.com/1VA33K14Vt3ue4/references)). Ours is less pleasant to play. The two biggest causes are **the camera, which lags behind the ball**, and **the knob, which turns the world unevenly**.
@@ -12,21 +12,21 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 - **Lost Your Marbles:** the marble stays at one spot on screen during play, and the world turns around it.
 - **Ball Drop:** in a straight fall, the ball left the 240×240 screen after 1.4 seconds.
 - **Cause:** each second the camera closes only about 10% of the sideways gap and 50–80% of the vertical gap. It also follows the level's own up and down rather than the screen's, so once the world is turned on its side, the ball falls in the direction the camera follows most slowly.
-- **Code:** [`trackBall`](../../Game/Levels/BallDrop/BallDropLevel.lua#L331)
+- **Code:** [`trackBall`](../../Game/Levels/BallDrop/BallDropLevel.lua#L414)
 
 ### 2. The knob turns the world unevenly
 
 - **Lost Your Marbles:** reviewers call the crank [natural](https://thegamehoard.com/2023/11/10/lost-your-marbles-playdate/) and say controlling it [feels amazing](https://www.pockettactics.com/playdate/review).
 - **Ball Drop:** one click turns the world 4.3° at 60 fps, but 8.6° at 30 fps.
-- **Cause 1:** the turn is multiplied by the frame time, so it depends on how fast the game is running: [`CaluclateCrankValue`](../../Game/Input/InputManager.lua#L170).
-- **Cause 2:** the input code only remembers that a click happened, not how many. Several clicks in one frame count as one, so fast turns get lost: [`KY040:update`](../../Game/Input/KY040.lua#L14).
-- **Related:** `J` and `K` are added twice, once directly and once through the crank value, so they turn the world at about 155° per second: [`controlEnvironment`](../../Game/Levels/BallDrop/BallDropLevel.lua#L373).
+- **Cause 1:** the turn is multiplied by the frame time, so it depends on how fast the game is running: [`CaluclateCrankValue`](../../Game/Input/InputManager.lua#L175).
+- **Cause 2:** the crank value only uses that a click happened, not how many. Several clicks in one frame count as one, so fast turns get lost: [`KY040:update`](../../Game/Input/KY040.lua#L16).
+- **Related:** `J` and `K` are added twice, once directly and once through the crank value, so they turn the world at about 155° per second: [`controlEnvironment`](../../Game/Levels/BallDrop/BallDropLevel.lua#L456).
 
 ### 3. One mistake costs the whole level
 
 - **Lost Your Marbles:** the reviews mention no way to die. A bad roll gives a different answer and the story carries on.
 - **Ball Drop:** touching one spike explodes the ball and sends you back to the top. It takes about 4 seconds to play again: 0.8 for the explosion, then 3.0 to hold Retry and sit through the loading screen.
-- **Code:** [`Ball.lua`](../../Game/Levels/BallDrop/Ball.lua#L35), [Retry](../../Game/Levels/BallDrop/BallDropLevel.lua#L159)
+- **Now:** the crank rewinds time instead (see [Crank rewind](#crank-rewind)).
 
 ### 4. Nothing shows where to go
 
@@ -45,20 +45,35 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 
 ### Smaller things
 
-- The [collision outlines](../../Game/Levels/BallDrop/BallDropLevel.lua#L423) and [FPS counter](../../Game/Levels/BallDrop/BallDropLevel.lua#L453) are still drawn over the art.
-- Pressing `F` [blows up the ball](../../Game/Levels/BallDrop/BallDropLevel.lua#L229), which looks like a leftover test key.
+- The [collision outlines](../../Game/Levels/BallDrop/BallDropLevel.lua#L506) and [FPS counter](../../Game/Levels/BallDrop/BallDropLevel.lua#L536) are still drawn over the art.
+- Pressing `F` [blows up the ball](../../Game/Levels/BallDrop/BallDropLevel.lua#L288), which looks like a leftover test key.
 
 ## Suggested fixes, in order
 
 - [ ] Lock the camera to the ball.
 - [ ] Turn the world by a fixed angle per knob click, and count every click.
-- [ ] Restart from a checkpoint, without the loading screen.
+- [x] Let the player rewind time with the crank after dying, instead of restarting the level (see below).
 - [ ] Add an arrow pointing to the exit.
 - [ ] Add a small shake, particles and sound when the ball hits something.
 - [ ] Fill or shorten the empty stretches, and swap some flat platforms for slopes.
 - [ ] Remove the collision outlines, FPS counter and `F` key.
 
 The first two are small code changes and should help the most. The spikes are worth keeping: they set this level apart from Lost Your Marbles, and will feel fairer once the player can see what is coming.
+
+### Crank rewind
+
+This is the original plan for the level, from the [Details board](https://app.milanote.com/1VCfQu1YFUGz4N/details): "If you die you use the crank to rewind in time." *Battleship Godios* on the References board does the same. It replaces the restart in problem 3, so a mistake costs a few seconds instead of the whole level, and the crank gets a second use.
+
+How it works now ([`Rewind.lua`](../../Game/Levels/BallDrop/Rewind.lua)):
+
+1. The ball explodes and everything stops. "You Lost!" no longer appears.
+2. Turning the crank left (or holding `J`) winds time back, up to 5 seconds before the explosion. Right (or `K`) goes forward again.
+3. Pushing the knob (or `F`) carries on from the moment on screen, once it is at least half a second back.
+4. `Down` opens the old banner with Retry and Main Menu.
+
+There is no limit on how often the player can rewind. Stars collected after the chosen moment go back to where they were. The hinges, lever, spike block, blocker and cut wire rewind along with the ball.
+
+The distances and speeds are the numbers at the top of `Rewind.lua`. They were chosen without trying a real knob, so expect to adjust them.
 
 ## How this was checked
 

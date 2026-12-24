@@ -27,6 +27,13 @@ return {
     { name = "balldrop", about = "Ball drop, from the top", level = "BallDrop" },
     { name = "balldrop-lever", about = "Ball drop, above the lever and spike block", level = "BallDrop",
         setup = function() moveBall(40, 1215) end },
+    { name = "balldrop-rewind", about = "Ball drop, just exploded and ready to rewind", level = "BallDrop",
+        setup = function()
+            local level = Driver.level("BallDrop")
+            Driver.wait(3)
+            level.ball:explode()
+            Driver.waitUntil("rewinding to start", 3, function() return level.rewind.active end)
+        end },
     { name = "balldrop-end", about = "Ball drop, falling to the finish", level = "BallDrop",
         setup = function() moveBall(120, 1450) end },
     { name = "loadcannon", about = "Soldier loads the cannon", level = "SoldierLoadCannon" },

@@ -8,6 +8,7 @@ local TiledUtils = require "Game.Custom.TiledUtility"
 local ResizeWindowTransform = require("Game.Custom.ResizeWindowTransform")
 local Blocker = require "Game.Levels.BallDrop.Blocker"
 local Lever = require "Game.Levels.BallDrop.Lever"
+local Rewind = require "Game.Levels.BallDrop.Rewind"
 
 function BallDropLevel:load()
 
@@ -84,16 +85,11 @@ function BallDropLevel:load()
 
     BallDropLevel.blocker = Blocker.new(BallDropLevel.world, BallDropLevel.gameMap, "Blocker", "BlockerCollidable", 1)
 
-    BallDropLevel.stars = {}
+    BallDropLevel.starColliders = {}
+    BallDropLevel.starOrder = {}
     if BallDropLevel.gameMap.layers["Stars"] then
         for i, obj in pairs(BallDropLevel.gameMap.layers["Stars"].objects) do
-            local star = BallDropLevel.world:newCollider("Rectangle", {obj.x + obj.width/2, obj.y + obj.height/2, obj.width, obj.height})
-            star:setType("static")
-            star.fixture:setCategory(BallDropLevel.CATEGORY_STARS)
-            star.fixture:setSensor(true) 
-            star.tiledObject = obj
-            star.isStar = true
-            table.insert(BallDropLevel.stars, star)
+            BallDropLevel:addStarCollider(obj)
         end
     end
     BallDropLevel.starActivateAnimation = require("Game.Levels.StarAnimation").new()
@@ -162,10 +158,68 @@ function BallDropLevel:load()
         GameManager:loadLevel(LevelEnum.BallDrop)
     end)
     BallDropLevel.isLost = false
+
+    BallDropLevel.rewind = Rewind.new(BallDropLevel, {
+        BallDropLevel.ball.ballCollider,
+        BallDropLevel.hinge1.leafCollider,
+        BallDropLevel.hinge2.leafCollider,
+        BallDropLevel.hinge3.leafCollider,
+        BallDropLevel.hinge4.leafCollider,
+        BallDropLevel.blocker.blocker,
+        BallDropLevel.lever1.lever,
+        BallDropLevel.lever1.spike,
+        BallDropLevel.spikeBlockCollider,
+    })
     
     print("Total magnets found: " .. #BallDropLevel.magnets)
     print("Spike block starts at: " .. BallDropLevel.spikeBlockInitPosition.x .. ", " .. BallDropLevel.spikeBlockInitPosition.y)
 
+end
+
+function BallDropLevel:addStarCollider(obj)
+    local star = BallDropLevel.world:newCollider("Rectangle", {obj.x + obj.width/2, obj.y + obj.height/2, obj.width, obj.height})
+    star:setType("static")
+    star.fixture:setCategory(BallDropLevel.CATEGORY_STARS)
+    star.fixture:setSensor(true) 
+    star.tiledObject = obj
+    star.isStar = true
+    BallDropLevel.starColliders[obj] = star
+end
+
+local function takeStar(obj)
+    local objects = BallDropLevel.gameMap.layers["Stars"].objects
+    for i, other in ipairs(objects) do
+        if other == obj then
+            table.remove(objects, i)
+            break
+        end
+    end
+    BallDropLevel.starColliders[obj]:destroy()
+    BallDropLevel.starColliders[obj] = nil
+end
+
+function BallDropLevel:collectStar(obj)
+    takeStar(obj)
+    BallDropLevel.starsCollected = BallDropLevel.starsCollected + 1
+    BallDropLevel.starOrder[BallDropLevel.starsCollected] = obj
+end
+
+-- For rewinding: put stars back, or take them again, until `count` are collected
+function BallDropLevel:setStarsCollected(count)
+    if BallDropLevel.starsCollected > count then
+        BallDropLevel.starTrails = {}
+        BallDropLevel.starActivateAnimation.jobList = {}
+    end
+    while BallDropLevel.starsCollected > count do
+        local obj = BallDropLevel.starOrder[BallDropLevel.starsCollected]
+        table.insert(BallDropLevel.gameMap.layers["Stars"].objects, obj)
+        BallDropLevel:addStarCollider(obj)
+        BallDropLevel.starsCollected = BallDropLevel.starsCollected - 1
+    end
+    while BallDropLevel.starsCollected < count do
+        BallDropLevel.starsCollected = BallDropLevel.starsCollected + 1
+        takeStar(BallDropLevel.starOrder[BallDropLevel.starsCollected])
+    end
 end
 
 local function getDistanceToSegment(px, py, x1, y1, x2, y2)
@@ -210,6 +264,11 @@ function BallDropLevel:update(dt)
     if not BallDropLevel.loadScreen:isDone() then
         BallDropLevel.loadScreen:update(dt)
         return -1
+    end
+
+    if BallDropLevel:isStopped() then
+        BallDropLevel:updateStopped(dt)
+        return LevelEnum.Nothing
     end
 
     BallDropLevel:adjustGravity()
@@ -311,15 +370,39 @@ function BallDropLevel:update(dt)
             return LevelEnum.SoldierLoadCannon
         end
     end
-    
-    if BallDropLevel.isLost then
-        BallDropLevel.lostScreen:update(dt)
-    elseif BallDropLevel.ball.exploded and BallDropLevel.ball.explodeAnimation.status == 'paused' then
-        BallDropLevel.isLost = true
-        BallDropLevel.lostScreen:trigger("You Lost!", "Retry")
+
+    if not BallDropLevel.ball.exploded then
+        BallDropLevel.rewind:record(dt)
     end
 
     return LevelEnum.Nothing
+end
+
+-- After an explosion nothing moves until the player winds time back or leaves
+function BallDropLevel:isStopped()
+    if BallDropLevel.success then return false end
+    return BallDropLevel.ball.exploded or BallDropLevel.rewind.active or BallDropLevel.isLost
+end
+
+function BallDropLevel:updateStopped(dt)
+    local InputManager = require("Game.Input.InputManager")
+    local rewind = BallDropLevel.rewind
+    if BallDropLevel.isLost then
+        BallDropLevel.lostScreen:update(dt)
+    elseif rewind.active then
+        if InputManager:isEventDownKeyPressed() then
+            rewind.active = false
+            BallDropLevel.isLost = true
+            BallDropLevel.lostScreen:trigger("You Lost!", "Retry")
+        else
+            rewind:update()
+        end
+    else
+        BallDropLevel.ball.explodeAnimation:update(dt)
+        if BallDropLevel.ball.explodeAnimation.status == 'paused' then
+            rewind:begin()
+        end
+    end
 end
 
 function BallDropLevel:adjustGravity()
@@ -484,6 +567,10 @@ function BallDropLevel:draw(windowWidth, windowHeight)
     love.graphics.pop()
     love.graphics.pop()
     
+    if BallDropLevel.rewind.active then
+        BallDropLevel.rewind:draw(scale, offsetX, offsetY)
+    end
+
     if BallDropLevel.isLost and BallDropLevel.lostScreen then
         love.graphics.push()
         love.graphics.origin()
