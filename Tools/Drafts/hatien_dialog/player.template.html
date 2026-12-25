@@ -30,28 +30,56 @@ for(const k in MAPS){ready[k]=new Promise(r=>$(k).onload=r);$(k).srcdoc=MAPS[k]}
 const HEADS={'Nguyễn Ánh':[1072,285,225],'Trị':[1250,368,220]},SEAL={'Nguyễn Ánh':'#3f7a3a','Châu Văn Tiếp':'#3f7a3a','Rama I':'#27408b','Nguyễn Huệ':'#a8322a'};
 const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`};addEventListener('resize',fit);fit();
 let i=0,typing=0,moving=0;
-// after each draw: give unit names a plate, and slide any name that would land on a unit, a town or another name
+// After each draw: give unit names a plate and keep names from landing on each other. Who gives way:
+//   0 the armies of the story   may slide to a free spot, always shown
+//   1 tactics and MINOR armies  ride beside their boats or guns, and fade out when something is in the way
+//   2 places the line says      chosen first among places, and may sit farther out
+//   3 other places              take one spot per line, clear of everywhere the armies will go in it
+//   4 places no line is about   the same, chosen last
+// Nothing pops in and out: a tactic that gave way stays off until the next line, and returns only when the armies stop.
 const AT=[[0,0],[0,-30],[0,30],[1,0],[-1,0],[0,56],[0,-56],[1,30],[-1,30],[1,-30],[-1,-30],[0,84],[0,-84],[1.6,0],[-1.6,0]];
-const stuck={region:{},battle:{}},shown={region:{},battle:{}};let drawn=0;
+const MINOR=['In the creek','Behind the island','Guns','Siamese fleet'],FAR=[[0,120],[0,-120],[2.4,0],[-2.4,0],[1.6,60],[-1.6,60],[1.6,-60],[-1.6,-60]],LAST=['Mỹ Tho','Gia Định'];
+const named=e=>new RegExp(`(?<!\\p{L})${e.textContent}(?!\\p{L})`,'u').test(LINES[i].text);
+const rank=e=>e.classList.contains('isle')?0:e.classList.contains('u')?+MINOR.includes(e.textContent):named(e)?2:LAST.includes(e.textContent)?4:3;
+const stuck={region:{},battle:{}},shown={region:{},battle:{}},gave=new Set();let drawn=0,settled=true,sweep=[];
 function tidy(k){const d=$(k).contentDocument,svg=d.getElementById('map'),sc=svg.getScreenCTM().a,box=e=>e.getBoundingClientRect(),vb=box(svg);
- const hit=(a,b)=>a.left<b.right+2&&a.right>b.left-2&&a.top<b.bottom+2&&a.bottom>b.top-2;
- const taken=[...d.querySelectorAll('#uni > *, #fix > *')].map(box);
- const texts=[...d.querySelectorAll('#lab text')].sort((a,b)=>(b.textContent==='Guns')-(a.textContent==='Guns')||b.classList.contains('u')-a.classList.contains('u'));
+ const hit=(a,b,m=0)=>a.left-m<b.right+2&&a.right+m>b.left-2&&a.top-m<b.bottom+2&&a.bottom+m>b.top-2;
+ const marks=[...d.querySelectorAll('#fix > *')].map(box),taken=[...d.querySelectorAll('#uni > *')].map(box).concat(marks),words=marks.slice();
+ const texts=[...d.querySelectorAll('#lab text')].sort((a,b)=>rank(a)-rank(b));
  const seen={},now_=performance.now(),ease=1-Math.exp(-Math.min(100,now_-drawn)/140);drawn=now_;
- for(const e of texts){const unit=e.classList.contains('u'),r=box(e),pad=unit?5:0,w=r.width+2*pad,key=e.textContent+(seen[e.textContent]=(seen[e.textContent]||0)+1);
-  const spot=([x,y])=>{const dx=x*w*.62*(1),dy=y*sc,l=r.left-pad+dx,t=r.top+dy;return{dx,dy,left:l,right:l+w,top:t,bottom:t+r.height}};
-  const free=q=>{const s=spot(q);return s.left>=vb.left&&s.right<=vb.right&&s.top>=vb.top&&s.bottom<=vb.bottom&&!taken.some(o=>hit(s,o))};
-  const fixed=e.classList.contains('isle'),old=stuck[k][key],clear=q=>{const s=spot(q),m=14;return free(q)&&!taken.some(o=>hit({left:s.left-m,right:s.right+m,top:s.top-m,bottom:s.bottom+m},o))},
-    q=fixed?AT[0]:(!old||!free(old))?AT.find(free)||AT[0]:(old!==AT[0]&&clear(AT[0]))?AT[0]:old;
-  stuck[k][key]=q;const s=spot(q);taken.push(s);
-  const to=[s.dx/sc,s.dy/sc],was=shown[k][key]||to,at_=was.map((v,j)=>v+(to[j]-v)*ease);shown[k][key]=at_;const move=`translate(${at_[0]},${at_[1]})`;e.setAttribute('transform',move);
+ for(const e of texts){const unit=e.classList.contains('u'),level=rank(e),r=box(e),pad=unit?5:0,w=r.width+2*pad,key=e.textContent+(seen[e.textContent]=(seen[e.textContent]||0)+1);
+  const spot=([x,y])=>{const dx=x*w*.62,dy=y*sc,l=r.left-pad+dx,t=r.top+dy;return{dx,dy,left:l,right:l+w,top:t,bottom:t+r.height}};
+  const inside=s=>s.left>=vb.left&&s.right<=vb.right&&s.top>=vb.top&&s.bottom<=vb.bottom;
+  const free=(q,m=0,from=taken)=>{const s=spot(q);return inside(s)&&!from.some(o=>hit(s,o,m))};
+  const was=shown[k][key],old=stuck[k][key];let q=AT[0],on=1;
+  if(e.classList.contains('isle')){}
+  else if(!level){q=(!old||!free(old))?AT.find(x=>free(x))||AT[0]:(old!==AT[0]&&free(AT[0],14))?AT[0]:old}
+  else if(unit){q=was?.on&&old?old:AT.slice(0,9).find(x=>free(x))||AT[0];
+   const room=free(q);if(!room&&was?.on)gave.add(k+key);
+   on=+(room&&!gave.has(k+key)&&(!was||!!was.on||settled))}
+  else if(level===2){                        // said in this line: stays while armies pass under it, gives way to words only
+   const spots=AT.concat(FAR),open_=x=>free(x),shownNow=was?.on&&old;
+   q=shownNow?(open_(old)?old:spots.find(open_)||(free(old,0,words)?old:spots.find(x=>free(x,0,words)))||old):(settled&&spots.find(open_))||AT[0];
+   on=+(shownNow?free(q,0,words):settled&&open_(q))}
+  else{const all=taken.concat(sweep),ok=x=>free(x,0,all),now2=old&&ok(old)?old:AT.slice(0,9).find(ok);
+   q=now2||old||AT[0];on=+!!(now2&&!gave.has(k+key));if(!on&&was?.on)gave.add(k+key)}
+  stuck[k][key]=q;
+  const s=spot(q);if(on)taken.push(s),words.push(s);
+  const to=[s.dx/sc,s.dy/sc,on],v=was?was.v.map((x,j)=>x+(to[j]-x)*ease):to;shown[k][key]={v,on};
+  const move=`translate(${v[0]},${v[1]})`;e.setAttribute('transform',move);e.style.opacity=v[2];
   if(unit){const b=e.getBBox(),p=d.createElementNS('http://www.w3.org/2000/svg','rect');
-   for(const[n,v]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:4,fill:'#f8f1de',stroke:e.style.fill,'stroke-width':2.5,transform:move,opacity:e.style.opacity||1}))p.setAttribute(n,v);e.before(p)}}}
+   for(const[n,x]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:4,fill:'#f8f1de',stroke:e.style.fill,'stroke-width':2.5,transform:move,opacity:v[2]}))p.setAttribute(n,x);e.before(p)}}}
 const setMap=(k,t)=>{const d=$(k).contentDocument,r=d.getElementById('t');now[k]=t;r.value=t;r.dispatchEvent(new d.defaultView.Event('input'));tidy(k);$('when').textContent=d.getElementById('clock').textContent};
+// everything the armies and their names will cover between two moments, so a place can stay out of the way from the start
+function path(k,from,to){const d=$(k).contentDocument,r=d.getElementById('t'),out=[];
+ for(let j=0;j<=16;j++){r.value=from+(to-from)*j/16;r.dispatchEvent(new d.defaultView.Event('input'));
+  for(const e of d.querySelectorAll('#uni > *, #lab text.u'))out.push(e.getBoundingClientRect())}
+ return out}
 function glide(k,to){cancelAnimationFrame(moving);const from=now[k],t0=performance.now(),ms=Math.min(3200,2200*Math.abs(to-from)+200);
- const step=n=>{const p=Math.max(0,Math.min(1,(n-t0)/ms));setMap(k,from+(to-from)*p);if(n-t0<ms+700)moving=requestAnimationFrame(step)};moving=requestAnimationFrame(step)}
+ sweep=path(k,from,to);setMap(k,from);
+ const step=n=>{const p=Math.max(0,Math.min(1,(n-t0)/ms));settled=p===1;setMap(k,from+(to-from)*p);if(n-t0<ms+700)moving=requestAnimationFrame(step)};moving=requestAnimationFrame(step)}
 async function show(n){
- i=Math.max(0,Math.min(LINES.length-1,n));const L=LINES[i];await ready.region;await ready.battle;
+ i=Math.max(0,Math.min(LINES.length-1,n));const L=LINES[i];gave.clear();settled=false;await ready.region;await ready.battle;
  for(const k of['region','battle'])$(k).classList.toggle('off',L.map!==k);
  $('keyr').classList.toggle('off',L.map!=='region');$('keyb').classList.toggle('off',L.map!=='battle');
  const film=$('film');film.classList.toggle('off',L.map!=='picture');

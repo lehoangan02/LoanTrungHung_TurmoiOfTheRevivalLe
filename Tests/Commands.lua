@@ -17,6 +17,7 @@ local function usage(problem)
     realPrint("love . play <part>            play from that part")
     realPrint("love . test [part ...]        run the automatic tests (all of them, or just these)")
     realPrint("love . shot <part> [seconds]  save a picture of that part, optionally some seconds in")
+    realPrint("love . review-story             save every line of the talk as the player sees it on the Mac")
     realPrint("\nParts:")
     for _, part in ipairs(parts) do
         realPrint(string.format("  %-16s %s", part.name, part.about))
@@ -27,6 +28,31 @@ local function openPart(part)
     Driver.takeControls()
     Driver.openLevel(part.level, not part.setup)
     if part.setup then part.setup() end
+end
+
+-- Every line of the talk, saved at the size and sharpness of the Mac window, each after its picture has played
+local function reviewStory()
+    love.window.setMode(BASE_W * 3, BASE_H * 3, { highdpi = true, vsync = 0 })
+    love.resize(BASE_W * 3, BASE_H * 3)
+    Driver.takeControls()
+    Driver.openLevel("HaTienStory")
+    love.filesystem.createDirectory("review-story")
+    local level, lines = Driver.level("HaTienStory"), require("Game.Levels.HaTienStory.Lines")
+    for number, line in ipairs(lines) do
+        level.line, level.lineTime = number, 1000
+        local ends = love.timer.getTime() + (line.loop and 4 or 3.5)
+        while love.timer.getTime() < ends do -- videos run on the real clock
+            Driver.wait(1 / 30)
+            love.timer.sleep(1 / 60)
+        end
+        love.graphics.captureScreenshot(function(image)
+            image:encode("png", string.format("review-story/%02d.png", number))
+        end)
+        Driver.draw()
+        realPrint("line " .. number .. " of " .. #lines)
+    end
+    realPrint("Saved in " .. love.filesystem.getSaveDirectory() .. "/review-story")
+    love.event.quit(0)
 end
 
 local function play(part)
@@ -106,6 +132,11 @@ function Commands.run(args)
             end
         end
         test(names)
+        return
+    end
+
+    if command == "review-story" then
+        reviewStory()
         return
     end
 

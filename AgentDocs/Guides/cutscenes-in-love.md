@@ -79,10 +79,14 @@ The shot carries no caption: the cutscene line belongs to the game, which draws 
 ### The talk in the game
 
 `Game/Levels/HaTienStory` shows it: a 240x135 picture, the words under it. It is Hà Tiên's `intro` in `LevelList`, so it
-plays when coming to the level and not on Retry. LÖVE only plays Theora video and this machine cannot encode it, so the
-pictures are JPG sequences (10 a second; maps 720x405, films 480x270). After changing the lines, maps or films, run `build.py` and then
-`export_game.py` in `Tools/Drafts/hatien_dialog`; it writes `Lines.lua` and the frames, and reports names that overlap.
-The game's map takes in more latitude than the page's (16:9, no cut edges), uses much larger names and leaves out Rạch Giá.
+plays when coming to the level and not on Retry. The pictures are Ogg Theora videos, the only kind LÖVE plays:
+`hd/` is 1920x1080 and is scaled to the window, `small/` is for the 240x240 screen. Homebrew's ffmpeg cannot write
+Theora; the one inside the `imageio-ffmpeg` Python package can, so `export_game.py` uses that. A video holding a
+single stored picture, as a map that never moves would be, draws black, so maps get a key picture every half second. After changing the lines, maps or films, run `build.py` and then
+`export_game.py` in `Tools/Drafts/hatien_dialog`; it writes `Lines.lua` and the videos, and changes nothing if map names
+overlap or blink. The game's map takes in more latitude than the page's (16:9, no cut edges) and uses much larger names.
+Where names would collide,
+the less important one fades out.
 
 ### Before drawing
 

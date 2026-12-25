@@ -10,7 +10,7 @@ terrain:[
 clock:{from:0,to:3,show:0,seconds:18,fmt:t=>['Ambush set','Night, 18 January','Before dawn','Sunrise'][Math.round(t)]},
 sides:{tayson:['#a8322a','#a8322a'],siam:['#27408b','#27408b']},
 marks:[['town',1215,128,1],['tree',160,90],['tree',200,120],['tree',660,80],['tree',700,110],['tree',1100,440],['tree',260,450],['bush',760,288],['bush',800,292],['bush',690,290]],
-places:[['Rạch Gầm',262,40],['Xoài Mút',1040,40],['Thới Sơn island',1050,296],['Mỹ Tho',1215,96],['Tiền river',130,314,'w'],['← from Sa Đéc',120,400],['to the sea →',1180,400]],
+places:[['Rạch Gầm',262,40],['Xoài Mút',1040,40],['Mỹ Tho',1215,96],['Tiền river',130,314,'w'],['← from Sa Đéc',120,400],['to the sea →',1180,400]],
 units:[
 {s:'tayson',type:'ship',n:4,name:'In the creek',l:[-86,6],k:[[0,366,110],[1,366,110],[1.5,389,188],[2,450,250],[3,520,246]]},
 {s:'tayson',type:'ship',n:4,name:'In the creek',l:[86,6],k:[[0,928,110],[1,928,110],[1.5,903,188],[2,880,246],[3,800,244]]},

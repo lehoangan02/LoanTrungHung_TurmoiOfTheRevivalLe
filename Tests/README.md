@@ -9,6 +9,7 @@ Run these from the repo folder. They all skip menus and loading screens.
 | `love . test blastfort pause` | Runs only those test files |
 | `love . shot blastfort-win` | Saves a picture of that part and prints where |
 | `love . shot ngochoi 5` | The same, 5 seconds later |
+| `love . review-story` | Saves every line of the talk before Hà Tiên as the Mac window shows it |
 | `love . help` | Lists every part |
 
 `love . test` exits with 0 when everything passes and 1 when something fails.

@@ -114,3 +114,40 @@ holding on to that one?
 - Blender dummies and tracing a photo have not been tried on this project.
 - The engine's guidance is to use generated images for people, except in flat styles. An has not been asked about that.
 - The card still says Hà Tiên while the burning fleet was on the Tiền river. An has been told and has not decided.
+
+## Second round: the court, the maps and the game
+
+Written on 26 December 2026. The first round's rules were in place and An still had to point out fault after fault. Most
+new ones had causes those rules do not reach.
+
+| An said | Why it happened |
+| --- | --- |
+| Low resolution; names unreadable or on top of each other in the game | I picked the frame size to keep files small, then judged it in shrunken contact sheets. I never asked how many pixels the window draws |
+| Island names "this is bad" | My overlap check skipped the island names (`isle`), which I had placed by hand and assumed were right. The one thing left out was the broken one |
+| Cut map edges, "did you fix these" | The game got its own build of the maps. Checks and fixes made on the web page were taken as true of it |
+| Floating pillar, loose necks, hand in front, ear and nose | Each shape has its own typed numbers. Nothing says the pillar stands on the floor or the head sits on the neck, so nothing keeps it so |
+| Names must fade, then the units too; neck "why does the edge stick out" | I fixed the thing named and not its kind, and patched over a join instead of making it |
+| Ship through the island; texture not moving; knot tails | I looked at stills of things that are judged in motion |
+| Made-up history, a smile, a patch, leg lines, a sail, oars | A gap in what I knew got filled with something plausible so the piece would look finished |
+| "Stuck?"; story broken after stopping; tests failing on their own | The export deleted the old pictures before the new ones existed, printed nothing for minutes, and could run beside another session's copy |
+
+Three causes lie under most of these:
+
+1. **I checked a stand-in for what An sees:** a thumbnail for the screen, a crop of my edit for the picture, the web page for
+   the game, a still for the motion, my own check's idea of "a name" for every name.
+2. **I decided from what was easy for me** (file size, typed coordinates, one build to test) and checked afterwards whether it
+   was good enough for the player, instead of starting from the player.
+3. **I treated each complaint as one spot.** A complaint is a sample of a kind.
+
+A new "check X" line would not have caught the next one of these. What changed instead:
+
+- `love . review-story` saves every line at the Mac window's size and sharpness, from the game itself.
+- A test fails if the picture is made smaller than the window draws it.
+- `export_game.py` leaves the game's videos alone unless all are made, no name overlaps or blinks and every place a line
+  says is on its map, and refuses to run twice.
+
+The new tools found two faults on their first use that all the earlier checks had passed. Some maps drew black, because a
+video with one stored picture never appears. And a fix for crowded names had hidden most of them, including names the
+narration was saying: the check asked "does anything overlap?", which an empty map passes. **A rule that removes things
+needs a check that the needed things are still there.**
+

@@ -14,18 +14,28 @@ local PICTURE_HEIGHT = 135
 local LETTERS_PER_SECOND = 45
 local SKIP_SECONDS = 1
 
--- Only the frames of the clip on screen are kept
-local shown, frames = nil, {}
-local function frame(clip, number)
-    if shown ~= clip then shown, frames = clip, {} end
-    if not frames[number] then
-        frames[number] = love.graphics.newImage(string.format("%s%s_%03d.jpg", ART, clip, number))
+-- One video at a time. The 1920x1080 one is scaled to the window; the Raspberry Pi's 240x240 screen gets the small one.
+local video, clipShown, held
+local function show(clip)
+    local folder = 240 * (Kit.scale or 1) * love.graphics.getDPIScale() > 480 and "hd" or "small"
+    local path = ART .. folder .. "/" .. clip .. ".ogv"
+    if clipShown ~= path then
+        if video then video:pause() end
+        held, clipShown, video = false, path, love.graphics.newVideo(path, { audio = false })
+        video:setFilter("linear", "linear")
+        video:play()
     end
-    return frames[number]
+    return video
+end
+
+-- The video on screen, for the tests
+function Level:picture()
+    return video
 end
 
 function Level:reset()
-    self.line, self.lineTime, self.clipTime = 1, 0, 0
+    self.line, self.lineTime = 1, 0
+    clipShown = nil -- the first clip starts from its beginning
     self.holding, self.done = nil, false
     self.time = 10 -- no title card over the pictures
 end
@@ -35,11 +45,16 @@ function Level:next()
         self.done = true
         return
     end
-    local before = Lines[self.line].clip
     self.line = self.line + 1
     self.lineTime = 0
-    -- A clip that carries on into the next line does not start over
-    if Lines[self.line].clip ~= before then self.clipTime = 0 end
+    Sfx.play("step")
+end
+
+-- The line before, with its words already written out
+function Level:back()
+    if self.line == 1 then return end
+    self.line = self.line - 1
+    self.lineTime = 1000
     Sfx.play("step")
 end
 
@@ -49,9 +64,10 @@ end
 
 function Level:step(dt)
     self.lineTime = self.lineTime + dt
-    self.clipTime = self.clipTime + dt
     local down = love.keyboard.isDown("f") or InputManager:isKnobButtonHeld()
-    if Kit.action() then
+    if InputManager:isEventLeftKeyPressed() or InputManager:isEventKY040LeftTurned() then
+        self:back()
+    elseif Kit.action() then
         self.holding = 0
         if self:typed() then self:next() else self.lineTime = 1000 end
     elseif down and self.holding then
@@ -83,9 +99,22 @@ function Level:paint()
     Kit.set(0xe8dbbd)
     love.graphics.rectangle("fill", 0, 0, 240, 240)
 
-    local number = math.floor(self.clipTime * Lines.fps)
-    number = line.loop and number % line.frames + 1 or math.min(line.frames, number + 1)
-    local picture = frame(line.clip, number)
+    -- A clip that carries on into the next line does not start over
+    local picture = show(line.clip)
+    local pause = require("Game.GameManager").pauseScreen
+    if pause and pause.isPaused then
+        if picture:isPlaying() then
+            picture:pause()
+            held = true
+        end
+    elseif held then
+        picture:play()
+        held = false
+    elseif line.loop and not picture:isPlaying() then
+        -- A map stops on its last picture; the court and the walk come round again
+        picture:rewind()
+        picture:play()
+    end
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(picture, 0, 0, 0, 240 / picture:getWidth(), PICTURE_HEIGHT / picture:getHeight())
 
@@ -101,7 +130,7 @@ function Level:paint()
     end
     Kit.text(head(line.text, math.floor(self.lineTime * LETTERS_PER_SECOND)), 6, y,
         { size = 12, width = 228, align = "left", color = Kit.color(0x1f1915) })
-    Kit.text("F: next    hold F: skip", 234, 227, { size = 8, align = "right", color = Kit.color(0x6b5a45) })
+    Kit.text("A: back    F: next    hold F: skip", 234, 227, { size = 8, align = "right", color = Kit.color(0x6b5a45) })
 end
 
 return Level

@@ -105,6 +105,21 @@ says the same. For a large figure, choose in this order:
 
 If none is possible, tell An before drawing that the hands will be the weak point.
 
+## Look where the player looks
+
+Why each of these exists is in [reflection.md](reflection.md#second-round-the-court-the-maps-and-the-game).
+
+- **Start from the screen.** Before choosing any size or layout, work out how many pixels the player's window draws, and how
+  tall the smallest letter will be on it. File size comes second.
+- **Judge the real thing.** For the talk in the game that is `love . review-story`, opened one picture at a time at full size,
+  not a sheet of thumbnails. A map or page built another way for the web says nothing about the game. Judge motion by playing
+  it; if you only saw stills, say so.
+- **A check has no exceptions you have not looked at.** Anything left out of a check gets looked at by eye every time.
+- **Tie joined things in the code:** one floor height for everything standing on it, one figure function that places head on
+  neck and neck in collar, parts drawn far to near. Do not give two joined parts separate typed numbers.
+- **One complaint, the whole kind.** Name the kind ("things that appear", "things that join", "names near names"), list every
+  instance, fix them all, and tell An which you found.
+
 ## Final checks
 
 These catch slips. If one finds a wrong pose, go back to step 3.
