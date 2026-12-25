@@ -24,6 +24,10 @@ so it stays sharp at any zoom. Level order, sub-levels and planned cutscene card
 [the story](../Documents/Design/story.md) each time it opens. The stages inside a level and the cutscenes already
 in the game are listed by hand in [Flowchart.lua](../Game/Debug/Flowchart.lua): update them when one changes.
 
+**View ▸ Font** switches all the game's text between Itim, the usual font, and Geo, the old pixel font, for trying
+text on a small screen. The title on the start menu keeps its own lettering. The choice is remembered for runs that
+have this menu; `love . test` and `love . shot` keep Itim. Geo has no Vietnamese letters, so those are drawn in Itim.
+
 ## Adding a part
 
 Add a line to [Parts.lua](Parts.lua) with a name and its level. Give it a `setup` function if it

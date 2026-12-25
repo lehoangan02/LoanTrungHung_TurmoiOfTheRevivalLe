@@ -37,7 +37,7 @@ function TransparentClickTextButton:draw(scale, offsetX, offsetY)
     love.graphics.translate(offsetX, offsetY)
     love.graphics.scale(scale, scale)
 
-    local borderRadius = math.min(8, self.progress) + self.defaultRoundedness
+    local borderRadius = self:borderRadius()
 
     if self.infocus then
         love.graphics.setColor(0.95, 0.95, 0.95, 1)

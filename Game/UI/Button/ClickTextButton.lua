@@ -37,7 +37,7 @@ function ClickTextButton:draw(scale, offsetX, offsetY)
     love.graphics.translate(offsetX, offsetY)
     love.graphics.scale(scale, scale)
 
-    local borderRadius = math.min(8, self.progress) + self.defaultRoundedness
+    local borderRadius = self:borderRadius()
 
     love.graphics.setColor(0.9, 0.9, 0.9, 1) -- light grey background
     love.graphics.rectangle(

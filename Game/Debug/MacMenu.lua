@@ -1,5 +1,6 @@
 -- Adds menus to the Mac menu bar. LÖVE has no API for this, so it talks to AppKit through the Objective-C runtime.
 -- A menu is a list of { title, items = {...} } for a submenu, or { title, choose = function } for something to pick.
+-- Give a pick a checked = function to tick it while that returns true.
 local ffi = require("ffi")
 
 ffi.cdef [[
@@ -30,6 +31,13 @@ end
 local choices = {} -- menu item tag -> what picking it does
 local picked      -- the last thing picked, waiting for MacMenu.update
 local target, callback
+local ticks = {}   -- menu items that show a tick, with what decides it
+
+local function tick()
+    for _, entry in ipairs(ticks) do
+        send("void (*)(void *, void *, long)", entry.item, "setState:", entry.checked() and 1 or 0)
+    end
+end
 
 local function makeTarget()
     local cls = C.objc_allocateClassPair(class("NSObject"), "LoveMenuTarget", 0)
@@ -47,7 +55,7 @@ local function newItem(title, action)
         "initWithTitle:action:keyEquivalent:", text(title), action, text(""))
 end
 
-local function addTo(menu, entry)
+local function addTo(menu, entry, index)
     local item = newItem(entry.title, entry.choose and C.sel_registerName("pick:") or nil)
     if entry.items then
         local submenu = send("void *(*)(void *, void *, void *)", get(class("NSMenu"), "alloc"), "initWithTitle:",
@@ -58,24 +66,33 @@ local function addTo(menu, entry)
         table.insert(choices, entry.choose)
         set(item, "setTarget:", target)
         send("void (*)(void *, void *, long)", item, "setTag:", #choices)
+        if entry.checked then table.insert(ticks, { item = item, checked = entry.checked }) end
     end
-    set(menu, "addItem:", item)
+    if index then
+        send("void (*)(void *, void *, void *, long)", menu, "insertItem:atIndex:", item, index)
+    else
+        set(menu, "addItem:", item)
+    end
 end
 
 -- For other debug code that talks to AppKit
 MacMenu.send, MacMenu.class, MacMenu.get, MacMenu.set, MacMenu.text = send, class, get, set, text
 
--- Call once, after the window is open
-function MacMenu.add(entry)
+-- Call once per menu, after the window is open. index is its place in the menu bar, 0 being the app menu.
+function MacMenu.add(entry, index)
     target = target or makeTarget()
-    addTo(get(get(class("NSApplication"), "sharedApplication"), "mainMenu"), entry)
+    addTo(get(get(class("NSApplication"), "sharedApplication"), "mainMenu"), entry, index)
+    tick()
 end
 
 -- Call every frame: does whatever was picked
 function MacMenu.update()
     local choose = picked
     picked = nil
-    if choose then choose() end
+    if choose then
+        choose()
+        tick()
+    end
 end
 
 return MacMenu

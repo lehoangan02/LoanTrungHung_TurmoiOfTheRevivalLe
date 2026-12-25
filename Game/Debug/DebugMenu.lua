@@ -1,6 +1,21 @@
 -- The Debug menu in the Mac menu bar: jump to any level, or to a spot inside one, and see how they connect.
 -- Its spots are the parts in Tests/Parts.lua, the same ones "love . play <part>" opens.
+-- Also adds View > Font, which is remembered from one run to the next.
+local FontLoader = require("Game.Fonts.FontLoader")
+
 local DebugMenu = {}
+
+local FONT_FILE = "font.txt" -- holds "Geo" when the old font is picked
+
+local function useFont(choice)
+    FontLoader.choice = choice
+    love.filesystem.write(FONT_FILE, choice or "")
+end
+
+local function fontItem(title, choice)
+    return { title = title, choose = function() useFont(choice) end,
+        checked = function() return FontLoader.choice == choice end }
+end
 
 local function open(part)
     local Driver = require("Tests.Driver")
@@ -42,7 +57,15 @@ function DebugMenu.install()
         end
     end
 
+    if love.filesystem.read(FONT_FILE) == "Geo" then FontLoader.choice = "Geo" end
+
     DebugMenu.menu = require("Game.Debug.MacMenu")
+    DebugMenu.menu.add({ title = "View", items = {
+        { title = "Font", items = {
+            fontItem("Itim (Smooth)", nil),
+            fontItem("Geo (Old Pixel Font)", "Geo"),
+        } },
+    } }, 1)
     DebugMenu.menu.add({ title = "Debug", items = {
         { title = "Pick a Level", items = levels },
         { title = "Pick a Sublevel", items = sublevels },

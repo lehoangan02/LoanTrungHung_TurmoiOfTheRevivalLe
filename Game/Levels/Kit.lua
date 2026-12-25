@@ -16,7 +16,7 @@ local Kit = {}
 
 local fonts = {}
 local function font(name, size)
-    local key = name .. size
+    local key = (FontLoader.choice or name) .. size
     fonts[key] = fonts[key] or FontLoader:getInstance():loadFont(name, size)
     return fonts[key]
 end

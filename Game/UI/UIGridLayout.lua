@@ -103,7 +103,9 @@ function UIGridLayout:draw(scale, offsetX, offsetY)
         love.graphics.scale(scale, scale)
         love.graphics.setLineWidth(2)
         love.graphics.setColor(1, 200/255, 51/255, 1)
-        love.graphics.rectangle("line", x - 6, y - 6, w + 12, h + 12, 7, 7)
+        -- Its corners round with the button's as that is held: 3 further out, so 3 more
+        local radius = self.grid[self.focus.y][self.focus.x]:borderRadius() + 3
+        love.graphics.rectangle("line", x - 6, y - 6, w + 12, h + 12, radius, radius)
         love.graphics.pop()
         love.graphics.setLineWidth(previous)
         love.graphics.setColor(1, 1, 1, 1)

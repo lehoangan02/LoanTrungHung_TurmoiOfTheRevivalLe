@@ -16,6 +16,11 @@ function TextButton:new(x, y, width, height, onComplete, color, text)
     return instance
 end
 
+-- Corners get rounder while the button is held, as progress climbs
+function TextButton:borderRadius()
+    return self.defaultRoundedness + math.min(self.maxRoundedness, self.progress or 0)
+end
+
 function TextButton:setPosition(x, y)
     self.x = x
     self.y = y
