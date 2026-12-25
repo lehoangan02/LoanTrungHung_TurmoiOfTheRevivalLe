@@ -21,6 +21,9 @@ stand, sit or float on, and what the place looks like. Read them as a story. If 
   right and we moved it without noticing. The first version of this river crossing had almost no water.
 - If following a correction makes the story odd, do it and say so in the same message.
 
+**History cutscenes hold nothing made up.** No invented speech, deeds or names. A person speaks only words a source gives,
+with a link to the page, checked on the page itself and not from a search summary.
+
 ## 2. Look at a picture of each thing, large
 
 For each pose, animal, object and place, open a real picture at full size and keep it on disk beside the draft.
@@ -54,6 +57,7 @@ For each pose, animal, object and place, open a real picture at full size and ke
 - A limb is one shape from shoulder to wrist, or hip to ankle. Do not add a patch to hide a join: patches became the "brown
   parts popping out" and the "bulge". If a join shows, the shapes or their order are wrong.
 - Body parts under clothes or behind another person end where they are hidden. Do not leave their own outline showing.
+- **Headscarf knot tails are drawn behind the head and headwear**, and are fixed to the head: no flapping or lag of their own.
 - **Hands come last and follow the arm.** Work out which hand it is, whether we see its back or palm, and so where the thumb
   is. The hand carries on from the forearm with a small bend. Draw one outline for palm and fingers, cut lines between the
   fingers, and a thumb that grows from the palm.
@@ -61,6 +65,11 @@ For each pose, animal, object and place, open a real picture at full size and ke
   tubes, fists, a twist, then a claw. It worked when the elbow moved about 150 px and the forearm lay across the chest.
 - Draw what the hand **does**, not how it is shaped. "Curled fingers" gave a claw. "Palm pressed flat, fingertips going round
   the far side and hidden" gave a hug.
+
+- **Draw whole figures from far to near.** *Why:* a man at the back was added to the list last, so his hand lay on top of
+  the man in front.
+- **Every head has a neck that ends inside the collar.** *Why:* heads first floated, then a neck drawn as its own block
+  stuck out past the jacket. Zoom in on each join, and check that eyes and mouth lie inside the face.
 
 ## 5. Look as a stranger
 

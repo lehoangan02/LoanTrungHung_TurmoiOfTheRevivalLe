@@ -1,7 +1,7 @@
 // Ha Tien, 1785, as a Dong Ho print: a scene for the huashu-art-motion engine (scripts/engine).
 // Modelled on the village's battle print of Thanh Giong. Colour blocks print first, the black key block last.
 SCENES['dongho_hatien'] = (() => {
-const W = 1920, H = 1080, TAU = Math.PI * 2, DUR = 6;
+const W = 1920, H = 1080, TAU = Math.PI * 2, DUR = 15.5;
 const INK = '#1c1512', RED = '#8e3224', GREEN = '#22503a', LEAF = '#5d7a46', YEL = '#c8862c', PINK = '#e2b3a8',
       SKIN = '#f0d3bd', BROWN = '#4b2b21', WHITE = '#f4eee2', BLUE = '#2b6f8c', PAPER = '#e8dfd3';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -10,7 +10,7 @@ const ss = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const rng = s => U.rng(s);
 const mk = () => PAINT.canvas(W, H);
 const colours = [RED, GREEN, LEAF, YEL, PINK, SKIN, BROWN, WHITE, BLUE];
-let out, plates, key, tmp, paper, wear;
+let out, plates, key, tmp, paper, wear, inked, spare, mask, moved;
 // ---------- geometry ----------
 function smooth(p, closed = true, n = 10) {
   const out = [], m = p.length, at = i => closed ? p[(i + m) % m] : p[clamp(i, 0, m - 1)];
@@ -110,6 +110,8 @@ function hand(x, y, a, flip, seed) {
 // three-quarter face looking right, the way the prints cut it: long eyes, arched brows, small red mouth
 function face(x, y, s, { worried = false, moustache = false, scarf = RED, seed = 1, tail = 0 } = {}) {
   const P = (u, v) => [x + u * s, y + v * s], Q = a => a.map(p => P(p[0], p[1]));
+  // the knot tail goes first: the head and headscarf cover its root, and it moves only with them
+  form(Q([[-76 - tail * 30, -6], [-108 - tail * 46, 40 + tail * 18], [-84 - tail * 40, 44], [-58, 10]]), scarf, { seed: seed + 13 });
   form(Q([[-62, -44], [-10, -74], [48, -62], [68, -22], [72, 8], [66, 44], [38, 74], [2, 84], [-36, 68], [-62, 28]]), SKIN, { seed });
   for (const [ex, k] of [[-2, 1], [46, .78]]) {
     line(Q([[ex - 24 * k, -26 + (worried ? 6 : -2)], [ex - 4, -34 - (worried ? 2 : 4)], [ex + 20 * k, -26 - (worried ? 9 : -2)]]), 6 * s, seed + ex + 100);
@@ -125,8 +127,7 @@ function face(x, y, s, { worried = false, moustache = false, scarf = RED, seed =
   // ear
   form(Q([[-60, -10], [-46, -12], [-40, 6], [-48, 24], [-62, 16]]), SKIN, { seed: seed + 11, w: 5 });
   line(Q([[-56, 0], [-48, 2], [-52, 14]]), 3 * s, seed + 12);
-  // wrapped headscarf with fold cuts and a loose tail
-  form(Q([[-76 - tail * 30, -6], [-108 - tail * 46, 40 + tail * 18], [-84 - tail * 40, 44], [-58, 10]]), scarf, { seed: seed + 13 });
+  // wrapped headscarf with fold cuts
   form(Q([[-70, -18], [-68, -62], [-22, -98], [36, -96], [74, -66], [76, -40], [34, -54], [-20, -52]]), scarf, { seed: seed + 14 });
   for (let i = 0; i < 4; i++) line(Q([[-58 + i * 12, -44 - i * 7], [-10 + i * 14, -72 - i * 3], [46 + i * 6, -66 + i * 3]]), 3.5 * s, seed + 20 + i);
 }
@@ -134,29 +135,33 @@ function face(x, y, s, { worried = false, moustache = false, scarf = RED, seed =
 // Tri wading, Anh riding piggyback: rider's arms over the shoulders and across the chest, carrier's arms
 // hooked under the rider's knees. The legs never cross, so both always read.
 const WATER = 955;
+// Tri walks: a planted foot stays where it is on the river bed while the body passes over it, then lifts
+// behind and swings through (after Muybridge's walking man). STRIDE follows from the speed, so feet never slide.
+const CYCLE = 2.4, DUTY = .62, FROM = -340, SHOT = DUR, TO = FROM + 340 / 3 * SHOT, STRIDE = (TO - FROM) / SHOT * DUTY * CYCLE / 2;
+function gait(ph) {                                                // ph in turns → [x from under the hip, lift 0..1]
+  const u = ((ph % 1) + 1) % 1;
+  if (u < DUTY) return [STRIDE - 2 * STRIDE * u / DUTY, 0];
+  const s = (u - DUTY) / (1 - DUTY);
+  return [-STRIDE + 2 * STRIDE * ss(s), Math.sin(Math.PI * s ** .75)];
+}
 function figures(p, t) {
   const bob = Math.cos(p * TAU * 2) * 8, lag = Math.cos((p - .09) * TAU * 2) * 9;
   const T = (u, v) => [u, v + bob], A = (u, v) => [u, v + lag];
   const wet = [];                                                  // where each shin meets the water
   function leg(hx, fx, ph, col, seed) {
-    const h = T(hx, 705), f = [fx + Math.sin(ph) * 40, 1120 - Math.max(0, Math.cos(ph)) * 130], k = ik(h, f, 245, 246, -1);
+    const [dx, up] = gait(ph), h = T(hx, 705), f = [fx + dx, 1178 - up * 150], k = ik(h, f, 245, 246, -1);
     limb([k, [lerp(k[0], f[0], .5), lerp(k[1], f[1], .5)], f], [80, 66, 46], SKIN, seed + 1);
-    limb([h, k], [130, 88], col, seed);
-    line([[h[0] + 22, h[1] + 24], [lerp(h[0], k[0], .55) + 16, lerp(h[1], k[1], .55)], [k[0] + 8, k[1] - 22]], 4, seed + 2);
+    limb([h, k], [112, 78], col, seed);
     wet.push(lerp(k[0], f[0], clamp((WATER - 30 - k[1]) / (f[1] - k[1]))));
   }
-  leg(822, 985, p * TAU, YEL, 30);                                // far leg leads
+  leg(812, 848, p, YEL, 30);                                       // far leg
   form([T(748, 662), T(872, 658), T(876, 694), T(748, 700)], YEL, { seed: 38, w: 0 });
-  leg(752, 665, p * TAU + Math.PI, YEL, 36);
+  leg(764, 790, p + .5, YEL, 36);                                  // near leg, half a step behind
   // Tri's torso, leaning forward under the load
   const back = [T(722, 660), T(732, 560), T(796, 458), T(884, 420), T(952, 458), T(950, 560), T(890, 668), T(860, 690), T(752, 690)];
   form(back, BROWN, { seed: 40 });
   // Anh: chest against Tri's back
   form([A(640, 478), A(682, 394), A(778, 366), A(852, 398), A(856, 446), A(806, 528), A(780, 610), A(796, 690), A(732, 712), A(688, 694), A(650, 706), A(616, 632), A(618, 548)], GREEN, { seed: 63 });
-  for (const [x, y, w, a] of [[642, 506, 58, -.12], [668, 604, 48, .24]]) {
-    const c = Math.cos(a), d = Math.sin(a), q = [[0, 0], [w, 0], [w, w * .85], [0, w * .85]].map(([u, v]) => A(x + u * c - v * d, y + u * d + v * c));
-    form(q, BROWN, { sharp: true, seed: x, w: 4 });
-  }
   line([A(770, 500), A(734, 590), A(708, 668)], 4, 65);
   // Anh's near leg: thigh forward and up round the waist, knee, a shin as long as the thigh, a foot
   // layers, back to front: shin, thigh, trouser leg, foot, then the carrier's arm and hand
@@ -170,7 +175,7 @@ function figures(p, t) {
   grip(...T(803, 691), -.3, .53, { curl: -.68, len: .86, size: .94, thumb: [[16, -10], [32, -40], [42, -64]] }, 690);
   arm(T(874, 450), T(640, 580), T(800, 690), [90, 68, 46], BROWN, 66, false, true);
   // heads
-  face(806, 262 + lag, 1.08, { worried: true, scarf: GREEN, seed: 80, tail: .5 + .5 * Math.sin(t * 7) });
+  face(806, 262 + lag, 1.08, { worried: true, scarf: GREEN, seed: 80, tail: .5 });
   // the rider's arm, traced the same way: down across the chest to a low elbow, forearm up to the collar.
   // The hand lies on the carrier's collar; his jaw and scarf are drawn after it, so they cover the fingertips
   { const q = smooth([T(822, 446), T(850, 428), T(880, 426), T(898, 428), T(914, 434), T(926, 470), T(905, 520), T(850, 520), T(815, 480)]);   // the shoulder is one cloth with the back: no seam
@@ -182,7 +187,7 @@ function figures(p, t) {
   within(smooth(back), () => grip(...A(859, 521), .02, .0, { curl: .2, size: .86, thumb: [[14, -14], [39, -41], [68, -54]] }, 730));
   within([T(925, 440), T(990, 440), T(990, 600), T(925, 600)], () => carve(smooth(back), 7, { closed: true, seed: 40 }));   // chest edge over the fingers
   form(outline([A(760, 414), A(763, 456), A(772, 495), A(795, 521), A(828, 526), A(863, 520)], [74, 66, 60, 56, 50, 42], true), LEAF, { seed: 70 });
-  face(978, 356 + bob, 1.14, { moustache: true, scarf: RED, seed: 120, tail: .5 + .5 * Math.sin(t * 7 + 1.6) });
+  face(978, 356 + bob, 1.14, { moustache: true, scarf: RED, seed: 120, tail: .5 });
   return wet;
 }
 // ---------- plants ----------
@@ -353,17 +358,13 @@ function coconut(x, y, h, lean, t, seed) {
 }
 // ---------- lettering, carved in the key block ----------
 function words(t) {
-  const reveal = (k, fn) => { if (k <= 0) return; key.save(); key.globalAlpha = clamp(k); fn(); key.restore(); };
-  key.fillStyle = INK; key.textBaseline = 'middle'; key.textAlign = 'left'; key.font = '76px Itim';
-  const parts = ['His arms are full.', 'Only his legs are yours.'], gap = key.measureText(' ').width;
-  const widths = parts.map(s => key.measureText(s).width); let x = (W - widths[0] - widths[1] - gap) / 2;
-  parts.forEach((s, i) => { reveal((t - 1.9 - i * 1.1) / .3, () => key.fillText(s, x, 126)); x += widths[i] + gap; });
-  if (t > 1.6) reveal(1, () => {   // the title in the village's manner: Han characters in a column
+  key.textBaseline = 'middle';                            // no caption here: the game draws the line itself
+  {                                                    // fades in with the rest of the print, never pops on   // the title in the village's manner: Han characters in a column
     form([[84, 204], [236, 204], [236, 580], [84, 580]], null, { sharp: true, w: 6, seed: 3 });
     key.fillStyle = INK; key.textAlign = 'center'; key.font = '84px "Songti SC", serif';
     key.fillText('河', 160, 270); key.fillText('仙', 160, 376);
     key.font = '40px Itim'; key.fillText('Hà Tiên', 160, 480); key.fillText('1785', 160, 532);
-  });
+  }
 }
 // ---------- shell-coated paper, brushed with pine needles; blocks that take ink unevenly ----------
 function makePaper() {
@@ -378,24 +379,42 @@ function makePaper() {
 function print(plate, dx, dy, alpha, amount, y, s) {
   if (alpha <= 0) return;
   tmp.globalCompositeOperation = 'source-over'; tmp.clearRect(0, 0, W, H); tmp.drawImage(plate.canvas, 0, 0);
-  tmp.globalCompositeOperation = 'destination-out'; tmp.globalAlpha = amount; tmp.drawImage(wear, 0, 0); tmp.globalAlpha = 1;
+  tmp.globalCompositeOperation = 'destination-out'; tmp.globalAlpha = amount; tmp.drawImage(inked.canvas, 0, 0); tmp.globalAlpha = 1;
   out.save(); out.globalAlpha = alpha; out.translate(W / 2 + dx, H / 2 + dy + y); out.scale(s, s); out.drawImage(tmp.canvas, -W / 2, -H / 2); out.restore();
+}
+// The gaps in the ink belong to the block that prints them: where the two men are, the gaps travel with them.
+function wearFor(p, step, ox) {
+  const real = [plates, key];
+  [plates, key] = spare;                                         // draw them once on spare blocks to find the area they cover
+  for (const g of [...Object.values(plates), key]) { g.clearRect(0, 0, W, H); g.save(); g.translate(ox, 26); }
+  figures(p, step);
+  mask.clearRect(0, 0, W, H);
+  for (const g of [...Object.values(plates), key]) { g.restore(); mask.drawImage(g.canvas, 0, 0); }
+  [plates, key] = real;
+  moved.clearRect(0, 0, W, H); moved.drawImage(wear, ox, 0);
+  moved.globalCompositeOperation = 'destination-in'; moved.drawImage(mask.canvas, 0, 0); moved.globalCompositeOperation = 'source-over';
+  inked.clearRect(0, 0, W, H); inked.drawImage(wear, 0, 0);
+  inked.globalCompositeOperation = 'destination-out'; inked.drawImage(mask.canvas, 0, 0);
+  inked.globalCompositeOperation = 'source-over'; inked.drawImage(moved.canvas, 0, 0);
 }
 const all = fn => [...Object.values(plates), key].forEach(fn);
 return {
   init() {
-    U.assertGlyphs('Itim', 'His arms are full. Only his legs are yours. Hà Tiên 1785', 'dongho_hatien');
+    U.assertGlyphs('Itim', 'Hà Tiên 1785', 'dongho_hatien');
     plates = Object.fromEntries(colours.map(c => [c, mk().getContext('2d')]));
     key = mk().getContext('2d'); tmp = mk().getContext('2d'); makePaper();
+    spare = [Object.fromEntries(colours.map(c => [c, mk().getContext('2d')])), mk().getContext('2d')];
+    [inked, mask, moved] = [0, 1, 2].map(() => mk().getContext('2d'));
   },
   draw(c, lt) {
     const t = lt, step = U.stepTime(t, 12);      // figures move on twelves, like blocks being swapped
     out = c;
     for (const g of [...Object.values(plates), key]) g.clearRect(0, 0, W, H);
-    const p = (step / 1.7) % 1;
+    const p = (step / CYCLE) % 1, ox = lerp(FROM, TO, step / SHOT);
     farBank(step); river(step); fleet(step);
-    all(g => { g.save(); g.translate(0, 26); });
-    const wet = figures(p, step);
+    wearFor(p, step, ox);
+    all(g => { g.save(); g.translate(ox, 26); });
+    const wet = figures(p, step).map(x => x + ox);
     all(g => g.restore());
     frontWater(step, wet);
     if (step > 1.2) crocodile(step);
@@ -403,12 +422,9 @@ return {
     words(t);
     c.drawImage(paper, 0, 0);
     const zoom = 1 + .022 * ss(t / DUR);
-    [PINK, SKIN, YEL, RED, BLUE, LEAF, GREEN, BROWN, WHITE].forEach((col, i) => {    // one colour block at a time
-      const k = clamp((t - .1 - i * .1) / .14);
-      print(plates[col], 4, 3, k * .97, .75, (1 - ss(k)) * -26, zoom);
-    });
-    const k = clamp((t - 1.1) / .14);
-    print(key, 0, 0, k, .22, (1 - k) * -34, zoom);
+    const k = ss(t / .35);                                // the whole print fades in at once: slow or dropping blocks are nauseating
+    [PINK, SKIN, YEL, RED, BLUE, LEAF, GREEN, BROWN, WHITE].forEach(col => print(plates[col], 4, 3, k * .97, .75, 0, zoom));
+    print(key, 0, 0, k, .22, 0, zoom);
     for (const [x, y, w, h] of [[0, 0, W, 46], [0, H - 46, W, 46], [0, 0, 46, H], [W - 46, 0, 46, H]]) c.drawImage(paper, x, y, w, h, x, y, w, h);
     c.strokeStyle = INK; c.lineWidth = 7; c.strokeRect(46, 46, W - 92, H - 92);
   },

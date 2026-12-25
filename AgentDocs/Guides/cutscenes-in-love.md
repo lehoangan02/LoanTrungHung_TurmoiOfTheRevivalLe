@@ -42,6 +42,40 @@ Its method, briefly:
 - **Before a new direction:** it asks to show three compositions first. That was done for the Hà Tiên shot, and the
   river crossing was chosen.
 
+### The dialog player
+
+[build.py](../../Tools/Drafts/hatien_dialog/build.py) makes `player.html` (not committed, 13 MB) from the lines in
+[hatien-dialog.md](../../Documents/Design/hatien-dialog.md), so edit the words there and rebuild. Each line is `**Who:** text`;
+an HTML comment before it sets the map (`map region N`, `map battle N`) or `picture`. The maps are `region.js` and
+`battle.js` in the same folder, built with the `battle-map` plugin; the player hides everything but the map and drives its
+clock. The large map downloads Natural Earth data (about 22 MB) into the system temporary folder, then keeps `build/geo.js`.
+Run `hatien_film/render.sh` first: the last screen plays that video. Moving this into the game waits on the 240x240 decision.
+
+The carrier walks across the shot. A planted foot holds its place on the river bed, and the stride is worked
+out from the walking speed, so feet do not slide. The player crops its two portraits from the frame at 5.4 s:
+move those crops when the walk moves.
+
+The court picture follows the Thai royal painting. A near pillar on the left covers part of the
+hanging lamp, the king and the throne. The lamp is one ornate tiered piece with a soft glow, not an umbrella or
+separate white shapes.
+Nguyễn Ánh sits cross-legged in a blue dragon robe with wide sleeves joined in front over their hands, and orange trousers. The rough is
+drawn by `Tools/Drafts/hatien_dialog/court.py`.
+`court.py` writes a still and an 8 second loop (the lamp glows, Ánh bows his head). It draws on four sheets (hall, Ánh's
+body, his head, near pillars) and puts the print speckle on each sheet, so the speckle moves with what moves. Neither Ánh
+nor the king smiles. Every bowing man has a neck between head and collar, and every pillar stands on the floor. The title
+box reads 望閣, Vọng Các, the old Vietnamese name of Bangkok. Ánh's hair is black and wrapped because he was 22; the
+painting of 1887 shows the seated man grey.
+
+The maps carry a key for their symbols. `build.py` patches the battle-map engine for the player: larger blocks,
+a cannon on artillery, units that grow in and shrink out, and a steady pace on routes marked `lin`.
+
+A picture opens with one quick fade, about a third of a second. Slow or dropping colour blocks are nauseating. The
+gaps in the ink move with the figure they are printed on.
+
+Nguyễn Ánh's clothes are never torn or patched.
+
+The shot carries no caption: the cutscene line belongs to the game, which draws it itself.
+
 ### Before drawing
 
 Use the [cutscene-art skill](../Skills/cutscene-art/SKILL.md): how to work, the final checks and the render commands.

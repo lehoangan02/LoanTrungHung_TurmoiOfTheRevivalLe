@@ -25,6 +25,9 @@ around them. The lines stay plain and do not say which side was right. This fram
 
 Each opening starts with a date card. Show one line per card, and let F move on.
 
+**Cards hold nothing made up.** A card states only what a source supports, and a person speaks only words a source gives,
+linked here. Lines that tell the player what to do are listed apart, as **game prompts**: they are not history.
+
 ---
 
 ## Cutscene style
@@ -32,7 +35,7 @@ Each opening starts with a date card. Show one line per card, and let F move on.
 Cutscenes look like [Đông Hồ folk prints](../Research/vietnamese-art/dong-ho.md) (chosen on 25 December 2026), modelled on
 the village's history prints: a thin black frame, the words across the top, the place name in Han characters in a corner
 box, flat colour and a pale ground, with the flat river banks of the delta. The picture first
-prints itself, one colour at a time and the black line last. Shots are short, 2 to 6 seconds, with something always moving.
+prints itself, one colour at a time and the black line last. Shots are short, with something always moving; the walk at Hà Tiên is the longest, about 15 seconds.
 
 A first moving shot of the Hà Tiên opening exists at 1920x1080, drawn for this game and not traced from any print. It is not
 approved yet and not in the game. How it will fit the small screen is still to be discussed.
@@ -56,15 +59,16 @@ battle has been found.
 ## 1. Thăng Long, 1592
 
 **Before**
-1. Thăng Long, the first days of 1592.
+1. Thăng Long, 1592.
 2. Trịnh Tùng's army has come from the south.
 3. The Mạc wait at the Cầu Dền gate, guns hidden.
-4. Ride. Close the circle.
+
+**Game prompt:** Ride. Close the circle.
 
 **After**
 1. The gate is broken. The city is taken.
 2. The earth walls are pulled down, the moats filled.
-3. The emperor has his capital back. The Trịnh keep the power.
+3. Real power stays with the Trịnh.
 
 **Context**
 - **Sourced:** the armies fought at Phấn Thượng on the 27th day of the 12th lunar month. Trịnh Tùng drove elephants, horses and
@@ -90,12 +94,15 @@ battle has been found.
 
 ## 2. Hà Tiên, 1785
 
+The longer story that plays first, with a map and talking, is in [hatien-dialog.md](hatien-dialog.md).
+
 **Before**
 1. January 1785. The Tiền river.
 2. Nguyễn Ánh brought an army from Siam. Nguyễn Huệ was waiting.
 3. In one night the fleet is gone.
-4. They say a soldier named Trị took his lord on his back.
-5. His arms are full. Only his legs are yours.
+4. Worn out on the run, he had to be carried on a follower's back. ([source](https://giaoduc.net.vn/nhin-lai-tran-rach-gam-xoai-mut-nam-1785-post205619.gd))
+
+**Game prompt:** His arms are full. Only his legs are yours.
 
 **After**
 1. A boat. Then the islands. Then Siam.
@@ -104,9 +111,11 @@ battle has been found.
 **Context**
 - **Sourced:** Nguyễn Huệ ambushed the Siamese and Nguyễn fleet between Rạch Gầm and Xoài Mút on the night of 19–20 January
   1785. Nguyễn Ánh withdrew by Trấn Giang and Hà Tiên to the islands and then to Siam.
-- **Unchecked, and doubtful:** Nguyễn Văn Trị carrying him. The board note names two books (*Nhà Tây Sơn* and *Hoàng Việt
-  hưng long chí*); neither was checked. The pages read here name other companions and nobody carrying him, and one search
-  result calls a man named Nguyễn Văn Trị a **Tây Sơn** general (possibly someone else). Card 4 therefore says "They say".
+- **Sourced:** once, on the run, he was so worn out that a follower carried him
+  ([article](https://giaoduc.net.vn/nhin-lai-tran-rach-gam-xoai-mut-nam-1785-post205619.gd)). It gives no name and no place.
+- **Unchecked, and doubtful:** that the man was Nguyễn Văn Trị. The board note names two books (*Nhà Tây Sơn* and *Hoàng
+  Việt hưng long chí*); neither was checked, and one search result calls a man of that name a **Tây Sơn** general (possibly
+  someone else). The cards give no name.
 - **Unchecked:** the size of the Siamese army.
 - **Invented:** crocodiles on the route, the footholds and the boat. How it plays: [escape.md](escape.md).
 - **Costume:** dark, worn, muddy clothes. No gold robe, no armor. This is reasoning from the circumstances, not a description
@@ -127,13 +136,13 @@ battle has been found.
 **Before**
 1. December 1788. The Qing hold Thăng Long.
 2. The Tây Sơn fall back to the hills at Tam Điệp.
-3. Nguyễn Huệ is far south, at Phú Xuân. He must be told.
-4. Nguyễn Văn Tuyết takes the first horse.
+3. Nguyễn Huệ is far south, at Phú Xuân.
+4. Ngô Văn Sở sends Nguyễn Văn Tuyết to tell him.
 
 **After**
-1. Four days on the road. Phú Xuân knows.
+1. 21 December. The news reaches Phú Xuân.
 2. Nguyễn Huệ takes the throne as Quang Trung.
-3. That same season, his army turns north.
+3. His army turns north.
 
 **Context**
 - **Sourced:** Ngô Văn Sở sent Nguyễn Văn Tuyết. He arrived on 21 December 1788 using relay horses. Nguyễn Huệ proclaimed
@@ -146,35 +155,34 @@ battle has been found.
 
 **Before**
 1. The last month of the year. The army is moving.
-2. In Thăng Long the Qing make ready for Tết.
-3. Count their guns, tents, horses, grain and bridge.
-4. Draw only what you can see.
+
+**Game prompts:** Count their guns, tents, horses, grain and bridge. Draw only what you can see.
 
 **After**
-1. The sketches go back to the emperor.
-2. "Eat Tết now. On the seventh we feast in Thăng Long."
+1. The army keeps Tết early.
+2. Quang Trung promises them another, in Thăng Long, on the seventh day of the new year.
 
 **Context**
 - **Sourced:** the army kept Tết early, on the last day of the old year, with a promise to celebrate again in Thăng Long on the
-  7th day of the new one. The line in quotes is a paraphrase, not his words.
+  7th day of the new one. The cards report the promise; they do not quote him.
 - **Tradition:** that the feast was held at Tam Điệp.
 - **Invented:** the whole mission, the spyglass and the five targets.
 
 ## 5. Elephant Charge
 
 **Before**
-1. Night of the third day of Tết. Hà Hồi is surrounded.
-2. Shouts through the dark. The fort gives up without a fight.
+1. The third day of Tết. Hà Hồi is surrounded.
+2. Loudhailers call for surrender. The Qing there give up.
 3. Ahead: Ngọc Hồi.
-4. Quang Trung climbs onto his elephant.
+4. Quang Trung commands from an elephant.
 
 **After**
-1. The horses will not face the elephants.
-2. The fort is in sight.
+1. The Qing horses shy from the elephants.
 
 **Context**
 - **Sourced:** the Tây Sơn reached Hà Hồi on the 3rd and called through loudhailers for surrender; the Qing there gave up.
-  Quang Trung commanded from an elephant.
+  Quang Trung commanded from an elephant. Two chronicles have the Qing horses shying from the elephants at Ngọc Hồi on the
+  5th ([Vietnamese Wikipedia](https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_Ng%E1%BB%8Dc_H%E1%BB%93i_-_%C4%90%E1%BB%91ng_%C4%90a)).
 - **Tradition:** that Hà Hồi fell at night (one account dates it to New Year's Eve); riders in red headscarves throwing fire
   from elephants; a yellow headscarf and a smoke-blackened robe for the emperor.
 - **Unchecked:** about 100 elephants, small cannons on their backs, blades on tusks, hide or rattan armor (board note).
@@ -183,14 +191,13 @@ battle has been found.
 ## 6. Ngọc Hồi, 1789
 
 Keeps the scene on the Demo board: the tower rolls forward, a cannon ball wrecks the top two floors, and the floor below
-calls for ammunition.
+calls for ammunition. The tower and its crew are made up, so no card speaks of them.
 
 **Before**
 1. Dawn, the fifth day of Tết. 30 January 1789.
-2. Behind the wall of Ngọc Hồi, the Qing guns are loaded.
-3. The tower rolls. Shields up!
+2. Ngọc Hồi: a high earth wall, iron spikes and mines.
 
-**In the scene** (already in the game)
+**Game prompts** (in the scene, already in the game)
 - "Cannon is disabled!"
 - "Out of ammo!"
 
@@ -201,14 +208,17 @@ calls for ammunition.
 
 ## 7–10. One cannon ball
 
-These four are one short sequence, so each card set is small.
+These four are one short sequence about a single cannon ball, which is made up. So their lines are game prompts, not
+history.
 
-| Level | Card before | Card after |
+| Level | Prompt before | Prompt after |
 | --- | --- | --- |
 | **Drop the Ball** | One ball left, at the very top. | Let it go. |
 | **Ball Drop** | Down through the tower. Keep it whole. | It reaches the gunner. |
 | **Load the Cannon** | Lift it. Feed the gun. Mind the straw. | Loaded. |
-| **Blast the Fort** | Their cannon sits on the wall. Find the angle. | The wall opens. Ngọc Hồi falls. |
+| **Blast the Fort** | Their cannon sits on the wall. Find the angle. | The wall opens. |
+
+After the last one, a history card: **Ngọc Hồi falls.**
 
 **Context**
 - **Sourced:** Ngọc Hồi was taken that day. Many of the Qing who fled were driven into Đầm Mực, a marsh, where elephants waited.
@@ -218,12 +228,9 @@ These four are one short sequence, so each card set is small.
 
 A retelling in song of the whole campaign, so it jumps back before Ngọc Hồi and ends at Đống Đa.
 
-**Before**
-1. That night the drums tell it again, from the start.
-
 **After**
-1. The fifth day. Quang Trung rides into Thăng Long, his robe black with smoke.
-2. Tôn Sĩ Nghị is gone across the river.
+1. The fifth day. Quang Trung enters Thăng Long.
+2. Tôn Sĩ Nghị has fled across the river.
 
 **Scene notes.** The captions come from An's storyboard and are not rewritten here. Some of its lines may be song lyrics:
 **check the rights** before using them or a tune.
@@ -259,17 +266,17 @@ The longer design is in [thi-nai.md](thi-nai.md).
 1. A night at the end of February, 1801.
 2. The Tây Sơn fleet closes the mouth of the lagoon.
 3. Guns on both headlands. Great ships between.
-4. Row in quietly.
+
+**Game prompt:** Row in quietly.
 
 **After**
 1. The bay burns until noon.
 2. Võ Di Nguy does not come home.
-3. The road to Phú Xuân is open by sea.
+3. Later that year, Nguyễn Ánh takes Phú Xuân.
 
 **Context**
 - **Sourced:** the night of 27–28 February 1801 (some say a day later). Vũ (or Võ) Văn Dũng commanded the Tây Sơn fleet. On the
   Nguyễn side Võ Di Nguy was shot dead and Lê Văn Duyệt pressed on. Fire ships burned the fleet.
-- **My reading:** "open by sea" sums up what followed; Phú Xuân fell to Nguyễn Ánh later in 1801.
 - **Invented:** one boat sinking three great ships. Neither fleet's flags are known.
 
 ## 13. Gia Long, 1802
@@ -280,13 +287,10 @@ The pictures on the storyboard make their own argument, so the words stay few.
 1. 1802. Nguyễn Ánh takes the reign name Gia Long.
 
 **With the flag pages**
-1. Siam sheltered him. Frenchmen served him. The Qing would bless him.
+1. Siam sheltered him. Frenchmen served him. The Qing invested him in 1804.
 
 **After the gunboat pages**
-1. Fifty-six years later, French ships fire on Đà Nẵng.
-
-**Last card**
-1. The revival was over long before. The turmoil was not.
+1. Fifty-six years later, French and Spanish ships fire on Đà Nẵng.
 
 **Context**
 - **Sourced:** the reign name was proclaimed on 1 June 1802. Thăng Long fell soon after, Quang Toản was caught and executed, and
@@ -306,7 +310,7 @@ Outside the story, and all **invented**.
 
 ## Still open
 
-- **Nguyễn Văn Trị:** keep "They say", check the two books on the board, or change who carries him.
+- **Nguyễn Văn Trị:** check the two books on the board, or change who carries him.
 - **Rhythm mound label:** the game shows "Gò Đống Đa"; the board says "Thăng Long Chinatown", which can read as a joke
   about Chinese people today. Still undecided.
 - **In the game:** only the two shouts at Ngọc Hồi and the rhythm captions are there today.

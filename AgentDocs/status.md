@@ -24,6 +24,8 @@ What the board asked for is in [Design/board-requests.md](../Documents/Design/bo
 - The two Details pictures, *levelparts* and *laststar*: what should they change?
 - Cutscenes: An to judge the redrawn [1920x1080 Hà Tiên shot](../Documents/Design/story.md#cutscene-style), then decide the 240x240 form. See
   [cutscenes-in-love.md](Guides/cutscenes-in-love.md).
+- [The talk before Hà Tiên](../Documents/Design/hatien-dialog.md) has a 1920x1080 click-through player. An to judge the
+  story, the lines and the maps. It is not in the game.
 - Costumes, battlefields and maps: only the rough notes exist.
 - Ball Drop: the unticked items in [the board requests](../Documents/Design/board-requests.md#finish-the-demo). An builds this level.
 

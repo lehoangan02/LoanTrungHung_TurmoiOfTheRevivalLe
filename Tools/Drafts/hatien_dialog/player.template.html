@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Before Hà Tiên</title>
+<style>
+@font-face{font-family:Itim;src:url(data:font/ttf;base64,__FONT__)}
+body{margin:0;height:100vh;overflow:hidden;background:#171310;font-family:Itim,sans-serif;color:#1f1915;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:#e8dbbd;transform-origin:0 0;cursor:pointer}
+iframe,video{position:absolute;left:0;top:0;width:1920px;height:810px;border:0;pointer-events:none;transition:opacity .5s}
+video{object-fit:contain}.off{opacity:0}
+#head{position:absolute;right:28px;top:668px;text-align:right;background:#f1e8d2;border:5px solid #1f1915;padding:8px 22px;font-size:34px}
+#head b{display:block;font-weight:400;font-size:54px;line-height:1.1}
+#box{position:absolute;left:28px;right:28px;top:826px;height:222px;background:#f1e8d2;border:6px solid #1f1915;display:flex;gap:34px;align-items:center;padding:0 34px}
+#face{flex:none;width:180px;height:180px;border:5px solid #1f1915;border-radius:50%;display:grid;place-items:center;font-size:92px;color:#f1e8d2;background-repeat:no-repeat}
+#who{font-size:38px;color:#a8322a}#say{font-size:52px;line-height:1.25;margin-top:4px}
+#next{position:absolute;right:30px;bottom:12px;font-size:30px;color:#6b5a45}
+.plain #say{font-style:normal}
+.key{position:absolute;left:28px;bottom:282px;max-width:1300px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;background:#f1e8d2;border:5px solid #1f1915;padding:6px 18px;font-size:28px;pointer-events:none}
+.key span{display:flex;align-items:center;gap:8px}.key i{width:22px;height:22px;border:3px solid #1f1915}.key small{flex-basis:100%;font-size:23px;color:#6b5a45}
+</style>
+<div id="stage">
+ <iframe id="region" title="Map of the south"></iframe><iframe id="battle" class="off" title="Map of the river"></iframe>
+ <video id="film" class="off" muted playsinline src="data:video/mp4;base64,__FILM__"></video>
+ <video id="court" class="off" muted playsinline loop src="data:video/mp4;base64,__COURT__"></video>
+ <div id="keyr" class="key"><span><svg viewBox="-24 -16 48 32" width="57" height="38"><rect x="-22" y="-14" width="44" height="28" fill="#6b5a45" stroke="#1f1915" stroke-width="3"/><path d="M-22,-14L22,14M22,-14L-22,14" stroke="#fff" stroke-width="2.6"/></svg>Soldiers</span><span><svg viewBox="-16 -9 32 18" width="57" height="32"><path d="M-13,-6H6Q14,-3 15,0Q14,3 6,6H-13Z" fill="#6b5a45" stroke="#1f1915" stroke-width="2"/></svg>Ships</span></div><div id="keyb" class="key off"><span><svg viewBox="-16 -9 32 18" width="57" height="32"><path d="M-13,-6H6Q14,-3 15,0Q14,3 6,6H-13Z" fill="#6b5a45" stroke="#1f1915" stroke-width="2"/></svg>Boats</span></div>
+ <div id="head"><span id="when"></span><b id="scene"></b></div>
+ <div id="box"><div id="face"></div><div><div><span id="who"></span></div><div id="say"></div></div><div id="next"></div></div>
+</div>
+<script>
+const LINES=__LINES__,MAPS=__MAPS__,$=i=>document.getElementById(i),ready={},now={region:0,battle:0};
+for(const k in MAPS){ready[k]=new Promise(r=>$(k).onload=r);$(k).srcdoc=MAPS[k]}
+// head crops from the finished shot: [centre x, centre y, width] in the 1920x1080 frame
+const HEADS={'Nguyễn Ánh':[1072,285,225],'Trị':[1250,368,220]},SEAL={'Nguyễn Ánh':'#3f7a3a','Châu Văn Tiếp':'#3f7a3a','Rama I':'#27408b','Nguyễn Huệ':'#a8322a'};
+const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`};addEventListener('resize',fit);fit();
+let i=0,typing=0,moving=0;
+// after each draw: give unit names a plate, and slide any name that would land on a unit, a town or another name
+const AT=[[0,0],[0,-30],[0,30],[1,0],[-1,0],[0,56],[0,-56],[1,30],[-1,30],[1,-30],[-1,-30],[0,84],[0,-84],[1.6,0],[-1.6,0]];
+const stuck={region:{},battle:{}},shown={region:{},battle:{}};let drawn=0;
+function tidy(k){const d=$(k).contentDocument,svg=d.getElementById('map'),sc=svg.getScreenCTM().a,box=e=>e.getBoundingClientRect(),vb=box(svg);
+ const hit=(a,b)=>a.left<b.right+2&&a.right>b.left-2&&a.top<b.bottom+2&&a.bottom>b.top-2;
+ const taken=[...d.querySelectorAll('#uni > *, #fix > *')].map(box);
+ const texts=[...d.querySelectorAll('#lab text')].sort((a,b)=>(b.textContent==='Guns')-(a.textContent==='Guns')||b.classList.contains('u')-a.classList.contains('u'));
+ const seen={},now_=performance.now(),ease=1-Math.exp(-Math.min(100,now_-drawn)/140);drawn=now_;
+ for(const e of texts){const unit=e.classList.contains('u'),r=box(e),pad=unit?5:0,w=r.width+2*pad,key=e.textContent+(seen[e.textContent]=(seen[e.textContent]||0)+1);
+  const spot=([x,y])=>{const dx=x*w*.62*(1),dy=y*sc,l=r.left-pad+dx,t=r.top+dy;return{dx,dy,left:l,right:l+w,top:t,bottom:t+r.height}};
+  const free=q=>{const s=spot(q);return s.left>=vb.left&&s.right<=vb.right&&s.top>=vb.top&&s.bottom<=vb.bottom&&!taken.some(o=>hit(s,o))};
+  const fixed=e.classList.contains('isle'),old=stuck[k][key],clear=q=>{const s=spot(q),m=14;return free(q)&&!taken.some(o=>hit({left:s.left-m,right:s.right+m,top:s.top-m,bottom:s.bottom+m},o))},
+    q=fixed?AT[0]:(!old||!free(old))?AT.find(free)||AT[0]:(old!==AT[0]&&clear(AT[0]))?AT[0]:old;
+  stuck[k][key]=q;const s=spot(q);taken.push(s);
+  const to=[s.dx/sc,s.dy/sc],was=shown[k][key]||to,at_=was.map((v,j)=>v+(to[j]-v)*ease);shown[k][key]=at_;const move=`translate(${at_[0]},${at_[1]})`;e.setAttribute('transform',move);
+  if(unit){const b=e.getBBox(),p=d.createElementNS('http://www.w3.org/2000/svg','rect');
+   for(const[n,v]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:4,fill:'#f8f1de',stroke:e.style.fill,'stroke-width':2.5,transform:move,opacity:e.style.opacity||1}))p.setAttribute(n,v);e.before(p)}}}
+const setMap=(k,t)=>{const d=$(k).contentDocument,r=d.getElementById('t');now[k]=t;r.value=t;r.dispatchEvent(new d.defaultView.Event('input'));tidy(k);$('when').textContent=d.getElementById('clock').textContent};
+function glide(k,to){cancelAnimationFrame(moving);const from=now[k],t0=performance.now(),ms=Math.min(3200,2200*Math.abs(to-from)+200);
+ const step=n=>{const p=Math.max(0,Math.min(1,(n-t0)/ms));setMap(k,from+(to-from)*p);if(n-t0<ms+700)moving=requestAnimationFrame(step)};moving=requestAnimationFrame(step)}
+async function show(n){
+ i=Math.max(0,Math.min(LINES.length-1,n));const L=LINES[i];await ready.region;await ready.battle;
+ for(const k of['region','battle'])$(k).classList.toggle('off',L.map!==k);
+ $('keyr').classList.toggle('off',L.map!=='region');$('keyb').classList.toggle('off',L.map!=='battle');
+ const film=$('film');film.classList.toggle('off',L.map!=='picture');
+ const court=$('court');court.classList.toggle('off',L.map!=='court');
+ if(L.map==='court'){if(court.paused)court.play()}else{court.pause();court.currentTime=0}
+ if(L.map==='picture'){$('when').textContent='Hà Tiên, 1785';if(film.paused&&!film.ended)film.play()}else{film.pause();film.currentTime=0;if(L.map==='court')$('when').textContent='Spring 1784';else glide(L.map,L.t)}
+ $('scene').textContent=L.scene;
+ const f=$('face'),narr=L.who==='Narrator',h=HEADS[L.who];f.style.display=narr?'none':'';
+ f.textContent=h?'':L.who.split(' ').pop()[0];f.style.background=SEAL[L.who]||'#6b5a45';f.style.backgroundImage='';
+ if(h){const z=170/h[2];Object.assign(f.style,{backgroundColor:'#e8dbbd',backgroundImage:'url(data:image/jpeg;base64,__FACES__)',backgroundRepeat:'no-repeat',backgroundSize:`${1920*z}px ${1080*z}px`,backgroundPosition:`${85-h[0]*z}px ${85-h[1]*z}px`})}
+ $('who').textContent=narr?'':L.who;
+ $('next').textContent=`${i+1} / ${LINES.length}  ${i<LINES.length-1?'▶':'to level 2'}`;
+ clearInterval(typing);let c=0;$('say').textContent='';typing=setInterval(()=>{$('say').textContent=L.text.slice(0,++c);if(c>=L.text.length){clearInterval(typing);typing=0}},22)
+}
+const forward=()=>{if(typing){clearInterval(typing);typing=0;$('say').textContent=LINES[i].text}else if(i<LINES.length-1)show(i+1)};
+$('stage').onclick=e=>{const r=$('stage').getBoundingClientRect();(e.clientX-r.left<r.width*.2)?show(i-1):forward()};
+addEventListener('keydown',e=>{if(['Space','Enter','ArrowRight','KeyF'].includes(e.code)){e.preventDefault();forward()}else if(e.code==='ArrowLeft')show(i-1)});
+show(+location.hash.slice(1)||0);
+</script></html>
