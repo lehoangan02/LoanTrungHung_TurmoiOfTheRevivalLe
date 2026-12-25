@@ -98,18 +98,30 @@ return {
         Driver.wait(0.5)
         assert(level.rewind.clock > clock, "the level is not running again")
     end },
-    { "rewinding stops at five seconds, and not before half a second can you carry on", function()
+    { "F always carries on, from at least half a second back", function()
+        for _, taps in ipairs({ 0, 1, 2 }) do
+            local level = open(2)
+            local diedAt = level.rewind.clock
+            die(level)
+            for _ = 1, taps do Driver.tap("j") end
+            Driver.hold("f")
+            Driver.step()
+            Driver.release("f")
+            assert(not level.rewind.active, "F did nothing after " .. taps .. " taps of J")
+            near(diedAt - level.rewind.clock, 0.5, "seconds back after " .. taps .. " taps of J", 0.02)
+            Driver.wait(0.3)
+            assert(not level.ball.exploded, "the ball exploded again")
+        end
+    end },
+    { "rewinding stops at five seconds back and at the moment of death", function()
         local level = open(7)
         die(level)
-        Driver.tap("f")
-        assert(level.rewind.active, "carried on without rewinding")
         Driver.hold("j")
         Driver.wait(5)
         Driver.release("j")
         near(level.rewind.seconds, 5, "furthest back")
         Driver.holdUntil("k", "going forward again", 5, function() return level.rewind.seconds == 0 end)
-        Driver.tap("f")
-        assert(level.rewind.active, "carried on at the moment of death")
+        assert(level.rewind.active, "going forward carried on by itself")
     end },
     { "dying again after a rewind can still go back five seconds", function()
         local level = open(12)

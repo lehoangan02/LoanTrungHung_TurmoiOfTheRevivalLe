@@ -8,7 +8,8 @@ local InputManager = require("Game.Input.InputManager")
 local DrawText = require("Game.Custom.DrawText")
 
 Rewind.MAX_SECONDS = 5 -- furthest back from the moment of death
-Rewind.MIN_SECONDS = 0.5 -- closer than this, the ball would only hit the same thing again
+-- Carrying on from closer than this steps back to it first, or the ball would only hit the same thing again
+Rewind.MIN_SECONDS = 0.5
 -- Longer than MAX_SECONDS, so dying again right after a rewind can still go the full distance back
 Rewind.HISTORY_SECONDS = 30
 
@@ -86,10 +87,6 @@ function Rewind:limit()
     return math.min(Rewind.MAX_SECONDS, recorded)
 end
 
-function Rewind:canResume()
-    return self.seconds >= math.min(Rewind.MIN_SECONDS, self:limit())
-end
-
 function Rewind:update()
     local turn = InputManager:getCrankValue() * SECONDS_PER_CRANK
     local clicks = InputManager:getKnobClicks()
@@ -100,7 +97,7 @@ function Rewind:update()
         self:show(self.seconds)
     end
 
-    if self:canResume() and (InputManager:isEventFKeyPressed() or InputManager:isEventKY040ButtonPressed()) then
+    if InputManager:isEventFKeyPressed() or InputManager:isEventKY040ButtonPressed() then
         self:resume()
     end
 end
@@ -138,7 +135,8 @@ end
 
 -- Carry on from the moment on screen and forget what came after it
 function Rewind:resume()
-    self:restore(self.moments[self.current])
+    self.seconds = math.max(self.seconds, math.min(Rewind.MIN_SECONDS, self:limit()))
+    self:show(self.seconds)
     for i = self.current + 1, self.last do
         self.moments[i] = nil
     end
@@ -148,7 +146,9 @@ function Rewind:resume()
 end
 
 function Rewind:draw(scale, offsetX, offsetY)
-    local x, y, width, height = 6, BASE_H - 48, BASE_W - 12, 42
+    local x, y, width, height = 6, BASE_H - 58, BASE_W - 12, 52
+    local white = { r = 1, g = 1, b = 1, a = 1 }
+    local gray = { r = 0.8, g = 0.8, b = 0.8, a = 1 }
 
     love.graphics.push()
     love.graphics.translate(offsetX, offsetY)
@@ -156,23 +156,22 @@ function Rewind:draw(scale, offsetX, offsetY)
     love.graphics.setColor(0, 0, 0, 1)
     love.graphics.rectangle("fill", x, y, width, height, 4, 4)
     love.graphics.setColor(0.35, 0.35, 0.35, 1)
-    love.graphics.rectangle("fill", x + 8, y + 32, width - 16, 4)
+    love.graphics.rectangle("fill", x + 8, y + 42, width - 16, 4)
     -- The bar empties to the left as time goes back
     local limit = self:limit()
     local left = limit > 0 and 1 - self.seconds / limit or 0
     love.graphics.setColor(1, 200/255, 51/255, 1)
-    love.graphics.rectangle("fill", x + 8, y + 32, (width - 16) * left, 4)
+    love.graphics.rectangle("fill", x + 8, y + 42, (width - 16) * left, 4)
     love.graphics.pop()
 
-    local canResume = self:canResume()
-    local title = canResume and "F or push knob: go!" or "Crank left to rewind"
-    local hint = canResume and string.format("%.1f s back", self.seconds) or "Down: menu"
-    DrawText.print(title, x + 8, y + 16, scale, offsetX, offsetY, {
-        fontSize = 14, valign = "middle", color = { r = 1, g = 1, b = 1, a = 1 },
-    })
-    DrawText.print(hint, x + width - 8, y + 16, scale, offsetX, offsetY, {
-        fontSize = 12, align = "right", valign = "middle", color = { r = 0.8, g = 0.8, b = 0.8, a = 1 },
-    })
+    local function line(text, hint, lineY)
+        DrawText.print(text, x + 8, lineY, scale, offsetX, offsetY, { fontSize = 13, valign = "middle", color = white })
+        DrawText.print(hint, x + width - 8, lineY, scale, offsetX, offsetY, {
+            fontSize = 11, align = "right", valign = "middle", color = gray,
+        })
+    end
+    line("Hold J / crank left: rewind", string.format("%.1f s", self.seconds), y + 12)
+    line("F / push knob: go", "Down: menu", y + 30)
     love.graphics.setColor(1, 1, 1, 1)
 end
 

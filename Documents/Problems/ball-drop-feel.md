@@ -68,7 +68,7 @@ How it works now ([`Rewind.lua`](../../Game/Levels/BallDrop/Rewind.lua)):
 
 1. The ball explodes and everything stops. "You Lost!" no longer appears.
 2. Turning the crank left (or holding `J`) winds time back, up to 5 seconds before the explosion. Right (or `K`) goes forward again.
-3. Pushing the knob (or `F`) carries on from the moment on screen, once it is at least half a second back.
+3. Pushing the knob (or `F`) carries on from the moment on screen. Closer than half a second to the explosion, it steps back to half a second first, so the ball doesn't hit the same thing again.
 4. `Down` opens the old banner with Retry and Main Menu.
 
 There is no limit on how often the player can rewind. Stars collected after the chosen moment go back to where they were. The hinges, lever, spike block, blocker and cut wire rewind along with the ball.
