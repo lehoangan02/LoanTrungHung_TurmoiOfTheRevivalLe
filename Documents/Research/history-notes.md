@@ -1,7 +1,7 @@
 # History and reference notes
 
 Collected on 25 December 2026 before the work stopped. **Rough notes, not finished research.** Most come from search summaries
-and popular articles, so check anything important against the source. Part of the [handoff](README.md).
+and popular articles, so check anything important against the source. Part of the [handoff](../status.md).
 
 ## Ngọc Hồi and Đống Đa, 30 January 1789
 

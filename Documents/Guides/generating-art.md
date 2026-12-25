@@ -140,7 +140,7 @@ It cannot tell whether a drawing is good, so always look.
 
 1. **Exit arrow** for Ball Drop. Removed from Ball Drop, which only goes down. The picture is still used by other levels: `Resources/Images/ExitArrow.png`, built from `Tools/Art/sprites/exit-arrow.txt`.
 2. **Light outlines** for the soldier and cannon in the cannon rooms, as the
-   [grayscale research](color-grayscale-and-aspect-ratios.md) suggests. `rim()` in `art.py` does this.
+   [grayscale research](../Research/color-grayscale-and-aspect-ratios.md) suggests. `rim()` in `art.py` does this.
 3. **A bigger elephant** and **enemy soldiers** for Ngọc Hồi, if the story needs them.
 
 ## Watch out

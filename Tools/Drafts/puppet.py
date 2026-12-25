@@ -4,7 +4,7 @@ import math
 import sys
 
 import os, tempfile
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "Tools", "Art"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Art"))
 import art  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 

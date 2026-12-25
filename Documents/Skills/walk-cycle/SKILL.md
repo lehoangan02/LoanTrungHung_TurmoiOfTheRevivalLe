@@ -5,7 +5,7 @@ description: Drawing or animating a walking soldier, horse or elephant sprite fo
 
 # Walk cycles
 
-Written from the notes in `Documents/Handoff/history-notes.md` and general animation practice. **The board's videos have not
+Written from the notes in `Documents/Research/history-notes.md` and general animation practice. **The board's videos have not
 been watched**, so check this against them.
 
 ## People

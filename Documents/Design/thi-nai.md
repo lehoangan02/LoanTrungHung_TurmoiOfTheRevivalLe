@@ -1,6 +1,6 @@
 # Thị Nại, 1801: design and storyline
 
-The board asks for this to be written before the level is built. Facts are from [history notes](../Handoff/history-notes.md),
+The board asks for this to be written before the level is built. Facts are from [history notes](../Research/history-notes.md),
 which are rough and not checked against primary sources.
 
 ## Story

@@ -32,7 +32,7 @@ The many ethnic groups have their own textile styles. Their patterns are not int
 
 ## For the game's pixel art
 
-These are suggestions, to be tried against the rules in [generating-art.md](../generating-art.md).
+These are suggestions, to be tried against the rules in [generating-art.md](../../Guides/generating-art.md).
 
 - **Start with Đông Hồ prints.** Black outline and flat color are already how the game's sprites work.
 - **Borders and tiles:** Đông Sơn bands and textile diamonds are built from small repeats, so they survive at a few pixels.

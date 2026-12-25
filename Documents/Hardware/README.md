@@ -1,4 +1,4 @@
-# Configuration for ST7789, KY-040, & VL53L0X on Raspberry Pi
+# Configuration for ST7789, KY-040, VL53L0X & AS5600 on Raspberry Pi
 
 To run the **ST7789** (TFT Display), **KY-040** (Rotary Encoder), and **VL53L0X** (Time-of-Flight Distance Sensor) simultaneously on a Raspberry Pi, you need to configure the **SPI**, **I2C**, and **GPIO** interfaces.
 
@@ -60,6 +60,18 @@ Connect the components to the Raspberry Pi GPIO header. This setup ensures no co
 | **SDA** | GPIO 2 | Pin 3 | Data (I2C) |
 | **SCL** | GPIO 3 | Pin 5 | Clock (I2C) |
 
+### AS5600 (Crank Angle Sensor)
+
+The AS5600 reads the angle of a magnet on the end of the crank. It shares the I2C pins with the VL53L0X.
+
+| AS5600 Pin | Raspberry Pi Pin | Pin Number (Physical) | Function |
+| :--- | :--- | :--- | :--- |
+| **VCC** | 3.3V | Pin 1 or 17 | Power |
+| **GND** | GND | Pin 6, 9, etc. | Ground |
+| **SDA** | GPIO 2 | Pin 3 | Data (I2C) |
+| **SCL** | GPIO 3 | Pin 5 | Clock (I2C) |
+| **DIR** | GND | Pin 9, 14, etc. | Clockwise counts up. A loose pin gives erratic readings |
+
 ---
 
 ## 3. Software & Libraries
@@ -88,18 +100,9 @@ sudo pip3 install pillow
 
 # Install UDP support for Lua
 sudo apt install lua-socket
+```
 
-## AS5600 crank sensor
-
-The AS5600 reads the angle of a magnet on the end of the crank. It shares the I2C pins with the VL53L0X.
-
-| AS5600 Pin | Raspberry Pi Pin | Pin Number (Physical) | Function |
-| :--- | :--- | :--- | :--- |
-| **VCC** | 3.3V | Pin 1 or 17 | Power |
-| **GND** | GND | Pin 6, 9, etc. | Ground |
-| **SDA** | GPIO 2 | Pin 3 | Data (I2C) |
-| **SCL** | GPIO 3 | Pin 5 | Clock (I2C) |
-| **DIR** | GND | Pin 9, 14, etc. | Clockwise counts up. A loose pin gives erratic readings |
+## 4. Running the AS5600 crank
 
 Install the I2C library and start the service that sends the crank to the game:
 
@@ -113,3 +116,8 @@ cd Game/Services && python3 HardwareInput.py
 
 Add `--reverse` if the crank works the wrong way round. **This has not yet been run on the Pi,** and the magnet warning bits in
 `AS5600.py` still need checking against the AS5600 datasheet (they were taken from the AS5601's).
+
+## Printable parts
+
+- [AS5600 enclosure and knob](3DPrint/as5600-enclosure)
+- [Universal game crank](3DPrint/universal-game-crank) (see its `LICENSE.txt`)

@@ -7,7 +7,7 @@
                                               color, gray and black-and-white, on dark and light
 
 One letter is one pixel, "." is see-through, and "---" on its own line starts the next frame.
-Needs Pillow. See Documents/Research/generating-art.md for the style rules.
+Needs Pillow. See Documents/Guides/generating-art.md for the style rules.
 """
 import sys
 from pathlib import Path

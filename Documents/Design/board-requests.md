@@ -1,95 +1,12 @@
-# Handoff: building everything on the Thinker board
+# What the Thinker board asks for
 
-**Stopped on 25 December 2026.** The plan was to build the whole
-[RevivalLe board](https://web.thinkerapp.org/projects/f0acc49e-f55a-42a1-a4ba-ca8506de525c) with 29 agents at once.
-They hit the usage limit within about ten minutes, while most were still reading and researching.
-
-**No new level exists yet.** Since the stop, one item is done: Ball Drop now keeps the camera on the ball and turns with
-`crankTurn`. All 35 tests pass (`love . test`). Nothing is committed.
-
-- [What exists now](#what-exists-now)
-- [What is left](#what-is-left), one section per part, with what the board asks for
-- [Decisions to confirm](#decisions-to-confirm)
-- [History and reference notes](history-notes.md)
-
-> **Update:** the work described as unfinished below has since been done. Read [Where it stands now](#where-it-stands-now) first.
-
-## What exists now
-
-### Shared code, working
-
-| File | What it adds |
-| --- | --- |
-| [LevelEnum.lua](../../Game/Levels/LevelEnum.lua) | Names for nine new levels |
-| [LevelLoader.lua](../../Game/Levels/LevelLoader.lua) | One table of level files. A new level goes in `Game/Levels/<Name>/<Name>Level.lua` |
-| [LevelList.lua](../../Game/Levels/LevelList.lua) | Story order, titles, thumbnail numbers, and `LevelList.next(level)` |
-| [InputManager.lua](../../Game/Input/InputManager.lua) | `InputManager.crankTurn`: radians turned this frame. Counts every click and is the same at any frame rate |
-| [Scene.lua](../../Game/Levels/MusicGroove/Scenes/Scene.lua) | What each scene of the rhythm level must provide |
-| [GameManager.lua](../../Game/GameManager.lua) | Asks for the `ball_morph` transition when a level picks `TransitionEnum.BallMorph` |
-| [Driver.lua](../../Tests/Driver.lua), [Parts.lua](../../Tests/Parts.lua) | `love . play <part>` names for the new levels |
-
-Only Ball Drop uses `crankTurn`, and no level uses `LevelList` yet. Opening one of the nine new levels, for example with
-`love . play thanglong`, gives an error until its file exists. The menus don't show them.
-
-### Started, not finished
-
-- **AS5600 knob driver:** [AS5600.py](../../Game/Services/AS5600.py), [AS5600.lua](../../Game/Input/AS5600.lua) and
-  changes to [HardwareInput.py](../../Game/Services/HardwareInput.py). Only the syntax has been checked. It has never run on
-  the Raspberry Pi, and the game doesn't read it yet. See [AS5600 knob](#as5600-knob).
-- **The two Qing generals:** six images for the rhythm level, in `Resources/Images/MusicGroove/Generals/`, with their
-  text grids in `Tools/Art/sprites/musicgroove-generals-*.txt`. No code uses them.
-
-![Tôn Sĩ Nghị and Sầm Nghi Đống in color, gray and black and white](images/generals.png)
-
-### Your own changes from before
-
-Still here, unchanged and uncommitted: the exit arrow, its tests, `Tools/`, the art guide, and edits to
-`ball-drop-feel.md` and the root README.
-
-## How to continue
-
-1. Commit what is here, so the next step starts clean. Your earlier changes are mixed in, so check the diff first.
-2. Build **one part at a time**, and finish it with a test before starting the next.
-3. For a level: create `Game/Levels/<Name>/<Name>Level.lua`, end it with `LevelList.next(...)`, read the crank from
-   `InputManager.crankTurn`, and add `Tests/Cases/<name>.lua`.
-4. Draw art with [Tools/Art/art.py](../../Tools/Art/art.py), following [the art guide](../Research/generating-art.md).
-
-**Suggested order:** finish the demo first (Ball Drop, cannon, transition, cutscenes), then menus and saved progress, then new
-levels. The demo levels already work, so each fix there shows up in the game straight away.
-
-### Traps
-
-- `LevelEnum` is a global in `LevelLoader.lua` because `BallDropLevel.lua` and `BlastFortLevel.lua` read it. Making it local
-  crashes Ball Drop. Add `local LevelEnum = require("Game.Levels.LevelEnum")` to both files first.
-- `love . test` and `love . shot` open a real window.
-- `KY040.lua` takes everything that arrives on UDP port 5005, so the AS5600 uses 5006.
-
-## Where it stands now
-
-Everything below that can be done without you, the Pi or a knob is built. **90 tests pass** (`love . test`). Nothing is
-committed. **No level has been played by hand**, so difficulty, speeds and timing are guesses, and the new levels use
-plain shapes where finished art should go.
-
-**Left for you:**
-- Play each level (`love . play <name>`) and say what feels wrong.
-- Pi: solder the AS5600, run `HardwareInput.py`, try the knob, and run `VL53L0X.py` for the scouting zoom. Neither script has run on a Pi.
-- Check the AS5600 magnet warning bits against its datasheet.
-- **Rhythm level, scene 10:** the sign says "Gò Đống Đa", not the board's "Thăng Long Chinatown" (see the end of this page).
-  `MOUND_LABEL` in `Scenes/List.lua` changes it.
-- **Rhythm level, scene 5:** check the caption.
-- **Ending:** the flag pages play first, then the gunboat pages.
-- The four-second wait is in the soldier scene (`SoldierDropBallLevel.lua`, `asyncWait(4)`), not Ngọc Hồi. It is unchanged.
-- The two Details pictures, *levelparts* and *laststar*: what should they change?
-- Choose a cutscene style: see [cutscenes-in-love.md](../Research/cutscenes-in-love.md).
-- Costumes, battlefields and maps: only the rough notes exist.
-
-The list below is kept as the record of what was asked. The new levels have no checkboxes: all of them are built.
-
-## What is left
+The requests from the [RevivalLe board](https://web.thinkerapp.org/projects/f0acc49e-f55a-42a1-a4ba-ca8506de525c), summarized
+on 25 December 2026. Ticked items are built. The new levels have no checkboxes: all of them are built.
+Current state: [status.md](../status.md).
 
 ### Finish the demo
 
-**Ball Drop** — problems and fixes are listed in [ball-drop-feel.md](../Problems/ball-drop-feel.md).
+**Ball Drop** — problems and fixes are listed in [ball-drop-feel.md](ball-drop-feel.md).
 - [x] Turn the world with `crankTurn`, and lock the camera to the ball.
 - [ ] **You:** try the knob on the Pi, and adjust `worldTurnPerCrank` if 9° per click feels wrong.
 - [ ] Three parts: a simple one, one with stars and interesting items, then a hard one with traps that lead into spikes, fires and enemies.
@@ -115,7 +32,6 @@ The versions of the unticked items built earlier were removed on 25 December 202
 
 **Ball-morph transition**
 - [x] Slide up from the soldier scene into Ball Drop. The old scene's ball becomes the new one and the background color blends across.
-      `GameManager` asks for `ball_morph`, but `TransitionEnum` and `Game/Transitions` don't have it yet.
 - Suggested interface: both levels offer `getTransitionBall()` returning `{ x, y, radius, background = {r, g, b} }`
   in 240×240 coordinates.
 
@@ -194,10 +110,25 @@ Use an original song, or a recording you have the rights to.
 
 ### Research and guides the board asks for
 
-- [ ] Costumes for every side and role, and battlefields and maps. A start is in [history-notes.md](history-notes.md).
+- [ ] Costumes for every side and role, and battlefields and maps. A start is in [history-notes.md](../Research/history-notes.md).
 - [x] Walk cycles: watch the board's videos, then write a reusable skill.
 - [ ] Cutscene style: look at the [huashu-art-motion skill](https://github.com/alchaincyf/huashu-art-motion) and choose a style together.
 - [x] How to make cutscenes in LÖVE.
+
+## Unused art
+
+- **The two Qing generals:** six images for the rhythm level, in `Resources/Images/MusicGroove/Generals/`, with their
+  text grids in `Tools/Art/sprites/musicgroove-generals-*.txt`. No code uses them.
+
+![Tôn Sĩ Nghị and Sầm Nghi Đống in color, gray and black and white](images/generals.png)
+
+## Sketches
+
+- [Title screen](sketches/title-screen.jpg)
+- [Intro tower scene](sketches/intro-tower-scene.jpg)
+- [Slide-up transition](sketches/slide-up-transition.jpg)
+- [Gunner and falling ball](sketches/gunner-and-falling-ball.jpg)
+- [Ngọc Hồi: aim at the enemy cannon](sketches/ngoc-hoi-aim-at-cannon.jpg)
 
 ## Not fully covered here
 
@@ -207,18 +138,5 @@ Use an original song, or a recording you have the rights to.
   no written instructions, so ask what they are meant to change.
 - **Crankin's Time Travel Adventure** is on the References page, but no planned level uses its idea of controlling time to move the player.
 - **Agents' research:** the notes keep the main findings from their searches and pages, not every page they opened.
-- **Draft scripts** in [drafts](drafts): walking figures (`puppet.py`, `soldiers.py`), a picture of the whole Ball Drop map
+- **Draft scripts** in [Tools/Drafts](../../Tools/Drafts): walking figures (`puppet.py`, `soldiers.py`), a picture of the whole Ball Drop map
   (`render_map.py`) and moon dates (`astro.py`). Unreviewed, and some write to a temporary folder, so fix their paths first.
-
-## Decisions to confirm
-
-I made these choices to get started. All are easy to change now.
-
-| Choice | Where |
-| --- | --- |
-| Levels run by date: 1592, 1785, 1788, 1789, 1801, 1802 | `LevelList.lua` |
-| The steering game is the rider who took news of the Qing invasion to Phú Xuân. The board says spaceship, plane or car | `CourierRide` |
-| The camera game is a scout with a spyglass, sketching Qing camps | `Scouting` |
-| The octopus fights armed kites and bamboo-copters, as a bonus outside the story | `OctopusArm` |
-
-**Think about the label "Thăng Long Chinatown".** It can read as a joke about Chinese people today, not about the Qing army.

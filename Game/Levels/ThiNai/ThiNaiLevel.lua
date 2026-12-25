@@ -1,4 +1,4 @@
--- Thị Nại, 1801: the night raid on the Tây Sơn fleet. See Documents/Game/thi-nai.md for the story.
+-- Thị Nại, 1801: the night raid on the Tây Sơn fleet. See Documents/Design/thi-nai.md for the story.
 -- The crank is the tiller, up and down set the oars, and the button fires both sides. Sink the three
 -- great ships. Burning wrecks glare on the water, as the sun does in P-Racing.
 local Kit = require("Game.Levels.Kit")
