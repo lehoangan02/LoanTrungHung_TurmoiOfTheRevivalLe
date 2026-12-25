@@ -25,7 +25,7 @@ end
 
 local function openPart(part)
     Driver.takeControls()
-    Driver.openLevel(part.level)
+    Driver.openLevel(part.level, not part.setup)
     if part.setup then part.setup() end
 end
 

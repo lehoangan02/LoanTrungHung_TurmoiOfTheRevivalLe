@@ -33,6 +33,28 @@ return {
         Driver.wait(0.5)
         assert(level.worldRotation > 0, "the world did not turn")
     end },
+    { "a hard landing throws sparks, which fade", function()
+        local level = open(0.5)
+        level.sparks = {}
+        level:hit(200)
+        assert(#level.sparks == 6, "no sparks from a hard hit")
+        Driver.wait(0.5)
+        level.sparks = {}
+        level:hit(50)
+        assert(#level.sparks == 0, "a soft touch threw sparks")
+    end },
+    { "the ball drops in from above the screen while the camera waits", function()
+        -- Loaded without Driver.openLevel, which waits for the drop to finish
+        local level = Driver.level("BallDrop")
+        level:load()
+        level:skipLoading()
+        local function screenY() return select(2, level.cam:cameraCoords(level.ball.ballX, level.ball.ballY)) end
+        assert(screenY() < 0, "the ball starts on screen")
+        local cameraY = level.cam.y
+        require("Game.GameManager").currentLevel = level
+        Driver.waitUntil("the ball to drop in", 3, function() return not level.dropping end)
+        near(level.cam.y, cameraY, "camera y at the end of the drop")
+    end },
     { "reaching the bottom leads to loading the cannon", function()
         Driver.openLevel("BallDrop")
         local ball = Driver.level("BallDrop").ball

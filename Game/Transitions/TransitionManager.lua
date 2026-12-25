@@ -45,8 +45,8 @@ end
 -- ballFrom and ballTo come from the levels' getTransitionBall().
 function TransitionManager:drawBallMorph(windowWidth, windowHeight)
     local from = self.ballFrom
-    -- The new level is not loaded until half way, but Ball Drop keeps its ball in the middle
-    local to = self.ballTo or { x = 120, y = 120, radius = 7, background = { 176 / 255, 174 / 255, 167 / 255 } }
+    -- The new level is not loaded until half way, but Ball Drop drops its ball in from the top
+    local to = self.ballTo or { x = 120, y = -15, radius = 7, background = { 176 / 255, 174 / 255, 167 / 255 } }
     local half = math.min(1, self.timer / self.duration)
     local whole = self.state == "out" and half / 2 or 0.5 + half / 2
     local t = whole * whole * (3 - 2 * whole)

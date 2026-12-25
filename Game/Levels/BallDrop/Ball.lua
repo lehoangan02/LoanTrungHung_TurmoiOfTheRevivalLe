@@ -67,6 +67,9 @@ function Ball.new(world, x, y)
             })
             
             BallDropLevel:collectStar(other.tiledObject)
+        elseif not other.fixture:isSensor() then
+            local vx, vy = self:getLinearVelocity()
+            require("Game.Levels.BallDrop.BallDropLevel"):hit(math.sqrt(vx * vx + vy * vy))
         end
     end
     

@@ -51,12 +51,16 @@ function BallDropLevel:load()
     -- How far the world turns for each radian of crank. 0.5 is 9 degrees a knob click and 90 a second holding J or K.
     BallDropLevel.worldTurnPerCrank = 0.5
     BallDropLevel.cameraX = 60
-    BallDropLevel.cameraY = 300
+    BallDropLevel.cameraY = 320
+    -- The ball starts above the screen and falls in. The camera waits for it.
+    BallDropLevel.dropFromY = 185 -- just under the ceiling of the shaft
+    BallDropLevel.dropping = true
     BallDropLevel.currentZoom = 1.0
     BallDropLevel.zoomSpeed = 0.15
     
     local camera = require("Game.Libraries.camera")
     BallDropLevel.cam = camera()
+    BallDropLevel.cam:lookAt(BallDropLevel.cameraX, BallDropLevel.cameraY)
     
     local bf = require("Game/Libraries/breezefield-master")
     BallDropLevel.worldGravity = 200
@@ -104,7 +108,7 @@ function BallDropLevel:load()
     BallDropLevel.starTrailImage = love.graphics.newImage("Resources/Images/star1_horizontal.png")
     BallDropLevel.starTrailImage:setFilter("nearest", "nearest")
 
-    BallDropLevel.ball = BallClass.new(BallDropLevel.world, BallDropLevel.cameraX, BallDropLevel.cameraY)
+    BallDropLevel.ball = BallClass.new(BallDropLevel.world, BallDropLevel.cameraX, BallDropLevel.dropFromY)
 
     local Hinge = require "Game.Levels.BallDrop.Hinge"
     BallDropLevel.hinge1 = Hinge.new(BallDropLevel.world, BallDropLevel.gameMap, "Hinge", 1, 2, 10000, 140, 0.8)
@@ -149,6 +153,8 @@ function BallDropLevel:load()
         end
     end
 
+    BallDropLevel.sparks = {}
+
     BallDropLevel.successY = 1720
     BallDropLevel.success = false
     BallDropLevel.timeToLinger = 1.0
@@ -176,6 +182,25 @@ function BallDropLevel:load()
     print("Total magnets found: " .. #BallDropLevel.magnets)
     print("Spike block starts at: " .. BallDropLevel.spikeBlockInitPosition.x .. ", " .. BallDropLevel.spikeBlockInitPosition.y)
 
+end
+
+-- The ball ran into something hard: a splash of sparks
+function BallDropLevel:hit(speed)
+    if speed < 90 then return end
+    local x, y = BallDropLevel.ball.ballCollider:getPosition()
+    for i = 1, 6 do
+        local angle = i * math.pi / 3 + x
+        table.insert(BallDropLevel.sparks, { x = x, y = y, vx = math.cos(angle) * 60, vy = math.sin(angle) * 60, life = 0.3 })
+    end
+end
+
+function BallDropLevel:updateEffects(dt)
+    for i = #BallDropLevel.sparks, 1, -1 do
+        local spark = BallDropLevel.sparks[i]
+        spark.x, spark.y = spark.x + spark.vx * dt, spark.y + spark.vy * dt
+        spark.life = spark.life - dt
+        if spark.life <= 0 then table.remove(BallDropLevel.sparks, i) end
+    end
 end
 
 function BallDropLevel:addStarCollider(obj)
@@ -268,6 +293,11 @@ function BallDropLevel:update(dt)
         return LevelEnum.Nothing
     end
 
+    -- Nothing falls until the transition is out of the way, so the drop can be seen
+    if BallDropLevel.dropping and require("Game.Transitions.TransitionManager").isTransitioning then
+        return LevelEnum.Nothing
+    end
+
     BallDropLevel:adjustGravity()
     BallDropLevel:applyMagneticForces(dt)
 
@@ -280,6 +310,8 @@ function BallDropLevel:update(dt)
     BallDropLevel.hinge2:update(dt)
     BallDropLevel.hinge3:update(dt)
     BallDropLevel.hinge4:update(dt)
+
+    BallDropLevel:updateEffects(dt)
 
     BallDropLevel.starActivateAnimation:update(dt)
     
@@ -408,7 +440,9 @@ end
 
 -- The ball stays in the middle of the screen and the world turns around it, as in Lost Your Marbles
 function BallDropLevel:trackBall(dt)
-    if not BallDropLevel.success then
+    if BallDropLevel.dropping then
+        BallDropLevel.dropping = BallDropLevel.ball.ballY < BallDropLevel.cameraY
+    elseif not BallDropLevel.success then
         BallDropLevel.cameraX = BallDropLevel.ball.ballX
         BallDropLevel.cameraY = BallDropLevel.ball.ballY
 
@@ -429,6 +463,8 @@ function BallDropLevel:trackBall(dt)
 end
 
 function BallDropLevel:controlEnvironment(dt)
+    if BallDropLevel.dropping then return end
+
     if not BallDropLevel.success and not BallDropLevel.isLost then
         local InputManager = require("Game.Input.InputManager")
         BallDropLevel.worldRotation = BallDropLevel.worldRotation + InputManager.crankTurn * BallDropLevel.worldTurnPerCrank
@@ -486,6 +522,11 @@ function BallDropLevel:draw(windowWidth, windowHeight)
 
         BallDropLevel.lever1:draw()
         BallDropLevel.blocker:draw()
+        love.graphics.setColor(1, 200/255, 51/255, 1)
+        for _, spark in ipairs(BallDropLevel.sparks) do
+            love.graphics.rectangle("fill", spark.x - 1, spark.y - 1, 2, 2)
+        end
+        love.graphics.setColor(1, 1, 1, 1)
     BallDropLevel.cam:detach()
 
     love.graphics.push()
@@ -541,9 +582,9 @@ function BallDropLevel:draw(windowWidth, windowHeight)
     end
 end
 
--- The ball is in the middle of the screen (see trackBall)
+-- The ball comes in from above the screen, then stays in the middle (see trackBall)
 function BallDropLevel:getTransitionBall()
-    return { x = 120, y = 120, radius = 7, background = { 176 / 255, 174 / 255, 167 / 255 } }
+    return { x = 120, y = BallDropLevel.dropping and -15 or 120, radius = 7, background = { 176 / 255, 174 / 255, 167 / 255 } }
 end
 
 function BallDropLevel:skipLoading()

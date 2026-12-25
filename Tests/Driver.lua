@@ -124,8 +124,9 @@ function Driver.waitForLevel(name, timeout)
     Driver.waitUntil(name .. " to finish loading", 15, Driver.isReady)
 end
 
--- Load a level from scratch, skipping its loading screen
-function Driver.openLevel(name)
+-- Load a level from scratch, skipping its loading screen. `fromStart` hands it over as it begins, otherwise
+-- Ball Drop's drop-in is let go by too.
+function Driver.openLevel(name, fromStart)
     held = {}
     TransitionManager.isTransitioning = false
     TransitionManager.state = "none"
@@ -133,6 +134,8 @@ function Driver.openLevel(name)
     GameManager.currentLevelEnum = LevelEnum[name]
     GameManager.currentLevel = LevelLoader:loadLevel(LevelEnum[name])
     Driver.waitForLevel(name)
+    if fromStart then return end
+    Driver.waitUntil(name .. " to begin", 3, function() return not rawget(GameManager.currentLevel, "dropping") end)
     Driver.wait(0.1) -- let the level see that no keys are held
 end
 

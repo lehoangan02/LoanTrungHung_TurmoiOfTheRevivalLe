@@ -1,6 +1,6 @@
 # Ball Drop is less fun to play than Lost Your Marbles
 
-**Status:** the camera, knob and rewind fixes are built. The added arrow, shake, sound and extra level pieces were removed on 25 December 2026. Nothing has been tried with a real knob. The problems below describe the level as it was before.
+**Status:** the camera, knob and rewind fixes are built. The impact sparks are kept. The added arrow, shake, sound and extra level pieces were removed on 25 December 2026. Nothing has been tried with a real knob. The problems below describe the level as it was before.
 **Written:** 25 December 2026, against commit `f37b9c9`
 
 Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost Your Marbles* on the Playdate (see the [References board](https://app.milanote.com/1VA33K14Vt3ue4/references)). Ours is less pleasant to play. The two biggest causes are **the camera, which lags behind the ball**, and **the knob, which turns the world unevenly**.
