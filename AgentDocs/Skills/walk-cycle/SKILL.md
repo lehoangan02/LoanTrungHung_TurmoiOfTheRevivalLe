@@ -8,6 +8,9 @@ description: Drawing or animating a walking soldier, horse or elephant sprite fo
 Written from the notes in `Documents/Research/history-notes.md` and general animation practice. **The board's videos have not
 been watched**, so check this against them.
 
+The tables are words, not a reference. Open a real picture or film frames of the walk from the same side before drawing. For
+large cutscene figures, use the [cutscene-art skill](../cutscene-art/SKILL.md) first.
+
 ## People
 
 Four key poses, then the same four with the legs swapped (eight frames; use the four for tiny sprites).

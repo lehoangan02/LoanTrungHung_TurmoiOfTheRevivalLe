@@ -4,10 +4,13 @@ Where the [RevivalLe board](https://web.thinkerapp.org/projects/f0acc49e-f55a-42
 25 December 2026. Everything that can be done without An, the Pi or a knob is built. **No level has been played by hand**,
 so difficulty, speeds and timing are guesses, and the new levels use plain shapes where finished art should go.
 
-What the board asked for is in [Design/board-requests.md](Design/board-requests.md).
+What the board asked for is in [Design/board-requests.md](../Documents/Design/board-requests.md).
 
 ## Left to do by hand
 
+- [Story and history for each level](../Documents/Design/story.md) is a draft. Its cutscene lines are not in the game: An to
+  approve them. Cards would need a shared screen between levels, like the page list in
+  [EndingLevel.lua](../Game/Levels/Ending/EndingLevel.lua).
 - Play each level (`love . play <name>`) and say what feels wrong.
 - Pi: solder the AS5600, run `HardwareInput.py`, try the knob, and run `VL53L0X.py` for the scouting zoom. Neither script has run on a Pi.
 - Check the AS5600 magnet warning bits against its datasheet.
@@ -17,9 +20,10 @@ What the board asked for is in [Design/board-requests.md](Design/board-requests.
 - **Ending:** the flag pages play first, then the gunboat pages.
 - The four-second wait is in the soldier scene (`SoldierDropBallLevel.lua`, `asyncWait(4)`), not Ngọc Hồi. It is unchanged.
 - The two Details pictures, *levelparts* and *laststar*: what should they change?
-- Choose a cutscene style: see [cutscenes-in-love.md](Guides/cutscenes-in-love.md).
+- Cutscenes: An to judge the redrawn [1920x1080 Hà Tiên shot](../Documents/Design/story.md#cutscene-style), then decide the 240x240 form. See
+  [cutscenes-in-love.md](Guides/cutscenes-in-love.md).
 - Costumes, battlefields and maps: only the rough notes exist.
-- Ball Drop: the unticked items in [the board requests](Design/board-requests.md#finish-the-demo). An builds this level.
+- Ball Drop: the unticked items in [the board requests](../Documents/Design/board-requests.md#finish-the-demo). An builds this level.
 
 ## Adding a level
 
@@ -55,6 +59,7 @@ I made these choices to get started. All are easy to change now.
 | Levels run by date: 1592, 1785, 1788, 1789, 1801, 1802 | `LevelList.lua` |
 | The steering game is the rider who took news of the Qing invasion to Phú Xuân. The board says spaceship, plane or car | `CourierRide` |
 | The camera game is a scout with a spyglass, sketching Qing camps | `Scouting` |
+| Thăng Long rides while F, W, A, S, D or a gamepad button is held. The knob push switches riding on and off, because it sends no release | `ThangLong` |
 | The octopus fights armed kites and bamboo-copters, as a bonus outside the story | `OctopusArm` |
 
 **Think about the label "Thăng Long Chinatown".** It can read as a joke about Chinese people today, not about the Qing army.

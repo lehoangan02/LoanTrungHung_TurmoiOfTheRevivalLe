@@ -1,7 +1,7 @@
 # History and reference notes
 
 Collected on 25 December 2026 before the work stopped. **Rough notes, not finished research.** Most come from search summaries
-and popular articles, so check anything important against the source. Part of the [handoff](../status.md).
+and popular articles, so check anything important against the source.
 
 ## Ngọc Hồi and Đống Đa, 30 January 1789
 
@@ -71,7 +71,7 @@ and popular articles, so check anything important against the source. Part of th
 
 | Game | What to take from it |
 | --- | --- |
-| **CatchaDiablos** | The hero stands on the edge of a ring and always moves in a circle. Closing the ring catches what is inside |
+| **[CatchaDiablos](https://play.date/games/catchadiablos/)** | The hero only moves in circles. With no button held, the hero stands still and the crank swings the ring around them. With a button held, the ring stays put and the crank walks the hero along it, leaving a trail; cranking back walks back. Aiming takes one crank turn to go round, walking the ring takes three (measured from [this playthrough](https://www.youtube.com/watch?v=1qpnNH3tHKY)). The view holds still while walking and follows the hero after. Closing the ring catches what is inside. Enemies shoot, and touching them is to be avoided |
 | **Tiny Turnip** | One hand stays planted while the other swings round it. A ring flashes when a hand plants |
 | **Battleship Godios** | On death everything freezes, a double-line frame appears, and an arrow shows while time winds back |
 | **P-Racing** | Sun glare is a small hexagon, a brighter hexagon and a large faint circle in a line that swings as the car turns, drawn as dots fixed to the screen |
@@ -81,4 +81,3 @@ and popular articles, so check anything important against the source. Part of th
 
 - **Walking:** four key poses: contact, down, passing, up. An elephant moves the hind foot, then the front foot on the same side; it never gallops.
 - **Swamp plants:** nipa palm, mangrove and *bần* trees. Leave out water hyacinth, which reached Vietnam around 1902.
-- **Fonts with every Vietnamese accent, already in the game:** Itim, Pattaya and Grenze Gotisch.
