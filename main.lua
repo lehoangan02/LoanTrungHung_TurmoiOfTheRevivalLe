@@ -20,6 +20,10 @@ function love.load(args)
     if args[1] then
         require("Tests.Commands").run(args)
     end
+
+    if not args[1] or args[1] == "play" then
+        require("Game.Debug.DebugMenu").install()
+    end
 end
 
 function love.resize(w, h)
@@ -28,6 +32,7 @@ function love.resize(w, h)
 end
 
 function love.update(dt)
+    require("Game.Debug.DebugMenu").update()
     Main.gameManager:update(dt)
 end
 

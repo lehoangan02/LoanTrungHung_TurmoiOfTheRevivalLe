@@ -13,6 +13,17 @@ Run these from the repo folder. They all skip menus and loading screens.
 
 `love . test` exits with 0 when everything passes and 1 when something fails.
 
+## Debug menu on the Mac
+
+When the game runs from the repo folder, the Mac menu bar has a **Debug** menu: **Pick a Level** starts a level, and
+**Pick a Sublevel** opens any part of it. It does not change your saved progress.
+
+**View Flow** opens a second window with a chart of the whole game: menus, levels, sub-levels and cutscenes.
+Drag to move around. Scroll, pinch or press + and - to zoom; 0 goes back to normal size. It is drawn as vectors,
+so it stays sharp at any zoom. Level order, sub-levels and planned cutscene cards are read from the game and
+[the story](../Documents/Design/story.md) each time it opens. The stages inside a level and the cutscenes already
+in the game are listed by hand in [Flowchart.lua](../Game/Debug/Flowchart.lua): update them when one changes.
+
 ## Adding a part
 
 Add a line to [Parts.lua](Parts.lua) with a name and its level. Give it a `setup` function if it

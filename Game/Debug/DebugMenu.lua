@@ -1,0 +1,57 @@
+-- The Debug menu in the Mac menu bar: jump to any level, or to a spot inside one, and see how they connect.
+-- Its spots are the parts in Tests/Parts.lua, the same ones "love . play <part>" opens.
+local DebugMenu = {}
+
+local function open(part)
+    local Driver = require("Tests.Driver")
+    local level = GameManager.currentLevel
+    if level and level.unload then level:unload() end
+    love.audio.stop()
+    GameManager.pausedSounds = nil
+
+    -- Like "love . play", this leaves the player's saved progress alone for the rest of the run
+    Driver.takeControls()
+    local ok, message = pcall(function()
+        Driver.openLevel(part.level, not part.setup)
+        if part.setup then part.setup() end
+    end)
+    Driver.releaseControls()
+    if not ok then print("Debug menu could not open " .. part.name .. ": " .. message) end
+    love.timer.step() -- do not count the skipped time as one long frame
+end
+
+function DebugMenu.install()
+    if love.system.getOS() ~= "OS X" or love.filesystem.isFused() then return end
+
+    local LevelList = require("Game.Levels.LevelList")
+    local LevelEnum = require("Game.Levels.LevelEnum")
+    local parts = require("Tests.Parts")
+
+    local levels, sublevels = {}, {}
+    for _, entry in ipairs(LevelList) do
+        local spots, start = {}, nil
+        for _, part in ipairs(parts) do
+            if LevelEnum[part.level] == entry.level then
+                start = start or part
+                table.insert(spots, { title = part.about, choose = function() open(part) end })
+            end
+        end
+        if start then
+            table.insert(levels, { title = entry.title, choose = function() open(start) end })
+            table.insert(sublevels, { title = entry.title, items = spots })
+        end
+    end
+
+    DebugMenu.menu = require("Game.Debug.MacMenu")
+    DebugMenu.menu.add({ title = "Debug", items = {
+        { title = "Pick a Level", items = levels },
+        { title = "Pick a Sublevel", items = sublevels },
+        { title = "View Flow", choose = function() require("Game.Debug.FlowWindow").open() end },
+    } })
+end
+
+function DebugMenu.update()
+    if DebugMenu.menu then DebugMenu.menu.update() end
+end
+
+return DebugMenu
