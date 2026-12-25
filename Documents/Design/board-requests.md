@@ -47,7 +47,8 @@ The versions of the unticked items built earlier were removed on 25 December 202
 - Set at the Cầu Dền gate and Phấn Thượng.
 
 **Nguyễn Ánh's escape**
-- Nguyễn Văn Trị carries Nguyễn Ánh with both arms, so the player only controls his legs, like Tiny Turnip.
+- Nguyễn Văn Trị carries Nguyễn Ánh on his back with both arms, so the player only controls his legs, like Tiny Turnip.
+  How it plays is in [escape.md](escape.md).
 - Mekong Delta swamp with crocodiles. It should look much richer than Tiny Turnip; study Crossy Road.
 - Dark, worn, muddy clothes. No gold robe and no shiny armor.
 

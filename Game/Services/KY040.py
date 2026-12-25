@@ -10,6 +10,7 @@ class KY040Encoder:
         self.encoder.when_rotated_clockwise = self._on_right
         self.encoder.when_rotated_counter_clockwise = self._on_left
         self.button.when_pressed = self._on_press
+        self.button.when_released = self._on_release
 
     def _on_left(self):
         self.transport.send("ENCODER_LEFT")
@@ -22,3 +23,6 @@ class KY040Encoder:
     def _on_press(self):
         self.transport.send("ENCODER_BUTTON")
         print("Button Pressed")
+
+    def _on_release(self):
+        self.transport.send("ENCODER_BUTTON_UP")

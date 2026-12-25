@@ -72,7 +72,7 @@ and popular articles, so check anything important against the source.
 | Game | What to take from it |
 | --- | --- |
 | **[CatchaDiablos](https://play.date/games/catchadiablos/)** | The hero only moves in circles. With no button held, the hero stands still and the crank swings the ring around them. With a button held, the ring stays put and the crank walks the hero along it, leaving a trail; cranking back walks back. Aiming takes one crank turn to go round, walking the ring takes three (measured from [this playthrough](https://www.youtube.com/watch?v=1qpnNH3tHKY)). The view holds still while walking and follows the hero after. Closing the ring catches what is inside. Enemies shoot, and touching them is to be avoided |
-| **Tiny Turnip** | One hand stays planted while the other swings round it. A ring flashes when a hand plants |
+| **Tiny Turnip** | Two-limb climbing: see [the escape level](../Design/escape.md#how-tiny-turnip-moves) |
 | **Battleship Godios** | On death everything freezes, a double-line frame appears, and an arrow shows while time winds back |
 | **P-Racing** | Sun glare is a small hexagon, a brighter hexagon and a large faint circle in a line that swings as the car turns, drawn as dots fixed to the screen |
 | **Plunder** | Each ship is modeled in 3D and saved as one sprite per angle, with a wake. Ramming has recoil, health and visible damage |

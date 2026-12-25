@@ -34,3 +34,16 @@ only there.
 - **Agents' research:** the notes keep the main findings from their searches and pages, not every page they opened.
 - **Draft scripts** in [Tools/Drafts](../Tools/Drafts): walking figures (`puppet.py`, `soldiers.py`), a picture of the whole Ball Drop map
   (`render_map.py`) and moon dates (`astro.py`). Unreviewed, and some write to a temporary folder, so fix their paths first.
+
+## Escape level
+
+- Design: [escape.md](../Documents/Design/escape.md). Code: [PhucAnhEscapeLevel.lua](../Game/Levels/PhucAnhEscape/PhucAnhEscapeLevel.lua);
+  footholds and crocodiles are tables at the top. After moving one, run `love . test phucanh`.
+- The pose is `Level:offset(side, crank angle)`; the knees are solved from hip and foot in `Level:knee`.
+  Keep `HIP` clear of the circle the feet run on: at 1.5 pixels from a foot, the knee jumped 20 pixels in one degree.
+- Holding the knob needs `ENCODER_BUTTON_UP`, sent by [KY040.py](../Game/Services/KY040.py). Not tried on the Pi.
+- Measuring the video: its crank and button overlay sits under a 400x240 game screen at scale 2.6125, origin 437,55 in
+  the 1080p frame.
+- Reference footage: the *Tiny turnip* GIF on the Milanote References board, and the five GIFs on
+  `play.date/games/tiny-turnip/`. To see single frames, decode a GIF in the browser pane with `ImageDecoder` and draw a
+  contact sheet on a canvas.

@@ -12,6 +12,8 @@ What the board asked for is in [Design/board-requests.md](../Documents/Design/bo
   approve them. Cards would need a shared screen between levels, like the page list in
   [EndingLevel.lua](../Game/Levels/Ending/EndingLevel.lua).
 - Play each level (`love . play <name>`) and say what feels wrong.
+- [The escape level](../Documents/Design/escape.md) was rebuilt on 25 December 2026, then its movement redone from measured footage. Passed by a script, not by hand: try
+  `love . play phucanhescape`, and check the choices listed on that page.
 - Pi: solder the AS5600, run `HardwareInput.py`, try the knob, and run `VL53L0X.py` for the scouting zoom. Neither script has run on a Pi.
 - Check the AS5600 magnet warning bits against its datasheet.
 - **Rhythm level, scene 10:** the sign says "Gò Đống Đa", not the board's "Thăng Long Chinatown" (see [the note below](#decisions-to-confirm)).

@@ -27,6 +27,7 @@ local joystickMultiplier = 10
 local triggerMultiplier = 1.3
 
 local currentCrankValue = 0
+local knobHeld = false
 
 -- The KY-040 knob clicks 20 times per turn
 local knobClickAngle = 2 * math.pi / 20
@@ -109,6 +110,11 @@ function InputManager:isEventKY040ButtonPressed()
     return KY040:isEventPressed("ENCODER_BUTTON")
 end
 
+-- True from the knob being pushed until it is let go
+function InputManager:isKnobButtonHeld()
+    return knobHeld
+end
+
 function InputManager:isEventKY040RightTurned()
     return KY040:isEventPressed("ENCODER_RIGHT")
 end
@@ -186,6 +192,8 @@ end
 function InputManager:HandlePeripherals()
     InputManager.sensorTurn = AS5600:takeTurn()
     KY040:update()
+    if KY040:isEventPressed("ENCODER_BUTTON") then knobHeld = true end
+    if KY040:isEventPressed("ENCODER_BUTTON_UP") then knobHeld = false end
     controller:update()
 end
 

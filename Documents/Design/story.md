@@ -108,7 +108,7 @@ battle has been found.
   hưng long chí*); neither was checked. The pages read here name other companions and nobody carrying him, and one search
   result calls a man named Nguyễn Văn Trị a **Tây Sơn** general (possibly someone else). Card 4 therefore says "They say".
 - **Unchecked:** the size of the Siamese army.
-- **Invented:** crocodiles on the route and the stepping mounds.
+- **Invented:** crocodiles on the route, the footholds and the boat. How it plays: [escape.md](escape.md).
 - **Costume:** dark, worn, muddy clothes. No gold robe, no armor. This is reasoning from the circumstances, not a description
   from the time.
 
