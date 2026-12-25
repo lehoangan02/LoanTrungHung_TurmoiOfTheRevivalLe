@@ -9,7 +9,7 @@ function LoadScreen.new(imagePath)
     end
 
     if not imagePath then
-        imagePath = "Resources/Images/White_tiger_Hang_Trong.jpg"
+        imagePath = "Resources/Images/shared/paintings/White_tiger_Hang_Trong.jpg"
     end
 
     local self = setmetatable({}, {__index = LoadScreen})

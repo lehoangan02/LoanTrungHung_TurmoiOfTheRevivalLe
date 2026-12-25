@@ -23,11 +23,11 @@ end
 function LevelSelector:load()
     LevelSelector.nextLevel = nil
 
-    LevelSelector.background = loadImage("Resources/Images/MenuScreen.png")
+    LevelSelector.background = loadImage("Resources/Images/ui/MenuScreen.png")
     LevelSelector.backgroundQuad = love.graphics.newQuad(0, 0, BASE_W, BASE_H, LevelSelector.background:getDimensions())
 
-    local frame = loadImage("Resources/Images/Level_Selector.png")
-    local thumbnails = loadImage("Resources/Images/Level_Thumbnails.png")
+    local frame = loadImage("Resources/Images/ui/Level_Selector.png")
+    local thumbnails = loadImage("Resources/Images/ui/Level_Thumbnails.png")
 
     LevelSelector.cards = {}
     local function addCard(title, quad, level)

@@ -249,7 +249,7 @@ function charge:draw()
     local next = 90 - self.travel % 90
     Kit.set(0xb57c5e)
     for i = 0, 5 do love.graphics.rectangle("fill", 90 + next, 90 + i * 9, 10, 7) end
-    local image = Kit.image("Resources/Images/WarElephant.png")
+    local image = Kit.image("Resources/Images/shared/WarElephant.png")
     local quad = love.graphics.newQuad(math.floor(self.travel / 10) % 4 * 52, 0, 52, 40, image:getDimensions())
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(image, quad, 70, 140, 0, 2, 2, 26, 38)

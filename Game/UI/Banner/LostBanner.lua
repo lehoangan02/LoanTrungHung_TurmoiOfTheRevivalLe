@@ -1,7 +1,7 @@
 -- USAGE EXAMPLE:
 -- LostBanner is managed by LostScreenUI, but if used standalone:
 -- 1. Create the banner:
---      self.lostBanner = LostBanner.new("Resources/Images/Lost_banner.png", "You Lost!")
+--      self.lostBanner = LostBanner.new("Resources/Images/ui/Lost_banner.png", "You Lost!")
 -- 2. Add buttons (which hang as chained children):
 --      self.lostBanner:addChild(HoldTextButton:new(...))
 -- 3. Call `trigger()` when you want it to pop up:

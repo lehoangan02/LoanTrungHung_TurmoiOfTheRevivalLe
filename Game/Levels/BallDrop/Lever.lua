@@ -13,17 +13,17 @@ function SwingLever.new(world, axleX, axleY, maxMotorTorque, damping, initAngle,
     self.spikePlacement = spikePlacement or "none"
 
     if not SwingLever.spikeImage then
-        SwingLever.spikeImage = love.graphics.newImage("Resources/Images/Spike.png")
+        SwingLever.spikeImage = love.graphics.newImage("Resources/Images/levels/BallDrop/Spike.png")
         SwingLever.spikeImage:setFilter("nearest", "nearest")
     end
 
     if not SwingLever.leverImage then
-        SwingLever.leverImage = love.graphics.newImage("Resources/Images/Lever.png")
+        SwingLever.leverImage = love.graphics.newImage("Resources/Images/levels/BallDrop/Lever.png")
         SwingLever.leverImage:setFilter("nearest", "nearest")
     end
 
     if not SwingLever.axleImage then
-        SwingLever.axleImage = love.graphics.newImage("Resources/Images/Axle.png")
+        SwingLever.axleImage = love.graphics.newImage("Resources/Images/levels/BallDrop/Axle.png")
         SwingLever.axleImage:setFilter("nearest", "nearest")
     end
 

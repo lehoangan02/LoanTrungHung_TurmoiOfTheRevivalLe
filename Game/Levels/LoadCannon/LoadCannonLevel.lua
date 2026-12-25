@@ -25,10 +25,10 @@ function LoadCannonLevel:load()
     LoadCannonLevel.shakeX = 0
     LoadCannonLevel.shakeY = 0
 
-    LoadCannonLevel.roomSprite = love.graphics.newImage("Resources/Images/LowerSiegeTower.png")
+    LoadCannonLevel.roomSprite = love.graphics.newImage("Resources/Images/levels/LoadCannon/LowerSiegeTower.png")
     LoadCannonLevel.roomSprite:setFilter("nearest", "nearest")
 
-    LoadCannonLevel.cannonSprite = love.graphics.newImage("Resources/Images/LowerCannon.png")
+    LoadCannonLevel.cannonSprite = love.graphics.newImage("Resources/Images/levels/LoadCannon/LowerCannon.png")
     LoadCannonLevel.cannonSprite:setFilter("nearest", "nearest")
 
     local LostScreenUI = require("Game.UI.LostScreenUI")
@@ -53,10 +53,10 @@ function LoadCannonLevel:load()
         onLostAnimationComplete
     )
 
-    LoadCannonLevel.strawDampingImage = love.graphics.newImage("Resources/Images/StrawDamping.png")
+    LoadCannonLevel.strawDampingImage = love.graphics.newImage("Resources/Images/levels/LoadCannon/StrawDamping.png")
     LoadCannonLevel.strawDampingImage:setFilter("nearest", "nearest")
 
-    LoadCannonLevel.cannonBallImage = love.graphics.newImage("Resources/Images/CannonBall.png")
+    LoadCannonLevel.cannonBallImage = love.graphics.newImage("Resources/Images/levels/LoadCannon/CannonBall.png")
     LoadCannonLevel.cannonBallImage:setFilter("nearest", "nearest")
 
     LoadCannonLevel.isBallSpawned = false
@@ -92,14 +92,14 @@ function LoadCannonLevel:load()
         end
     end
 
-    LoadCannonLevel.backCannonBallsSprite = love.graphics.newImage("Resources/Images/BackCannonBalls.png")
+    LoadCannonLevel.backCannonBallsSprite = love.graphics.newImage("Resources/Images/levels/LoadCannon/BackCannonBalls.png")
     LoadCannonLevel.backCannonBallsSprite:setFilter("nearest", "nearest")
 
     LoadCannonLevel.previousCrankVal = InputManager:getCrankValue()
 
     -- The stars from Ball Drop go into the cannon with the powder charge
     LoadCannonLevel.stars = require("Game.Progress").stars
-    LoadCannonLevel.starImage = love.graphics.newImage("Resources/Images/lone_star.png")
+    LoadCannonLevel.starImage = love.graphics.newImage("Resources/Images/shared/effects/lone_star.png")
     LoadCannonLevel.starImage:setFilter("nearest", "nearest")
     LoadCannonLevel.starFlight = nil -- seconds since the charge went in
 

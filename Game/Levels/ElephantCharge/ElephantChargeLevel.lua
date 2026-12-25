@@ -242,7 +242,7 @@ function Level:paint()
             if math.floor(self.time * 8) % 2 == 0 then
                 Kit.set(0xd9452a, 0.55)
                 love.graphics.rectangle("fill", 0, enemy.y - 10, 240, 4)
-                love.graphics.draw(Kit.image("Resources/Images/ExitArrow.png"), 226, enemy.y - 8, math.pi / 2, 1, 1, 7, 8)
+                love.graphics.draw(Kit.image("Resources/Images/shared/ExitArrow.png"), 226, enemy.y - 8, math.pi / 2, 1, 1, 7, 8)
             end
         elseif enemy.kind == "foot" then
             footman(enemy.x, enemy.y, enemy.fear > 0)
@@ -261,7 +261,7 @@ function Level:paint()
 
     if self.safeFor <= 0 or math.floor(self.time * 10) % 2 == 0 then
         local frame = math.floor(self.travelled / 8) % 4
-        local image = Kit.image("Resources/Images/WarElephant.png")
+        local image = Kit.image("Resources/Images/shared/WarElephant.png")
         local quad = love.graphics.newQuad(frame * 52, 0, 52, 40, image:getDimensions())
         love.graphics.setColor(1, 1, 1, 1)
         love.graphics.draw(image, quad, ELEPHANT_X, self.y, 0, 1.4, 1.4, 26, 38)

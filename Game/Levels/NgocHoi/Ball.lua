@@ -11,10 +11,10 @@ function Ball.new(world, speed, onExplode)
     self.to_destroy = false
 
     self.world = world
-    self.sprite = love.graphics.newImage("Resources/Images/Canon_bala.png")
+    self.sprite = love.graphics.newImage("Resources/Images/levels/NgocHoi/Canon_bala.png")
     self.sprite:setFilter("nearest", "nearest")
 
-    self.explodeSpriteSheet = love.graphics.newImage("Resources/Images/explode_large.png")
+    self.explodeSpriteSheet = love.graphics.newImage("Resources/Images/shared/effects/explode_large.png")
     self.explodeSpriteSheet:setFilter("nearest", "nearest")
     self.explodeGrid = anim8.newGrid(32, 32, self.explodeSpriteSheet:getWidth(), self.explodeSpriteSheet:getHeight())
     self.explodeAnimation = anim8.newAnimation(self.explodeGrid('1-4', 1), 0.1, 'pauseAtEnd')

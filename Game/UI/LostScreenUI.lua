@@ -20,7 +20,7 @@ LostScreenUI.__index = LostScreenUI
 function LostScreenUI.new(onComplete)
     local self = setmetatable(UIElement:new(0, 0, BASE_W, BASE_H), LostScreenUI)
     
-    self.lostBanner = LostBanner.new("Resources/Images/Lost_banner.png", "You Lost!")
+    self.lostBanner = LostBanner.new("Resources/Images/ui/Lost_banner.png", "You Lost!")
     
     -- First Button (Continue)
     self.holdButton = HoldTextButton:new(0, 0, 80, 20, onComplete, {r = 1, g = 0.8, b = 0, a = 1}, "Retry")

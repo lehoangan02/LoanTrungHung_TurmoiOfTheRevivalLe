@@ -18,7 +18,7 @@ function SiegeTower:new(world, x, y, onCannonFireShakeScreen)
     self.onCannonFire = onCannonFireShakeScreen
 
     self.world = world
-    self.sprite1 = love.graphics.newImage("Resources/Images/siege_tower.png")
+    self.sprite1 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower.png")
     self.sprite1:setFilter("nearest", "nearest")
 
     self.collider = self.world:newCollider("Rectangle", { x + self.sprite1:getWidth() / 2, y + self.sprite1:getHeight() / 2, self.sprite1:getWidth(), self.sprite1:getHeight() })
@@ -39,28 +39,28 @@ function SiegeTower:new(world, x, y, onCannonFireShakeScreen)
     self.Timer = 0
 
     self.frontStatefulObject = StatefulObject:new()
-    self.frontSprite1 = love.graphics.newImage("Resources/Images/siege_tower_front1.png")
+    self.frontSprite1 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_front1.png")
     self.frontSprite1:setFilter("nearest", "nearest")
     self.frontStatefulObject:addSprite(self.frontSprite1)
-    self.frontSprite2 = love.graphics.newImage("Resources/Images/siege_tower_front2.png")
+    self.frontSprite2 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_front2.png")
     self.frontSprite2:setFilter("nearest", "nearest")
     self.frontStatefulObject:addSprite(self.frontSprite2)
     self.frontStatefulObject:setState(1)
 
     self.backStatefulObject = StatefulObject:new()
-    self.backSprite1 = love.graphics.newImage("Resources/Images/siege_tower_back1.png")
+    self.backSprite1 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_back1.png")
     self.backSprite1:setFilter("nearest", "nearest")
     self.backStatefulObject:addSprite(self.backSprite1)
-    self.backSprite2 = love.graphics.newImage("Resources/Images/siege_tower_back2.png")
+    self.backSprite2 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_back2.png")
     self.backSprite2:setFilter("nearest", "nearest")
     self.backStatefulObject:addSprite(self.backSprite2)
     self.backStatefulObject:setState(1)
 
     self.guy1StatefulObject = StatefulObject:new()
-    self.guy1Sprite1 = love.graphics.newImage("Resources/Images/siege_tower_guy1_1.png")
+    self.guy1Sprite1 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_guy1_1.png")
     self.guy1Sprite1:setFilter("nearest", "nearest")
     self.guy1StatefulObject:addSprite(self.guy1Sprite1)
-    self.guy1Sprite2 = love.graphics.newImage("Resources/Images/siege_tower_guy1_2.png")
+    self.guy1Sprite2 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_guy1_2.png")
     self.guy1Sprite2:setFilter("nearest", "nearest")
     self.guy1StatefulObject:addSprite(self.guy1Sprite2)
     self.guy1StatefulObject:setState(1)
@@ -78,10 +78,10 @@ function SiegeTower:new(world, x, y, onCannonFireShakeScreen)
     )
 
     self.guy2StatefulObject = StatefulObject:new()
-    self.guy2Sprite1 = love.graphics.newImage("Resources/Images/siege_tower_guy2_1.png")
+    self.guy2Sprite1 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_guy2_1.png")
     self.guy2Sprite1:setFilter("nearest", "nearest")
     self.guy2StatefulObject:addSprite(self.guy2Sprite1)
-    self.guy2Sprite2 = love.graphics.newImage("Resources/Images/siege_tower_guy2_2.png")
+    self.guy2Sprite2 = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_guy2_2.png")
     self.guy2Sprite2:setFilter("nearest", "nearest")
     self.guy2StatefulObject:addSprite(self.guy2Sprite2)
     self.guy2StatefulObject:setState(1)
@@ -98,19 +98,19 @@ function SiegeTower:new(world, x, y, onCannonFireShakeScreen)
         {1, 1, 1}
     )
 
-    self.guy34Sprite = love.graphics.newImage("Resources/Images/siege_tower_guy34.png")
+    self.guy34Sprite = love.graphics.newImage("Resources/Images/levels/NgocHoi/siege_tower_guy34.png")
     self.guy34Sprite:setFilter("nearest", "nearest")
 
-    self.wheel = love.graphics.newImage("Resources/Images/wheel.png")
+    self.wheel = love.graphics.newImage("Resources/Images/levels/NgocHoi/wheel.png")
     self.wheel:setFilter("nearest", "nearest")
     self.wheelRotation = 0
 
-    self.cannon2_spritesheet = love.graphics.newImage("Resources/Images/LightCannon2.png")
+    self.cannon2_spritesheet = love.graphics.newImage("Resources/Images/levels/NgocHoi/LightCannon2.png")
     self.cannon2_spritesheet:setFilter("nearest", "nearest")
     self.cannon2_grid = anim8.newGrid(70, 40, self.cannon2_spritesheet:getWidth(), self.cannon2_spritesheet:getHeight())
     self.cannon2_animation = anim8.newAnimation(self.cannon2_grid('1-6', 1), 0.15, 'pauseAtEnd')
     self.cannon2_animation:pause()
-    self.cannon2_disabled_sprite = love.graphics.newImage("Resources/Images/disabled_cannon.png")
+    self.cannon2_disabled_sprite = love.graphics.newImage("Resources/Images/levels/NgocHoi/disabled_cannon.png")
     self.cannon2_disabled_sprite:setFilter("nearest", "nearest")
     self.cannon2_statefulObject = StatefulObject:new()
     self.cannon2_statefulObject:addAnimation(self.cannon2_animation, self.cannon2_spritesheet)
@@ -119,7 +119,7 @@ function SiegeTower:new(world, x, y, onCannonFireShakeScreen)
     self.TimeCannon2 = 10.5
     self.cannon2Fired = false
 
-    self.cannon3_spritesheet = love.graphics.newImage("Resources/Images/LightCannon2.png")
+    self.cannon3_spritesheet = love.graphics.newImage("Resources/Images/levels/NgocHoi/LightCannon2.png")
     self.cannon3_spritesheet:setFilter("nearest", "nearest")
     self.cannon3_grid = anim8.newGrid(70, 40, self.cannon3_spritesheet:getWidth(), self.cannon3_spritesheet:getHeight())
     self.cannon3_animation = anim8.newAnimation(self.cannon3_grid('1-6', 1), 0.15, 'pauseAtEnd')
@@ -130,7 +130,7 @@ function SiegeTower:new(world, x, y, onCannonFireShakeScreen)
     self.TimeCannon3 = 11.5
     self.cannon3Fired = false
 
-    self.cannon4_spritesheet = love.graphics.newImage("Resources/Images/LightCannon2.png")
+    self.cannon4_spritesheet = love.graphics.newImage("Resources/Images/levels/NgocHoi/LightCannon2.png")
     self.cannon4_spritesheet:setFilter("nearest", "nearest")
     self.cannon4_grid = anim8.newGrid(70, 40, self.cannon4_spritesheet:getWidth(), self.cannon4_spritesheet:getHeight())
     self.cannon4_animation = anim8.newAnimation(self.cannon4_grid('1-6', 1), 0.15, 'pauseAtEnd')
@@ -141,16 +141,16 @@ function SiegeTower:new(world, x, y, onCannonFireShakeScreen)
     self.TimeCannon4 = 12.0
     self.cannon4Fired = false
 
-    self.straw = love.graphics.newImage("Resources/Images/Straw.png")
+    self.straw = love.graphics.newImage("Resources/Images/levels/NgocHoi/Straw.png")
     self.straw:setFilter("nearest", "nearest")
-    self.straw2 = love.graphics.newImage("Resources/Images/Straw_2.png")
+    self.straw2 = love.graphics.newImage("Resources/Images/levels/NgocHoi/Straw_2.png")
     self.straw2:setFilter("nearest", "nearest")
     self.straw_statefulObject = StatefulObject:new()
     self.straw_statefulObject:addSprite(self.straw)
     self.straw_statefulObject:addSprite(self.straw2)
     self.straw_statefulObject:setState(1)
 
-    self.ammo_sprite = love.graphics.newImage("Resources/Images/ammo.png")
+    self.ammo_sprite = love.graphics.newImage("Resources/Images/levels/NgocHoi/ammo.png")
     self.ammo_sprite:setFilter("nearest", "nearest")
 
     return self

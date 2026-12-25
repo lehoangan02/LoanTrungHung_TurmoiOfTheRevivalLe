@@ -24,37 +24,37 @@ function DropRoleSoldier:load()
     DropRoleSoldier.positionX = 0
     DropRoleSoldier.positionY = 0
 
-    DropRoleSoldier.topCannonBallSprite = love.graphics.newImage("Resources/Images/TopCannonBall.png")
+    DropRoleSoldier.topCannonBallSprite = love.graphics.newImage("Resources/Images/shared/TopCannonBall.png")
     DropRoleSoldier.topCannonBallSprite:setFilter("nearest", "nearest")
 
-    DropRoleSoldier.idleSpriteSheet = love.graphics.newImage("Resources/Images/SoldierIdle.png")
+    DropRoleSoldier.idleSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierIdle.png")
     DropRoleSoldier.idleSpriteSheet:setFilter("nearest", "nearest")
     local idleGrid = anim8.newGrid(240, 240, DropRoleSoldier.idleSpriteSheet:getWidth(), DropRoleSoldier.idleSpriteSheet:getHeight())
     DropRoleSoldier.idleAnimation = anim8.newAnimation(idleGrid('1-8',1), 0.2)
 
-    DropRoleSoldier.walkingSpriteSheet = love.graphics.newImage("Resources/Images/SoldierWalking.png")
+    DropRoleSoldier.walkingSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierWalking.png")
     DropRoleSoldier.walkingSpriteSheet:setFilter("nearest", "nearest")
     local walkingGrid = anim8.newGrid(240, 240, DropRoleSoldier.walkingSpriteSheet:getWidth(), DropRoleSoldier.walkingSpriteSheet:getHeight())
     DropRoleSoldier.walkingAnimation = anim8.newAnimation(walkingGrid('1-10',1), 0.1)
 
-    DropRoleSoldier.pickingBallSpriteSheet = love.graphics.newImage("Resources/Images/SoldierPick.png")
+    DropRoleSoldier.pickingBallSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierPick.png")
     DropRoleSoldier.pickingBallSpriteSheet:setFilter("nearest", "nearest")
     local pickingBallGrid = anim8.newGrid(240, 240, DropRoleSoldier.pickingBallSpriteSheet:getWidth(), DropRoleSoldier.pickingBallSpriteSheet:getHeight())
     DropRoleSoldier.pickingBallAnimation = anim8.newAnimation(pickingBallGrid('1-14',1), 0.2)
 
-    DropRoleSoldier.carryingBallSpriteSheet = love.graphics.newImage("Resources/Images/SoldierCarryBall.png")
+    DropRoleSoldier.carryingBallSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierCarryBall.png")
     DropRoleSoldier.carryingBallSpriteSheet:setFilter("nearest", "nearest")
     local carryingBallGrid = anim8.newGrid(240, 240, DropRoleSoldier.carryingBallSpriteSheet:getWidth(), DropRoleSoldier.carryingBallSpriteSheet:getHeight())
     DropRoleSoldier.carryingBallAnimation = anim8.newAnimation(carryingBallGrid('1-10',1), 0.12)
 
-    DropRoleSoldier.prepareDropBallSpriteSheet = love.graphics.newImage("Resources/Images/SoldierPrepareDrop.png")
+    DropRoleSoldier.prepareDropBallSpriteSheet = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/SoldierPrepareDrop.png")
     DropRoleSoldier.prepareDropBallSpriteSheet:setFilter("nearest", "nearest")
     local prepareDropBallGrid = anim8.newGrid(240, 240, DropRoleSoldier.prepareDropBallSpriteSheet:getWidth(), DropRoleSoldier.prepareDropBallSpriteSheet:getHeight())
     DropRoleSoldier.prepareDropBallAnimation = anim8.newAnimation(prepareDropBallGrid('1-3',1), 0.12, 'pauseAtEnd')
 
-    DropRoleSoldier.droppedBallSprite = love.graphics.newImage("Resources/Images/SoldierDropped.png")
+    DropRoleSoldier.droppedBallSprite = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/SoldierDropped.png")
     DropRoleSoldier.droppedBallSprite:setFilter("nearest", "nearest")
-    DropRoleSoldier.overlappingFloorLayerSprite = love.graphics.newImage("Resources/Images/OverlappingFloorLayer.png")
+    DropRoleSoldier.overlappingFloorLayerSprite = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/OverlappingFloorLayer.png")
     DropRoleSoldier.overlappingFloorLayerSprite:setFilter("nearest", "nearest")
     
     DropRoleSoldier.gravity = 70

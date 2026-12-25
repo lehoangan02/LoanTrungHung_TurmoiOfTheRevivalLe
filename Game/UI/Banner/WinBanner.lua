@@ -1,7 +1,7 @@
 -- USAGE EXAMPLE:
 -- WinBanner is managed by WinScreenUI, but if used standalone:
 -- 1. Create the banner:
---      self.winBanner = WinBanner.new("Resources/Images/Win_banner.png", "You Won!")
+--      self.winBanner = WinBanner.new("Resources/Images/ui/Win_banner.png", "You Won!")
 -- 2. Add buttons (which hang as chained children):
 --      self.winBanner:addChild(HoldTextButton:new(...))
 -- 3. Call `trigger()` when you want it to pop up:

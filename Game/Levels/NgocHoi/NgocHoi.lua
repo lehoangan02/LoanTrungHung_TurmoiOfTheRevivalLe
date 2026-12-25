@@ -38,14 +38,14 @@ function NgocHoi:load()
     NgocHoi.siege_tower = SiegeTower:new(NgocHoi.world, NgocHoi.siege_tower_positionX, NgocHoi.siege_tower_positionY, function(duration, magnitude) NgocHoi:shake(duration, magnitude) end)
 
 
-    NgocHoi.straw_straight = love.graphics.newImage("Resources/Images/Straw_straight.png")
+    NgocHoi.straw_straight = love.graphics.newImage("Resources/Images/levels/NgocHoi/Straw_straight.png")
     NgocHoi.straw_straight:setFilter("nearest", "nearest")
 
     NgocHoi.strawTimers = {0, 0, 0}
     NgocHoi.strawIntervals = {0.8, 1.3, 1.9}
     NgocHoi.strawOffsets = {0, 0, 0}
 
-    NgocHoi.ground = love.graphics.newImage("Resources/Images/Ground.png")
+    NgocHoi.ground = love.graphics.newImage("Resources/Images/levels/NgocHoi/Ground.png")
     NgocHoi.ground:setFilter("nearest", "nearest")
 
     local topR, topG, topB = 0x6f/255, 0x93/255, 0xc4/255
@@ -58,7 +58,7 @@ function NgocHoi:load()
     }
     NgocHoi.skyMesh = love.graphics.newMesh(skyVertices, "fan", "static")
 
-    NgocHoi.cloudImage = love.graphics.newImage("Resources/Images/nuvem.png")
+    NgocHoi.cloudImage = love.graphics.newImage("Resources/Images/levels/NgocHoi/nuvem.png")
     NgocHoi.cloudImage:setFilter("nearest", "nearest")
     NgocHoi.clouds = {
         {x = 20, y = -140, speed = 8},
@@ -68,7 +68,7 @@ function NgocHoi:load()
         {x = 280, y = -150, speed = 15}
     }
 
-    NgocHoi.soldier_spritesheet = love.graphics.newImage("Resources/Images/Soldier-24-sprite-sheet.png")
+    NgocHoi.soldier_spritesheet = love.graphics.newImage("Resources/Images/levels/NgocHoi/Soldier-24-sprite-sheet.png")
     NgocHoi.soldier_spritesheet:setFilter("nearest", "nearest")
     NgocHoi.soldier_grid = anim8.newGrid(24, 37, NgocHoi.soldier_spritesheet:getWidth(), NgocHoi.soldier_spritesheet:getHeight())
     NgocHoi.soldier_animations = {}
@@ -82,7 +82,7 @@ function NgocHoi:load()
         NgocHoi.soldier_animations[i] = anim
     end
 
-    NgocHoi.bullet_spritesheet = love.graphics.newImage("Resources/Images/Bullet.png")
+    NgocHoi.bullet_spritesheet = love.graphics.newImage("Resources/Images/levels/NgocHoi/Bullet.png")
     NgocHoi.bullet_spritesheet:setFilter("nearest", "nearest")
     NgocHoi.bullet_grid = anim8.newGrid(50, 9, NgocHoi.bullet_spritesheet:getWidth(), NgocHoi.bullet_spritesheet:getHeight())
     NgocHoi.bullet_animation = anim8.newAnimation(NgocHoi.bullet_grid('1-3', 1), 0.1, 'pauseAtEnd')
@@ -97,7 +97,7 @@ function NgocHoi:load()
     NgocHoi.Bullet3Fired = false
     NgocHoi.BulletTimer = 0
 
-    NgocHoi.missed_bullet_spritesheet = love.graphics.newImage("Resources/Images/Missed_bullet.png")
+    NgocHoi.missed_bullet_spritesheet = love.graphics.newImage("Resources/Images/levels/NgocHoi/Missed_bullet.png")
     NgocHoi.missed_bullet_spritesheet:setFilter("nearest", "nearest")
     NgocHoi.missed_bullet_grid = anim8.newGrid(240, 3, NgocHoi.missed_bullet_spritesheet:getWidth(), NgocHoi.missed_bullet_spritesheet:getHeight())
     NgocHoi.missed_bullet_animation = anim8.newAnimation(NgocHoi.missed_bullet_grid('1-3', 1), 0.1, 'pauseAtEnd')

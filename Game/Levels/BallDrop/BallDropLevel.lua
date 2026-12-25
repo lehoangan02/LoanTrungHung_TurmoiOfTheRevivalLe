@@ -12,7 +12,7 @@ local Rewind = require "Game.Levels.BallDrop.Rewind"
 
 function BallDropLevel:load()
 
-    BallDropLevel.loadScreen = LoadScreen.new("Resources/Images/White_tiger_Hang_Trong.jpg")
+    BallDropLevel.loadScreen = LoadScreen.new("Resources/Images/shared/paintings/White_tiger_Hang_Trong.jpg")
     BallDropLevel.loadScreen:reset()
 
     BallDropLevel.loadScreen:addTask(function(asyncWait)
@@ -101,11 +101,11 @@ function BallDropLevel:load()
     BallDropLevel.starActivateAnimation = require("Game.Levels.StarAnimation").new()
     
     BallDropLevel.starsCollected = 0
-    BallDropLevel.loneStarImage = love.graphics.newImage("Resources/Images/lone_star.png")
+    BallDropLevel.loneStarImage = love.graphics.newImage("Resources/Images/shared/effects/lone_star.png")
     BallDropLevel.loneStarImage:setFilter("nearest", "nearest")
     
     BallDropLevel.starTrails = {}
-    BallDropLevel.starTrailImage = love.graphics.newImage("Resources/Images/star1_horizontal.png")
+    BallDropLevel.starTrailImage = love.graphics.newImage("Resources/Images/shared/effects/star1_horizontal.png")
     BallDropLevel.starTrailImage:setFilter("nearest", "nearest")
 
     BallDropLevel.ball = BallClass.new(BallDropLevel.world, BallDropLevel.cameraX, BallDropLevel.dropFromY)
@@ -128,7 +128,7 @@ function BallDropLevel:load()
         "left"
     )
 
-    BallDropLevel.spikeBlockImage = love.graphics.newImage("Resources/Images/SpikeBlock.png")
+    BallDropLevel.spikeBlockImage = love.graphics.newImage("Resources/Images/levels/BallDrop/SpikeBlock.png")
     BallDropLevel.spikeBlockImage:setFilter("nearest", "nearest")
     local spikeBlockWidth = BallDropLevel.spikeBlockImage:getWidth()
     local spikeBlockHeight = BallDropLevel.spikeBlockImage:getHeight()

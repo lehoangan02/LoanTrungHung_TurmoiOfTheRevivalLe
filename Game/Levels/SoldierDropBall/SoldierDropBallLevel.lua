@@ -16,7 +16,7 @@ function SoldierDropBallLevel:load()
 
     SoldierDropBallLevel.transitionOut = TransitionEnum.BallMorph
 
-    SoldierDropBallLevel.loadScreen = LoadScreen.new("Resources/Images/Hoangho_gt.jpg")
+    SoldierDropBallLevel.loadScreen = LoadScreen.new("Resources/Images/shared/paintings/Hoangho_gt.jpg")
 
     SoldierDropBallLevel.loadScreen:reset()
 
@@ -55,16 +55,16 @@ function SoldierDropBallLevel:load()
     SoldierDropBallLevel.cam = camera()
     SoldierDropBallLevel.cam:lookAt(SoldierDropBallLevel.cameraX, SoldierDropBallLevel.cameraY)
 
-    SoldierDropBallLevel.roomSprite = love.graphics.newImage("Resources/Images/TopSiegeTower.png")
+    SoldierDropBallLevel.roomSprite = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/TopSiegeTower.png")
     SoldierDropBallLevel.roomSprite:setFilter("nearest", "nearest")
     
-    SoldierDropBallLevel.cannonBarrelSprite = love.graphics.newImage("Resources/Images/BrokenCannonBarrel.png")
+    SoldierDropBallLevel.cannonBarrelSprite = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/BrokenCannonBarrel.png")
     SoldierDropBallLevel.cannonBarrelSprite:setFilter("nearest", "nearest")
-    SoldierDropBallLevel.frontSupportSprite = love.graphics.newImage("Resources/Images/FrontSupport.png")
+    SoldierDropBallLevel.frontSupportSprite = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/FrontSupport.png")
     SoldierDropBallLevel.frontSupportSprite:setFilter("nearest", "nearest")
-    SoldierDropBallLevel.backSupportSprite = love.graphics.newImage("Resources/Images/BackSupport.png")
+    SoldierDropBallLevel.backSupportSprite = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/BackSupport.png")
     SoldierDropBallLevel.backSupportSprite:setFilter("nearest", "nearest")
-    SoldierDropBallLevel.frontCannonBallsSprite = love.graphics.newImage("Resources/Images/FrontCannonBalls.png")
+    SoldierDropBallLevel.frontCannonBallsSprite = love.graphics.newImage("Resources/Images/levels/SoldierDropBall/FrontCannonBalls.png")
     SoldierDropBallLevel.frontCannonBallsSprite:setFilter("nearest", "nearest")
 
     SoldierDropBallLevel.soldier = require("Game.Levels.SoldierDropBall.DropRoleSoldier")

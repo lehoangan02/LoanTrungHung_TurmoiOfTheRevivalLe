@@ -20,7 +20,7 @@ WinScreenUI.__index = WinScreenUI
 function WinScreenUI.new(onComplete)
     local self = setmetatable(UIElement:new(0, 0, BASE_W, BASE_H), WinScreenUI)
     
-    self.winBanner = WinBanner.new("Resources/Images/Win_banner.png", "You Won!")
+    self.winBanner = WinBanner.new("Resources/Images/ui/Win_banner.png", "You Won!")
     
     -- First Button (Continue)
     self.holdButton = HoldTextButton:new(0, 0, 80, 20, onComplete, {r = 1, g = 0.8, b = 0, a = 1}, "Continue")

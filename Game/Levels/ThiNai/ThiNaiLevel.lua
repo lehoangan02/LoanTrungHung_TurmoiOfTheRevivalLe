@@ -271,7 +271,7 @@ function Level:paint()
         if other.great and not other.sinking and (x < 0 or x > 240 or y < 0 or y > 240) then
             local angle = math.atan2(y - 120, x - 120)
             love.graphics.setColor(1, 1, 1, 1)
-            love.graphics.draw(Kit.image("Resources/Images/ExitArrow.png"), 120 + math.cos(angle) * 100,
+            love.graphics.draw(Kit.image("Resources/Images/shared/ExitArrow.png"), 120 + math.cos(angle) * 100,
                 120 + math.sin(angle) * 100, angle - math.pi / 2, 1, 1, 7, 8)
         end
     end

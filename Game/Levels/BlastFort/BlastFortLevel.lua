@@ -16,7 +16,7 @@ local InputManager = require("Game.Input.InputManager")
 function BlastFortLevel:load()
 
     print("Loading blast fort level!")
-    BlastFortLevel.loadScreen = LoadScreen.new("Resources/Images/Hoangho_gt.jpg")
+    BlastFortLevel.loadScreen = LoadScreen.new("Resources/Images/shared/paintings/Hoangho_gt.jpg")
 
     BlastFortLevel.loadScreen:reset()
 
@@ -76,18 +76,18 @@ function BlastFortLevel:load()
     BlastFortLevel.controlBooleans.pulledTowerToPosition = false
     BlastFortLevel.controlBooleans.displayTrajectoryVisualization = false
 
-    BlastFortLevel.intactSprite = love.graphics.newImage("Resources/Images/CannonBlastFort.png")
+    BlastFortLevel.intactSprite = love.graphics.newImage("Resources/Images/levels/BlastFort/CannonBlastFort.png")
     BlastFortLevel.intactSprite:setFilter("nearest", "nearest")
-    BlastFortLevel.blownSprite = love.graphics.newImage("Resources/Images/CannonBlownFort.png")
+    BlastFortLevel.blownSprite = love.graphics.newImage("Resources/Images/levels/BlastFort/CannonBlownFort.png")
     BlastFortLevel.blownSprite:setFilter("nearest", "nearest")
     BlastFortLevel.fortStatefulObject = StatefulObject:new()
     BlastFortLevel.fortStatefulObject:addSprite(BlastFortLevel.intactSprite)
     BlastFortLevel.fortStatefulObject:addSprite(BlastFortLevel.blownSprite)
     BlastFortLevel.fortStatefulObject:setState(1)
 
-    BlastFortLevel.frontTowerSprite = love.graphics.newImage("Resources/Images/SmallTowerFront.png")
+    BlastFortLevel.frontTowerSprite = love.graphics.newImage("Resources/Images/levels/BlastFort/SmallTowerFront.png")
     BlastFortLevel.frontTowerSprite:setFilter("nearest", "nearest")
-    BlastFortLevel.backTowerSprite = love.graphics.newImage("Resources/Images/SmallTowerBack.png")
+    BlastFortLevel.backTowerSprite = love.graphics.newImage("Resources/Images/levels/BlastFort/SmallTowerBack.png")
     BlastFortLevel.backTowerSprite:setFilter("nearest", "nearest")
     BlastFortLevel.towerFrontStatefulObject = StatefulObject:new()
     BlastFortLevel.towerFrontStatefulObject:addSprite(BlastFortLevel.frontTowerSprite)
@@ -121,7 +121,7 @@ function BlastFortLevel:load()
     local stars = require("Game.Progress").stars
     BlastFortLevel.blastSize = stars >= 5 and 3 or stars >= 3 and 2 or 1
     BlastFortLevel.blasts = {}
-    BlastFortLevel.blastSheet = love.graphics.newImage("Resources/Images/explode_large.png")
+    BlastFortLevel.blastSheet = love.graphics.newImage("Resources/Images/shared/effects/explode_large.png")
     BlastFortLevel.blastSheet:setFilter("nearest", "nearest")
     BlastFortLevel.aimZone = BlastFortLevel:findZone()
 

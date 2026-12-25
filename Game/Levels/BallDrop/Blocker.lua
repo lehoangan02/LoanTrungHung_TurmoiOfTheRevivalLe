@@ -64,7 +64,7 @@ function Blocker.new(world, gameMap, visualLayerName, colliderLayerName, machine
         print("Error: No object found inside '" .. colliderLayerName .. "'")
     end
 
-    self.springImage = love.graphics.newImage("Resources/Images/Coil_Spring.png")
+    self.springImage = love.graphics.newImage("Resources/Images/levels/BallDrop/Coil_Spring.png")
     self.springImage:setFilter("nearest", "nearest")
     self.numSpringCoils = 1
     local anchorX = obj.x + (5 * 16)

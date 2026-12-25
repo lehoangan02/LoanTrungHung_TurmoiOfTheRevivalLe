@@ -4,19 +4,19 @@
   <export target="testMap.lua" format="lua"/>
  </editorsettings>
  <tileset firstgid="1" name="colored" tilewidth="16" tileheight="16" spacing="1" tilecount="1078" columns="49">
-  <image source="../../Resources/Images/1bitpack_kenney_1.2/Tilesheet/colored.png" width="832" height="373"/>
+  <image source="../../Resources/Images/packs/1bitpack_kenney_1.2/Tilesheet/colored.png" width="832" height="373"/>
  </tileset>
  <tileset firstgid="1079" name="colored-transparent" tilewidth="16" tileheight="16" spacing="1" tilecount="1078" columns="49" objectalignment="bottomleft">
-  <image source="../../Resources/Images/1bitpack_kenney_1.2/Tilesheet/colored-transparent.png" width="832" height="373"/>
+  <image source="../../Resources/Images/packs/1bitpack_kenney_1.2/Tilesheet/colored-transparent.png" width="832" height="373"/>
  </tileset>
  <tileset firstgid="2157" name="grey" tilewidth="16" tileheight="16" tilecount="1" columns="1">
-  <image source="../../Resources/Images/grey_16x16.png" width="16" height="16"/>
+  <image source="../../Resources/Images/levels/BallDrop/grey_16x16.png" width="16" height="16"/>
  </tileset>
  <tileset firstgid="2158" name="spikes" tilewidth="16" tileheight="16" tilecount="1" columns="1">
-  <image source="../../Resources/Images/spikes.png" width="16" height="16"/>
+  <image source="../../Resources/Images/levels/BallDrop/spikes.png" width="16" height="16"/>
  </tileset>
  <tileset firstgid="2159" name="fire-ezgif.com-gif-to-sprite-converter" tilewidth="16" tileheight="16" tilecount="8" columns="8">
-  <image source="../../Resources/Images/fire-ezgif.com-gif-to-sprite-converter.png" width="128" height="16"/>
+  <image source="../../Resources/Images/shared/effects/fire-ezgif.com-gif-to-sprite-converter.png" width="128" height="16"/>
   <tile id="0">
    <animation>
     <frame tileid="0" duration="100"/>
@@ -31,7 +31,7 @@
   </tile>
  </tileset>
  <tileset firstgid="2167" name="star1_horizontal" tilewidth="16" tileheight="16" tilecount="6" columns="6" objectalignment="topleft">
-  <image source="../../Resources/Images/star1_horizontal.png" width="96" height="16"/>
+  <image source="../../Resources/Images/shared/effects/star1_horizontal.png" width="96" height="16"/>
   <tile id="0">
    <animation>
     <frame tileid="0" duration="100"/>
@@ -44,7 +44,7 @@
   </tile>
  </tileset>
  <tileset firstgid="2173" name="split_rectangle_2" tilewidth="32" tileheight="16" tilecount="1" columns="1">
-  <image source="../../Resources/Images/Magnet Shapes Asset Pack/PNGs/split_rectangle_2.png" width="32" height="16"/>
+  <image source="../../Resources/Images/packs/Magnet Shapes Asset Pack/PNGs/split_rectangle_2.png" width="32" height="16"/>
  </tileset>
  <layer id="1" name="Background" width="30" height="140">
   <data encoding="csv">

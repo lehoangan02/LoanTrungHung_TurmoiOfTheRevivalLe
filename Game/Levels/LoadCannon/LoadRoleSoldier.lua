@@ -35,51 +35,51 @@ function LoadRoleSoldier:load(spawnBallFunction, isCannonBallInStrawFunction, se
     LoadRoleSoldier.positionX = LoadRoleSoldier.initPositionX
     LoadRoleSoldier.positionY = 0
 
-    LoadRoleSoldier.topCannonBallSprite = love.graphics.newImage("Resources/Images/TopCannonBall.png")
+    LoadRoleSoldier.topCannonBallSprite = love.graphics.newImage("Resources/Images/shared/TopCannonBall.png")
     LoadRoleSoldier.topCannonBallSprite:setFilter("nearest", "nearest")
 
-    LoadRoleSoldier.idleSpriteSheet = love.graphics.newImage("Resources/Images/SoldierIdle.png")
+    LoadRoleSoldier.idleSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierIdle.png")
     LoadRoleSoldier.idleSpriteSheet:setFilter("nearest", "nearest")
     local idleGrid = anim8.newGrid(240, 240, LoadRoleSoldier.idleSpriteSheet:getWidth(), LoadRoleSoldier.idleSpriteSheet:getHeight())
     LoadRoleSoldier.idleAnimation = anim8.newAnimation(idleGrid("1-8", 1), 0.2)
 
-    LoadRoleSoldier.walkingSpriteSheet = love.graphics.newImage("Resources/Images/SoldierWalking.png")
+    LoadRoleSoldier.walkingSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierWalking.png")
     LoadRoleSoldier.walkingSpriteSheet:setFilter("nearest", "nearest")
     local walkingGrid = anim8.newGrid(240, 240, LoadRoleSoldier.walkingSpriteSheet:getWidth(), LoadRoleSoldier.walkingSpriteSheet:getHeight())
     LoadRoleSoldier.walkingAnimation = anim8.newAnimation(walkingGrid("1-10", 1), 0.1)
 
-    LoadRoleSoldier.pickingBallSpriteSheet = love.graphics.newImage("Resources/Images/SoldierPick.png")
+    LoadRoleSoldier.pickingBallSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierPick.png")
     LoadRoleSoldier.pickingBallSpriteSheet:setFilter("nearest", "nearest")
     local pickingBallGrid = anim8.newGrid(240, 240, LoadRoleSoldier.pickingBallSpriteSheet:getWidth(), LoadRoleSoldier.pickingBallSpriteSheet:getHeight())
     LoadRoleSoldier.pickingBallAnimation = anim8.newAnimation(pickingBallGrid("1-14", 1), 0.2)
 
-    LoadRoleSoldier.carryingBallSpriteSheet = love.graphics.newImage("Resources/Images/SoldierCarryBall.png")
+    LoadRoleSoldier.carryingBallSpriteSheet = love.graphics.newImage("Resources/Images/shared/soldier/SoldierCarryBall.png")
     LoadRoleSoldier.carryingBallSpriteSheet:setFilter("nearest", "nearest")
     local carryingBallGrid = anim8.newGrid(240, 240, LoadRoleSoldier.carryingBallSpriteSheet:getWidth(), LoadRoleSoldier.carryingBallSpriteSheet:getHeight())
     LoadRoleSoldier.carryingBallAnimation = anim8.newAnimation(carryingBallGrid("1-10", 1), 0.12)
 
-    LoadRoleSoldier.carryingChargeSpriteSheet = love.graphics.newImage("Resources/Images/SoldierCarryCharge.png")
+    LoadRoleSoldier.carryingChargeSpriteSheet = love.graphics.newImage("Resources/Images/levels/LoadCannon/SoldierCarryCharge.png")
     LoadRoleSoldier.carryingChargeSpriteSheet:setFilter("nearest", "nearest")
     local carryingChargeGrid = anim8.newGrid(240, 240, LoadRoleSoldier.carryingChargeSpriteSheet:getWidth(), LoadRoleSoldier.carryingChargeSpriteSheet:getHeight())
     LoadRoleSoldier.carryingChargeAnimation = anim8.newAnimation(carryingChargeGrid("1-10", 1), 0.12)
 
-    LoadRoleSoldier.loadingChargeSpriteSheet = love.graphics.newImage("Resources/Images/SoldierLiftCharge.png")
+    LoadRoleSoldier.loadingChargeSpriteSheet = love.graphics.newImage("Resources/Images/levels/LoadCannon/SoldierLiftCharge.png")
     LoadRoleSoldier.loadingChargeSpriteSheet:setFilter("nearest", "nearest")
     local loadingChargeGrid = anim8.newGrid(LoadRoleSoldier.loadingChargeSpriteSheet:getWidth() / 38, 36, LoadRoleSoldier.loadingChargeSpriteSheet:getWidth(), LoadRoleSoldier.loadingChargeSpriteSheet:getHeight())
     LoadRoleSoldier.loadingChargeAnimation = anim8.newAnimation(loadingChargeGrid("1-38", 1), 0.1)
 
-    LoadRoleSoldier.loadingCannonSpriteSheet = love.graphics.newImage("Resources/Images/SoldierLiftCannonBall.png")
+    LoadRoleSoldier.loadingCannonSpriteSheet = love.graphics.newImage("Resources/Images/levels/LoadCannon/SoldierLiftCannonBall.png")
     LoadRoleSoldier.loadingCannonSpriteSheet:setFilter("nearest", "nearest")
     local loadingCannonGrid = anim8.newGrid(LoadRoleSoldier.loadingCannonSpriteSheet:getWidth() / 38, 112, LoadRoleSoldier.loadingCannonSpriteSheet:getWidth(), LoadRoleSoldier.loadingCannonSpriteSheet:getHeight())
     LoadRoleSoldier.loadingCannonAnimation = anim8.newAnimation(loadingCannonGrid("1-38", 1), 0.1)
 
-    LoadRoleSoldier.fallingSpriteSheet = love.graphics.newImage("Resources/Images/SoldierFall.png")
+    LoadRoleSoldier.fallingSpriteSheet = love.graphics.newImage("Resources/Images/levels/LoadCannon/SoldierFall.png")
     LoadRoleSoldier.fallingSpriteSheet:setFilter("nearest", "nearest")
     local fallingGrid = anim8.newGrid(240, 240, LoadRoleSoldier.fallingSpriteSheet:getWidth(), LoadRoleSoldier.fallingSpriteSheet:getHeight())
     LoadRoleSoldier.fallingAnimation = anim8.newAnimation(fallingGrid("1-5", 1), 0.1, 'pauseAtEnd')
 
     LoadRoleSoldier.startedWarningForBullet = false
-    LoadRoleSoldier.warningImage = love.graphics.newImage("Resources/Images/Warning.png")
+    LoadRoleSoldier.warningImage = love.graphics.newImage("Resources/Images/levels/LoadCannon/Warning.png")
     LoadRoleSoldier.warningImage:setFilter("nearest", "nearest")
     
     LoadRoleSoldier.warningTimer = 0
@@ -99,7 +99,7 @@ function LoadRoleSoldier:load(spawnBallFunction, isCannonBallInStrawFunction, se
 
     -- Setup Yellow Bullet Animation
     LoadRoleSoldier.bulletAnimFired = false
-    LoadRoleSoldier.bullet_spritesheet = love.graphics.newImage("Resources/Images/Bullet_Yellow.png")
+    LoadRoleSoldier.bullet_spritesheet = love.graphics.newImage("Resources/Images/levels/LoadCannon/Bullet_Yellow.png")
     LoadRoleSoldier.bullet_spritesheet:setFilter("nearest", "nearest")
     LoadRoleSoldier.bullet_grid = anim8.newGrid(50, 9, LoadRoleSoldier.bullet_spritesheet:getWidth(), LoadRoleSoldier.bullet_spritesheet:getHeight())
     LoadRoleSoldier.bullet_animation = anim8.newAnimation(LoadRoleSoldier.bullet_grid('1-3', 1), 0.1, 'pauseAtEnd')

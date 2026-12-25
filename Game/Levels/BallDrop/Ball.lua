@@ -5,12 +5,12 @@ function Ball.new(world, x, y)
     local instance = setmetatable({}, Ball)
     local anim8 = require "Game/Libraries/anim8"
 
-    instance.ballImage = love.graphics.newImage("Resources/Images/Cannon_ball.png")
+    instance.ballImage = love.graphics.newImage("Resources/Images/levels/BallDrop/Cannon_ball.png")
     instance.width = instance.ballImage:getWidth()
     instance.height = instance.ballImage:getHeight()
     instance.ballImage:setFilter("nearest", "nearest")
     
-    instance.explodeSpriteSheet = love.graphics.newImage("Resources/Images/explode_large.png")
+    instance.explodeSpriteSheet = love.graphics.newImage("Resources/Images/shared/effects/explode_large.png")
     instance.explodeSpriteSheet:setFilter("nearest", "nearest")
     instance.explodeGrid = anim8.newGrid(32, 32, instance.explodeSpriteSheet:getWidth(), instance.explodeSpriteSheet:getHeight())
     instance.explodeAnimation = anim8.newAnimation(instance.explodeGrid('1-4', 1), 0.2, 'pauseAtEnd')

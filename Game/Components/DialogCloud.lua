@@ -49,7 +49,7 @@ function DialogCloud.new(text, x, y, width, height, borderColor, backgroundColor
     instance.fontSize = 8
     instance.font = nil
 
-    instance.sproutSpritesheet = love.graphics.newImage("Resources/Images/DialogCloudSprout.png")
+    instance.sproutSpritesheet = love.graphics.newImage("Resources/Images/ui/DialogCloudSprout.png")
     instance.sproutSpritesheet:setFilter("nearest", "nearest")
     instance.sproutGrid = anim8.newGrid(5, 4, instance.sproutSpritesheet:getWidth(), instance.sproutSpritesheet:getHeight())
     instance.sproutAnimation = anim8.newAnimation(instance.sproutGrid('1-4', 1), 0.08, 'pauseAtEnd')
@@ -75,7 +75,7 @@ function DialogCloud.new(text, x, y, width, height, borderColor, backgroundColor
     instance.mainSquareCurrentX = instance.bottomBarLeftX
 
 
-    instance.topLeftCornerSpriteSheet = love.graphics.newImage("Resources/Images/CloudTopLeftCorner.png")
+    instance.topLeftCornerSpriteSheet = love.graphics.newImage("Resources/Images/ui/CloudTopLeftCorner.png")
     instance.topLeftCornerSpriteSheet:setFilter("nearest", "nearest")
     instance.topLeftCornerGrid = anim8.newGrid(3, 3, instance.topLeftCornerSpriteSheet:getWidth(), instance.topLeftCornerSpriteSheet:getHeight())
     instance.topLeftCornerAnimation = anim8.newAnimation(instance.topLeftCornerGrid('1-3', 1), 0.04, 'pauseAtEnd')
@@ -83,7 +83,7 @@ function DialogCloud.new(text, x, y, width, height, borderColor, backgroundColor
     instance.topLeftCornerAnimation:pause()
     instance.drawTopLeft = false
 
-    instance.bottomRightCornerSpriteSheet = love.graphics.newImage("Resources/Images/CloudBottomRightCorner.png")
+    instance.bottomRightCornerSpriteSheet = love.graphics.newImage("Resources/Images/ui/CloudBottomRightCorner.png")
     instance.bottomRightCornerSpriteSheet:setFilter("nearest", "nearest")
     instance.bottomRightCornerGrid = anim8.newGrid(3, 3, instance.bottomRightCornerSpriteSheet:getWidth(), instance.bottomRightCornerSpriteSheet:getHeight())
     instance.bottomRightCornerAnimation = anim8.newAnimation(instance.bottomRightCornerGrid('1-3', 1), 0.04, 'pauseAtEnd')
@@ -94,7 +94,7 @@ function DialogCloud.new(text, x, y, width, height, borderColor, backgroundColor
     instance.drawTopBar = false
     instance.drawRightBar = false
 
-    instance.topRightCorner = love.graphics.newImage("Resources/Images/CloudTopRightCorner.png")
+    instance.topRightCorner = love.graphics.newImage("Resources/Images/ui/CloudTopRightCorner.png")
     instance.topRightCorner:setFilter("nearest", "nearest")
     instance.drawTopRight = false
 

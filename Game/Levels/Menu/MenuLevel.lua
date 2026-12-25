@@ -9,7 +9,7 @@ local ResizeWindowTransform = require("Game.Custom.ResizeWindowTransform")
 
 function MenuLevel:load()
     MenuLevel.nextLevel = nil
-    MenuLevel.background = love.graphics.newImage("Resources/Images/MenuScreen.png")
+    MenuLevel.background = love.graphics.newImage("Resources/Images/ui/MenuScreen.png")
     MenuLevel.background:setFilter("nearest", "nearest")
     
     MenuLevel.backgroundQuads = {}
