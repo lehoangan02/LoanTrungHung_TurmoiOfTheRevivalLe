@@ -8,7 +8,7 @@ What the board asked for is in [Design/board-requests.md](../Documents/Design/bo
 
 ## Left to do by hand
 
-- [Story and history for each level](../Documents/Design/story.md) is a draft. Its cutscene lines are not in the game: An to
+- [Story and history for each level](../Documents/Design/story.md) is a draft. Only the talk before Hà Tiên is in the game: An to
   approve them. Cards would need a shared screen between levels, like the page list in
   [EndingLevel.lua](../Game/Levels/Ending/EndingLevel.lua).
 - Play each level (`love . play <name>`) and say what feels wrong.
@@ -24,8 +24,8 @@ What the board asked for is in [Design/board-requests.md](../Documents/Design/bo
 - The two Details pictures, *levelparts* and *laststar*: what should they change?
 - Cutscenes: An to judge the redrawn [1920x1080 Hà Tiên shot](../Documents/Design/story.md#cutscene-style), then decide the 240x240 form. See
   [cutscenes-in-love.md](Guides/cutscenes-in-love.md).
-- [The talk before Hà Tiên](../Documents/Design/hatien-dialog.md) has a 1920x1080 click-through player. An to judge the
-  story, the lines and the maps. It is not in the game.
+- [The talk before Hà Tiên](../Documents/Design/hatien-dialog.md) is in the game before level 2, and as a 1920x1080
+  click-through player. An to judge the story, the lines, the maps and how it reads at 240x240.
 - Costumes, battlefields and maps: only the rough notes exist.
 - Ball Drop: the unticked items in [the board requests](../Documents/Design/board-requests.md#finish-the-demo). An builds this level.
 

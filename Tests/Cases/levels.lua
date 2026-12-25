@@ -20,7 +20,7 @@ end
 
 local cases = {}
 local names = {}
-for _, entry in ipairs(LevelList) do table.insert(names, nameOf(entry.level)) end
+for _, entry in ipairs(LevelList) do table.insert(names, nameOf(entry.intro or entry.level)) end
 table.insert(names, "StartMenu")
 
 for _, name in ipairs(names) do

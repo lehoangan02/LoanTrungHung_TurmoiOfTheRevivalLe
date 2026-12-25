@@ -43,7 +43,7 @@ function LevelSelector:load()
     for i, entry in ipairs(LevelList) do
         local quad = love.graphics.newQuad((entry.thumbnail - 1) * LevelCard.WIDTH, 0, LevelCard.WIDTH, LevelCard.HEIGHT,
             thumbnails:getDimensions())
-        addCard(i .. ". " .. entry.title, quad, entry.level)
+        addCard(i .. ". " .. entry.title, quad, entry.intro or entry.level)
     end
     addCard("Main Menu", nil, LevelEnum.StartMenu)
 

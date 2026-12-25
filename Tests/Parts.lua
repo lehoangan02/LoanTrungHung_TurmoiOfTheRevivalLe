@@ -22,6 +22,7 @@ return {
     { name = "ngochoi", about = "Ngoc Hoi battle", level = "NgocHoi" },
     { name = "ngochoi-cannons", about = "Ngoc Hoi, just before the enemy cannons fire", level = "NgocHoi",
         setup = function() Driver.wait(8) end },
+    { name = "hatien-story", about = "The talk before Ha Tien", level = "HaTienStory" },
     { name = "dropball", about = "Soldier drops the ball", level = "SoldierDropBall" },
     { name = "balldrop", about = "Ball drop, from the top", level = "BallDrop" },
     { name = "balldrop-lever", about = "Ball drop, above the lever and spike block", level = "BallDrop",

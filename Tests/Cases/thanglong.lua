@@ -32,7 +32,7 @@ return {
         Driver.holdUntil("k", "the last lap", 5, function() return level.isWon end)
         Driver.wait(2.5)
         Driver.confirm()
-        Driver.waitForLevel("PhucAnhEscape")
+        Driver.waitForLevel("HaTienStory")
     end },
     { "three spear wounds lose, and Retry starts again", function()
         local level = open()

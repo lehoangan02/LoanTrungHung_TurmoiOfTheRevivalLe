@@ -9,7 +9,7 @@ local Progress = {
 
 local function place(level)
     for index, entry in ipairs(LevelList) do
-        if entry.level == level and not entry.bonus then return index end
+        if (entry.level == level or entry.intro == level) and not entry.bonus then return index end
     end
 end
 
@@ -36,7 +36,8 @@ end
 
 -- The level Continue opens, or nil if the story has not been started
 function Progress.latest()
-    return Progress.reached and LevelList[Progress.reached].level
+    local entry = Progress.reached and LevelList[Progress.reached]
+    return entry and entry.level
 end
 
 function Progress.setStars(count)

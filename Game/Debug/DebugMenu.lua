@@ -31,7 +31,7 @@ function DebugMenu.install()
     for _, entry in ipairs(LevelList) do
         local spots, start = {}, nil
         for _, part in ipairs(parts) do
-            if LevelEnum[part.level] == entry.level then
+            if LevelEnum[part.level] == entry.level or LevelEnum[part.level] == entry.intro then
                 start = start or part
                 table.insert(spots, { title = part.about, choose = function() open(part) end })
             end

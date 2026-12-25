@@ -5,10 +5,18 @@ import base64, glob, html, json, os, pathlib, re, subprocess
 here = pathlib.Path(__file__).parent.resolve(); root = here.parents[2]; out = here / 'build'; out.mkdir(exist_ok=True)
 skill = os.environ.get('BATTLE_MAP') or next(iter(glob.glob(os.path.expanduser('~/Library/Application Support/Claude/**/skills/battle-map'), recursive=True)))
 run = lambda *a: subprocess.run(a, check=True, cwd=out)
-if not (out / 'geo.js').exists(): run('python3', f'{skill}/scripts/geo.py', '99', '8.8', '112.5', '14.4', '--width', '1280', '-o', 'geo.js')
+# The page's maps are wide. The game's frames are 16:9 (GAME=1, used by export_game.py), so its map takes in more latitude:
+# otherwise the cut edges of the map data show above and below.
+GAME = os.environ.get('GAME')
+south, north, geo = ('7.88', '15.32', 'geo-game.js') if GAME else ('8.8', '14.4', 'geo.js')
+if not (out / geo).exists(): run('python3', f'{skill}/scripts/geo.py', '99', south, '112.5', north, '--width', '1280', '-o', geo)
 if not (out / 'inset.js').exists(): run('python3', f'{skill}/scripts/geo.py', '101', '6', '118', '23', '--width', '232', '-o', 'inset.js')
-(out / 'both.js').write_text((out / 'geo.js').read_text() + (out / 'inset.js').read_text().replace('const GEO=', 'const IN=', 1))
-run('node', f'{skill}/scripts/build.js', str(here / 'region.js'), 'region.html', '--geo', 'both.js')
+(out / 'both.js').write_text((out / geo).read_text() + (out / 'inset.js').read_text().replace('const GEO=', 'const IN=', 1))
+region = here / 'region.js'
+if GAME:                                              # with the big names, this one would lie on the island inset
+    old = "name:'Nguyễn Huệ',l:[40,30]"; assert old in region.read_text()
+    region = out / 'region-game.js'; region.write_text((here / 'region.js').read_text().replace(old, "name:'Nguyễn Huệ',l:[-44,34]"))
+run('node', f'{skill}/scripts/build.js', str(region), 'region.html', '--geo', 'both.js')
 run('node', f'{skill}/scripts/build.js', str(here / 'battle.js'), 'battle.html')
 # only the map itself, in the colours of the print
 LOOK = """<style>:root{color-scheme:light!important;--land:#e8dbbd!important;--land2:#8a9a5b!important;--water:#2f6f86!important;--shore:#2a211c!important;--ink:#1f1915!important;--deep:#1f4f60!important;--tree:#3f6b3a!important}
@@ -59,4 +67,5 @@ for key, value in {
     'FACES': b64(root / 'Documents/Design/images/cutscene-ha-tien-frame.jpg'),
     'FILM': b64(here.parent / 'hatien_film/hatien.mp4'), 'COURT': b64(here / 'court.mp4')}.items():
     page = page.replace(f'__{key}__', value)
-(here / 'player.html').write_text(page); print('wrote player.html,', len(lines), 'lines')
+name = 'build/game.html' if GAME else 'player.html'
+(here / name).write_text(page); print('wrote', name + ',', len(lines), 'lines')

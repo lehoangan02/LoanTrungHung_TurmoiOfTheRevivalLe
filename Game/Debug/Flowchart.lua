@@ -52,6 +52,7 @@ local STAGES = {
 local BEFORE = {
     SoldierDropBall = { "Loading painting: Hoàng Hổ" },
     TowerBlastFort = { "Loading painting: Hoàng Hổ" },
+    PhucAnhEscape = { "The talk before Hà Tiên: maps, the Bangkok court and the walk (F next, hold F skip)" },
 }
 -- Ball Drop has a loading painting too, but the ball transition skips it
 local AFTER = {

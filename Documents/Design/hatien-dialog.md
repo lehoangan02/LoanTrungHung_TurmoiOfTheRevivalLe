@@ -1,7 +1,7 @@
 # Before Hà Tiên: the story as dialog
 
 The talk that plays before [level 2](story.md#2-hà-tiên-1785), while a map shows who is moving where.
-**A draft: not in the game yet.**
+**A draft, now in the game** before level 2. F goes on; holding F skips it.
 
 The Bangkok part is shown as a picture of the audience, after a painting by Phra Chiang In, made in 1887
 ([page showing it](https://www.silpa-mag.com/history/article_26387)). It was painted a century after the event.

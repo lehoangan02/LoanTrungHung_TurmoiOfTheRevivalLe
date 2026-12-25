@@ -1,7 +1,7 @@
 # Story and historical context, level by level
 
 Written on 25 December 2026 for every level, in story order.
-**A draft: none of this text is in the game yet.** Cutscene lines are in English with Vietnamese names, like the rest of
+**A draft: of this text, only the [talk before Hà Tiên](hatien-dialog.md) is in the game.** Cutscene lines are in English with Vietnamese names, like the rest of
 the game. Keep or change any of them.
 
 Sources used: An's notes and storyboards on Milanote and the [Thinker board](https://web.thinkerapp.org/projects/f0acc49e-f55a-42a1-a4ba-ca8506de525c),
@@ -38,7 +38,7 @@ box, flat colour and a pale ground, with the flat river banks of the delta. The 
 prints itself, one colour at a time and the black line last. Shots are short, with something always moving; the walk at Hà Tiên is the longest, about 15 seconds.
 
 A first moving shot of the Hà Tiên opening exists at 1920x1080, drawn for this game and not traced from any print. It is not
-approved yet and not in the game. How it will fit the small screen is still to be discussed.
+approved yet. In the game's talk before Hà Tiên, pictures sit across the top of the small screen with the words underneath.
 
 Of three layouts, the river crossing was chosen. The Siamese boats are partly guesswork: no picture of the ones in this
 battle has been found.

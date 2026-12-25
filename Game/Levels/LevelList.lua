@@ -2,11 +2,12 @@
 -- New game starts at the first one, and finishing one leads on to the next.
 -- thumbnail is the 64x48 cell to use in Level_Thumbnails.png.
 -- bonus levels are only in the level selector, not in the story.
+-- intro is a story screen that plays before the level, when coming to it (not on Retry).
 local LevelEnum = require("Game.Levels.LevelEnum")
 
 local LevelList = {
     { level = LevelEnum.ThangLong, title = "Thăng Long, 1592", thumbnail = 7 },
-    { level = LevelEnum.PhucAnhEscape, title = "Hà Tiên, 1785", thumbnail = 8 },
+    { level = LevelEnum.PhucAnhEscape, title = "Hà Tiên, 1785", thumbnail = 8, intro = LevelEnum.HaTienStory },
     { level = LevelEnum.CourierRide, title = "Ride to Phú Xuân", thumbnail = 12 },
     { level = LevelEnum.Scouting, title = "Scout the Camps", thumbnail = 13 },
     { level = LevelEnum.ElephantCharge, title = "Elephant Charge", thumbnail = 6 },
@@ -26,9 +27,9 @@ function LevelList.next(level)
     local found = false
     for _, entry in ipairs(LevelList) do
         if found and not entry.bonus then
-            return entry.level
+            return entry.intro or entry.level
         end
-        if entry.level == level then
+        if entry.level == level or entry.intro == level then
             found = not entry.bonus
         end
     end

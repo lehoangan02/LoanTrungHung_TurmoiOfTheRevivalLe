@@ -17,6 +17,7 @@ local LevelEnum = {
     Ending = 14,
     CourierRide = 15,
     Scouting = 16,
-    OctopusArm = 17
+    OctopusArm = 17,
+    HaTienStory = 18
 }
 return LevelEnum

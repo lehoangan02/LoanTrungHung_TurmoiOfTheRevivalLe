@@ -19,6 +19,7 @@ local MODULES = {
     [LevelEnum.CourierRide] = "Game.Levels.CourierRide.CourierRideLevel",
     [LevelEnum.Scouting] = "Game.Levels.Scouting.ScoutingLevel",
     [LevelEnum.OctopusArm] = "Game.Levels.OctopusArm.OctopusArmLevel",
+    [LevelEnum.HaTienStory] = "Game.Levels.HaTienStory.HaTienStoryLevel",
 }
 
 local LevelLoader = { modules = MODULES }
