@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 here = pathlib.Path(__file__).parent.resolve(); root = here.parents[2]
 art = root / 'Resources/Images/levels/hatien_story'; lua = root / 'Game/Levels/HaTienStory/Lines.lua'
 W, H, FPS = 480, 270, 10
+MAP = (720, 405)                                              # maps carry small names: keep them at the Mac window's width
 ONLY = int(sys.argv[1]) if len(sys.argv) > 1 else None          # try one line: writes a still beside this file
 
 # the page shows nothing but the map, 16:9, with big names
@@ -15,8 +16,8 @@ PAGE_CSS = 'iframe{width:960px!important;height:540px!important;transition:none!
 MAP_CSS = ('#map text{font-size:31px!important}#map .u{font-size:30px!important}#map .isle{font-size:24px!important}'
            '#uni rect{stroke-width:5px!important}')
 
-def save(png, path):
-    Image.open(io.BytesIO(png)).convert('RGB').resize((W, H), Image.LANCZOS).save(path, quality=80)
+def save(png, path, size=(W, H)):
+    Image.open(io.BytesIO(png)).convert('RGB').resize(size, Image.LANCZOS).save(path, quality=80)
 
 def film(src, name, fps=FPS):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(src), '-vf', f'fps={fps},scale={W}:{H}', '-q:v', '6',
@@ -55,17 +56,17 @@ with sync_playwright() as p:
                     frames.append(g.screenshot(clip={'x': 0, 'y': 0, 'width': 960, 'height': 540}))
             line['when'] = g.evaluate("$('when').textContent")
             hits = g.evaluate("""k=>{const d=document.getElementById(k).contentDocument,
-                t=[...d.querySelectorAll('#lab text, #fix text')].filter(e=>e.textContent.trim()&&getComputedStyle(e).opacity>0.5&&!e.classList.contains('isle'))
+                t=[...d.querySelectorAll('#lab text, #fix text')].filter(e=>e.textContent.trim()&&getComputedStyle(e).opacity>0.5&&getComputedStyle(e).display!=='none')
                   .map(e=>[e.textContent,e.getBoundingClientRect()]),out=[];
                 for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const a=t[i][1],b=t[j][1],
                   w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
-                  if(w>2&&h>4&&t[i][0]!==t[j][0])out.push(t[i][0]+' / '+t[j][0])}
+                  if(w>2&&h>4)out.push(t[i][0]+' / '+t[j][0])}
                 return out}""", line['map'])
             if hits: print('line', i + 1, 'names overlap:', hits)
             if ONLY == i:
-                save(frames[-1], here / 'build/try.jpg')
+                save(frames[-1], here / 'build/try.jpg', MAP)
             elif ONLY is None:
-                small = [Image.open(io.BytesIO(f)).convert('RGB').resize((W, H), Image.LANCZOS) for f in frames]
+                small = [Image.open(io.BytesIO(f)).convert('RGB').resize(MAP, Image.LANCZOS) for f in frames]
                 while len(small) > 1 and small[-1].tobytes() == small[-2].tobytes(): small.pop()   # hold the last frame
                 for n, im in enumerate(small, 1): im.save(art / f'm{i + 1:02d}_{n:03d}.jpg', quality=80)
                 line['clip'], line['frames'] = f'm{i + 1:02d}', len(small)

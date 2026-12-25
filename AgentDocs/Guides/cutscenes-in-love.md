@@ -80,7 +80,7 @@ The shot carries no caption: the cutscene line belongs to the game, which draws 
 
 `Game/Levels/HaTienStory` shows it: a 240x135 picture, the words under it. It is Hà Tiên's `intro` in `LevelList`, so it
 plays when coming to the level and not on Retry. LÖVE only plays Theora video and this machine cannot encode it, so the
-pictures are JPG sequences (480x270, 10 a second). After changing the lines, maps or films, run `build.py` and then
+pictures are JPG sequences (10 a second; maps 720x405, films 480x270). After changing the lines, maps or films, run `build.py` and then
 `export_game.py` in `Tools/Drafts/hatien_dialog`; it writes `Lines.lua` and the frames, and reports names that overlap.
 The game's map takes in more latitude than the page's (16:9, no cut edges), uses much larger names and leaves out Rạch Giá.
 

@@ -15,7 +15,12 @@ if not (out / 'inset.js').exists(): run('python3', f'{skill}/scripts/geo.py', '1
 region = here / 'region.js'
 if GAME:                                              # with the big names, this one would lie on the island inset
     old = "name:'Nguyễn Huệ',l:[40,30]"; assert old in region.read_text()
-    region = out / 'region-game.js'; region.write_text((here / 'region.js').read_text().replace(old, "name:'Nguyễn Huệ',l:[-44,34]"))
+    region = out / 'region-game.js'; text = (here / 'region.js').read_text().replace(old, "name:'Nguyễn Huệ',l:[-44,34]")
+    # the island names are two lines each: bigger letters need the lines further apart
+    # and the inset moves down into open sea, clear of Quy Nhơn and Nguyễn Huệ
+    for a, b in (('IX=1036,IY=132', 'IX=1036,IY=396'), ('16.83,-25)', '16.83,-40)'), ('16.83,-9)', '16.83,-12)'), ('11.43,-25)', '11.43,-40)'), ('11.43,-9)', '11.43,-12)')):
+        assert a in text, a; text = text.replace(a, b)
+    region.write_text(text)
 run('node', f'{skill}/scripts/build.js', str(region), 'region.html', '--geo', 'both.js')
 run('node', f'{skill}/scripts/build.js', str(here / 'battle.js'), 'battle.html')
 # only the map itself, in the colours of the print
