@@ -1,6 +1,6 @@
 # Ball Drop is less fun to play than Lost Your Marbles
 
-**Status:** all the suggested fixes are built, but nobody has played them by hand or with a real knob. The problems below describe the level as it was before.
+**Status:** the camera, knob and rewind fixes are built. The added arrow, shake, sound and extra level pieces were removed on 25 December 2026. Nothing has been tried with a real knob. The problems below describe the level as it was before.
 **Written:** 25 December 2026, against commit `f37b9c9`
 
 Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost Your Marbles* on the Playdate (see the [References board](https://app.milanote.com/1VA33K14Vt3ue4/references)). Ours is less pleasant to play. The two biggest causes are **the camera, which lags behind the ball**, and **the knob, which turns the world unevenly**.
@@ -33,7 +33,7 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 ### 4. Nothing shows where to go
 
 - **Lost Your Marbles:** a big arrow always points to the target, which is usually on screen.
-- **Ball Drop:** there was no arrow or marker, so it was hard to tell which way the exit is after a few turns. **Fixed:** an arrow now points to it.
+- **Ball Drop:** there was no arrow or marker, so it was hard to tell which way the exit is after a few turns. **Not needed:** the level only goes down, so the arrow was removed.
 
 ### 5. Hits have no impact
 
@@ -55,9 +55,8 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 - [x] Lock the camera to the ball.
 - [x] Turn the world by a fixed angle per knob click, and count every click.
 - [x] Let the player rewind time with the crank after dying, instead of restarting the level (see below).
-- [x] Add an arrow pointing to the exit. See [ExitArrow.lua](../../Game/Levels/BallDrop/ExitArrow.lua).
-- [x] Add a small shake, particles and sound when the ball hits something.
-- [x] Fill or shorten the empty stretches, and swap some flat platforms for slopes.
+- [ ] Add a small shake, particles and sound when the ball hits something.
+- [ ] Fill or shorten the empty stretches, and swap some flat platforms for slopes.
 - [x] Remove the collision outlines, FPS counter and `F` key.
 
 The first two are small code changes and should help the most. The spikes are worth keeping: they set this level apart from Lost Your Marbles, and will feel fairer once the player can see what is coming.

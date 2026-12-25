@@ -67,7 +67,6 @@ function Rewind:record(dt)
         zoom = level.currentZoom,
         stars = level.starsCollected,
         blocker = level.blocker:save(),
-        course = level.course:save(),
     }
 
     while self.clock - self.moments[self.first].time > Rewind.HISTORY_SECONDS do
@@ -123,7 +122,6 @@ function Rewind:restore(moment)
 
     level.ball:revive(moment.ballRotation)
     level.blocker:restore(moment.blocker)
-    level.course:restore(moment.course)
     level:setStarsCollected(moment.stars)
 
     level.worldRotation = moment.worldRotation

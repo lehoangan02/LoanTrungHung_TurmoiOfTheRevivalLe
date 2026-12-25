@@ -92,11 +92,13 @@ The list below is kept as the record of what was asked. The new levels have no c
 **Ball Drop** — problems and fixes are listed in [ball-drop-feel.md](../Problems/ball-drop-feel.md).
 - [x] Turn the world with `crankTurn`, and lock the camera to the ball.
 - [ ] **You:** try the knob on the Pi, and adjust `worldTurnPerCrank` if 9° per click feels wrong.
-- [x] Three parts: a simple one, one with stars and interesting items, then a hard one with traps that lead into spikes, fires and enemies.
-- [x] Five stars, each harder to get than the last, as a difficulty the player chooses.
-- [x] A hinged heavy bar with an obstacle under it. The player swings the bar up, then dashes through the gap before it closes.
+- [ ] Three parts: a simple one, one with stars and interesting items, then a hard one with traps that lead into spikes, fires and enemies.
+- [ ] Five stars (the map has three), each harder to get than the last, as a difficulty the player chooses.
+- [ ] A hinged heavy bar with an obstacle under it. The player swings the bar up, then dashes through the gap before it closes.
       The bar is slow and heavy, with lots of inertia.
-- [x] A minecart as an extra life: it explodes on touching an enemy and the ball is saved.
+- [ ] A minecart as an extra life: it explodes on touching an enemy and the ball is saved.
+
+The versions of the unticked items built earlier were removed on 25 December 2026. An builds this level.
 
 **Loading the cannon and shooting**
 - [x] When the gunner loads, the stars fly from the bar at the top left into the cannon, with "+ explosive power".

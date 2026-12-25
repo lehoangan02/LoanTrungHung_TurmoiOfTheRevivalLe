@@ -36,16 +36,9 @@ function Ball.new(world, x, y)
     instance.ballCollider.fixture:setCategory(BallDropLevel.CATEGORY_BALL)
     
     function instance.ballCollider:enter(other, collision)
-        local level = require("Game.Levels.BallDrop.BallDropLevel")
         if other.isEnemy then
-            if not level.course:absorbHit() then
-                self.ball:explode()
-                require("Game.Audio.Sfx").play("boom")
-            end
-        elseif other.isCart then
-            level.course:takeCart()
+            self.ball:explode()
         elseif other.isStar then
-            require("Game.Audio.Sfx").play("star")
             print("Collided with stars")
 
             local starX, starY = other:getPosition()
@@ -74,10 +67,6 @@ function Ball.new(world, x, y)
             })
             
             BallDropLevel:collectStar(other.tiledObject)
-        elseif not other.fixture:isSensor() then
-            if other.isTrapdoor then level.course:touchTrapdoor() end
-            local vx, vy = self:getLinearVelocity()
-            level:hit(math.sqrt(vx * vx + vy * vy))
         end
     end
     

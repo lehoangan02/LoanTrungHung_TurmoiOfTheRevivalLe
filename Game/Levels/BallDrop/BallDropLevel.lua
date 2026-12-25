@@ -9,8 +9,6 @@ local ResizeWindowTransform = require("Game.Custom.ResizeWindowTransform")
 local Blocker = require "Game.Levels.BallDrop.Blocker"
 local Lever = require "Game.Levels.BallDrop.Lever"
 local Rewind = require "Game.Levels.BallDrop.Rewind"
-local Course = require "Game.Levels.BallDrop.Course"
-local Sfx = require "Game.Audio.Sfx"
 
 function BallDropLevel:load()
 
@@ -94,7 +92,6 @@ function BallDropLevel:load()
     if BallDropLevel.gameMap.layers["Stars"] then
         for i, obj in pairs(BallDropLevel.gameMap.layers["Stars"].objects) do
             BallDropLevel:addStarCollider(obj)
-            BallDropLevel.starGid = obj.gid
         end
     end
     BallDropLevel.starActivateAnimation = require("Game.Levels.StarAnimation").new()
@@ -152,12 +149,7 @@ function BallDropLevel:load()
         end
     end
 
-    BallDropLevel.course = Course.new(BallDropLevel)
-    BallDropLevel.shake = 0
-    BallDropLevel.sparks = {}
-
-    BallDropLevel.successY = Course.FINISH_Y
-    BallDropLevel.exitArrow = require("Game.Levels.BallDrop.ExitArrow").new(120, BallDropLevel.successY)
+    BallDropLevel.successY = 1720
     BallDropLevel.success = false
     BallDropLevel.timeToLinger = 1.0
 
@@ -179,40 +171,11 @@ function BallDropLevel:load()
         BallDropLevel.lever1.lever,
         BallDropLevel.lever1.spike,
         BallDropLevel.spikeBlockCollider,
-        BallDropLevel.course.bar,
     })
     
     print("Total magnets found: " .. #BallDropLevel.magnets)
     print("Spike block starts at: " .. BallDropLevel.spikeBlockInitPosition.x .. ", " .. BallDropLevel.spikeBlockInitPosition.y)
 
-end
-
--- A star that is not in the map file
-function BallDropLevel:addStar(obj)
-    table.insert(BallDropLevel.gameMap.layers["Stars"].objects, obj)
-    BallDropLevel:addStarCollider(obj)
-end
-
--- The ball ran into something hard: shake, sparks and a thud
-function BallDropLevel:hit(speed)
-    if speed < 90 then return end
-    BallDropLevel.shake = math.min(3, speed / 80)
-    local x, y = BallDropLevel.ball.ballCollider:getPosition()
-    for i = 1, 6 do
-        local angle = i * math.pi / 3 + x
-        table.insert(BallDropLevel.sparks, { x = x, y = y, vx = math.cos(angle) * 60, vy = math.sin(angle) * 60, life = 0.3 })
-    end
-    Sfx.play("thud")
-end
-
-function BallDropLevel:updateEffects(dt)
-    BallDropLevel.shake = math.max(0, BallDropLevel.shake - dt * 12)
-    for i = #BallDropLevel.sparks, 1, -1 do
-        local spark = BallDropLevel.sparks[i]
-        spark.x, spark.y = spark.x + spark.vx * dt, spark.y + spark.vy * dt
-        spark.life = spark.life - dt
-        if spark.life <= 0 then table.remove(BallDropLevel.sparks, i) end
-    end
 end
 
 function BallDropLevel:addStarCollider(obj)
@@ -317,8 +280,6 @@ function BallDropLevel:update(dt)
     BallDropLevel.hinge2:update(dt)
     BallDropLevel.hinge3:update(dt)
     BallDropLevel.hinge4:update(dt)
-    BallDropLevel.course:update(dt)
-    BallDropLevel:updateEffects(dt)
 
     BallDropLevel.starActivateAnimation:update(dt)
     
@@ -493,8 +454,7 @@ function BallDropLevel:draw(windowWidth, windowHeight)
     local scale, fontScale, offsetX, offsetY, offsetXCameraMode, offsetYCameraMode = ResizeWindowTransform.getTransform(windowWidth, windowHeight, BASE_W, BASE_H)
     love.graphics.translate(offsetXCameraMode, offsetYCameraMode)
     love.graphics.scale(scale, scale)
-    local wobble = math.sin(love.timer.getTime() * 80) * BallDropLevel.shake
-    love.graphics.translate(wobble, -wobble)
+    
     
     BallDropLevel.cam:attach()
         local layers = BallDropLevel.gameMap.layers
@@ -504,7 +464,6 @@ function BallDropLevel:draw(windowWidth, windowHeight)
         if layers["Enemies"] then BallDropLevel.gameMap:drawLayer(layers["Enemies"]) end
         if layers["Magnetic"] then BallDropLevel.gameMap:drawLayer(layers["Magnetic"]) end
         
-        BallDropLevel.course:draw()
         TiledUtils.drawTileObjectLayer(BallDropLevel.gameMap, "Stars", love.timer.getTime())
         BallDropLevel.hinge1:draw()
         BallDropLevel.hinge2:draw()
@@ -527,12 +486,6 @@ function BallDropLevel:draw(windowWidth, windowHeight)
 
         BallDropLevel.lever1:draw()
         BallDropLevel.blocker:draw()
-        BallDropLevel.course:drawOver()
-        love.graphics.setColor(1, 200/255, 51/255, 1)
-        for _, spark in ipairs(BallDropLevel.sparks) do
-            love.graphics.rectangle("fill", spark.x - 1, spark.y - 1, 2, 2)
-        end
-        love.graphics.setColor(1, 1, 1, 1)
     BallDropLevel.cam:detach()
 
     love.graphics.push()
@@ -545,10 +498,6 @@ function BallDropLevel:draw(windowWidth, windowHeight)
     local font = fontLoader:loadFont("Geo", fontSize)
     love.graphics.setFont(font)
     
-    if not BallDropLevel:isStopped() and not BallDropLevel.success then
-        BallDropLevel.exitArrow:draw(BallDropLevel.cam, scale, offsetX, offsetY)
-    end
-
     -- Star Counter on the left
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(BallDropLevel.loneStarImage, math.floor(offsetX + 10 * scale), math.floor(offsetY + 10 * scale), 0, scale, scale)
