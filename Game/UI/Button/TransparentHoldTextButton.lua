@@ -27,11 +27,14 @@ function TransparentHoldTextButton:update(dt)
     if remaining < 0.3 then
         remaining = 0.3
     end
+    if not isHeld then self.fired = false end
     if isHeld then
         self.progress = self.progress + SPEED * dt * remaining
         if (self.progress >= 100) then
             self.progress = 100
-            if self.onComplete then
+            -- Once for each press, not on every frame the button stays held
+            if self.onComplete and not self.fired then
+                self.fired = true
                 self.onComplete()
             end
         end

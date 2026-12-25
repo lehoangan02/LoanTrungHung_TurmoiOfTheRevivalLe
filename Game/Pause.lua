@@ -16,7 +16,7 @@ function Pause.new(windowWidth, windowHeight)
     self.panelHeight = 200
     self.windowWidth = windowWidth
     self.windowHeight = windowHeight
-    self.options = {"Resume", "Quit"}
+    self.options = {"Resume", "Restart level", "Main menu", "Quit game"}
     self.selected = 1
     self.animating = false
     self.animationTime = 0
@@ -50,7 +50,7 @@ function Pause:draw(windowWidth, windowHeight)
 
     for i, option in ipairs(self.options) do
         local color = (i == self.selected) and {r = 1, g = 1, b = 0, a = 1} or {r = 1, g = 1, b = 1, a = 1}
-        DrawText.print(option, centerX, self.panelY + 60 + (i - 1) * 40, scale, offsetX, offsetY, {
+        DrawText.print(option, centerX, self.panelY + 56 + (i - 1) * 32, scale, offsetX, offsetY, {
             fontSize = 16, align = "center",
             color = color,
         })
@@ -59,7 +59,9 @@ end
 
 function Pause:toggle()
     self.isPaused = not self.isPaused
-    if (self.isPaused) then self:movePanelDown()
+    if (self.isPaused) then
+        self.selected = 1
+        self:movePanelDown()
     else self:movePanelUp() end
 end
 
@@ -83,12 +85,29 @@ function Pause:movePanelUp()
     self.panelStartY = self.panelY
 end
 
+-- F, J or pushing the knob picks an option
+function Pause:choose()
+    local option = self.options[self.selected]
+    local GameManager = require("Game.GameManager")
+    local LevelEnum = require("Game.Levels.LevelEnum")
+    self:toggle()
+    if option == "Restart level" and GameManager.currentLevelEnum then
+        GameManager:loadLevel(GameManager.currentLevelEnum)
+    elseif option == "Main menu" then
+        GameManager:loadLevel(LevelEnum.StartMenu)
+    elseif option == "Quit game" then
+        love.event.quit()
+    end
+end
+
 function Pause:update(dt)
     if self.isPaused then
-        if InputManager:isEventUpKeyPressed() then
+        if InputManager:isEventUpKeyPressed() or InputManager:isEventKY040LeftTurned() then
             self.selected = ((self.selected - 2) % #self.options) + 1
-        elseif InputManager:isEventDownKeyPressed() then
+        elseif InputManager:isEventDownKeyPressed() or InputManager:isEventKY040RightTurned() then
             self.selected = (self.selected % #self.options) + 1
+        elseif InputManager:isEventConfirmPressed() then
+            self:choose()
         end
     end
 

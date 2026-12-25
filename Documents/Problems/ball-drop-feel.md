@@ -1,6 +1,6 @@
 # Ball Drop is less fun to play than Lost Your Marbles
 
-**Status:** open. Crank rewind is built; the other fixes are not.
+**Status:** all the suggested fixes are built, but nobody has played them by hand or with a real knob. The problems below describe the level as it was before.
 **Written:** 25 December 2026, against commit `f37b9c9`
 
 Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost Your Marbles* on the Playdate (see the [References board](https://app.milanote.com/1VA33K14Vt3ue4/references)). Ours is less pleasant to play. The two biggest causes are **the camera, which lags behind the ball**, and **the knob, which turns the world unevenly**.
@@ -12,7 +12,8 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 - **Lost Your Marbles:** the marble stays at one spot on screen during play, and the world turns around it.
 - **Ball Drop:** in a straight fall, the ball left the 240×240 screen after 1.4 seconds.
 - **Cause:** each second the camera closes only about 10% of the sideways gap and 50–80% of the vertical gap. It also follows the level's own up and down rather than the screen's, so once the world is turned on its side, the ball falls in the direction the camera follows most slowly.
-- **Code:** [`trackBall`](../../Game/Levels/BallDrop/BallDropLevel.lua#L414)
+- **Code:** [`trackBall`](../../Game/Levels/BallDrop/BallDropLevel.lua)
+- **Fixed:** the ball now stays in the middle of the screen and the world turns around it.
 
 ### 2. The knob turns the world unevenly
 
@@ -20,7 +21,8 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 - **Ball Drop:** one click turns the world 4.3° at 60 fps, but 8.6° at 30 fps.
 - **Cause 1:** the turn is multiplied by the frame time, so it depends on how fast the game is running: [`CaluclateCrankValue`](../../Game/Input/InputManager.lua#L175).
 - **Cause 2:** the crank value only uses that a click happened, not how many. Several clicks in one frame count as one, so fast turns get lost: [`KY040:update`](../../Game/Input/KY040.lua#L16).
-- **Related:** `J` and `K` are added twice, once directly and once through the crank value, so they turn the world at about 155° per second: [`controlEnvironment`](../../Game/Levels/BallDrop/BallDropLevel.lua#L456).
+- **Related:** `J` and `K` were added twice, once directly and once through the crank value, so they turned the world at about 155° per second.
+- **Fixed:** one click turns the world 9° at any frame rate, every click counts, and holding `J` or `K` turns it 90° per second. The amount is `worldTurnPerCrank` in [`BallDropLevel.lua`](../../Game/Levels/BallDrop/BallDropLevel.lua). It was chosen without trying a real knob.
 
 ### 3. One mistake costs the whole level
 
@@ -31,7 +33,7 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 ### 4. Nothing shows where to go
 
 - **Lost Your Marbles:** a big arrow always points to the target, which is usually on screen.
-- **Ball Drop:** there is no arrow or marker. Once the world has been turned a few times, it is hard to tell which way the exit is.
+- **Ball Drop:** there was no arrow or marker, so it was hard to tell which way the exit is after a few turns. **Fixed:** an arrow now points to it.
 
 ### 5. Hits have no impact
 
@@ -45,18 +47,18 @@ Ball Drop takes its main idea, turning the crank to rotate the world, from *Lost
 
 ### Smaller things
 
-- The [collision outlines](../../Game/Levels/BallDrop/BallDropLevel.lua#L506) and [FPS counter](../../Game/Levels/BallDrop/BallDropLevel.lua#L536) are still drawn over the art.
-- Pressing `F` [blows up the ball](../../Game/Levels/BallDrop/BallDropLevel.lua#L288), which looks like a leftover test key.
+- The [collision outlines](../../Game/Levels/BallDrop/BallDropLevel.lua) and [FPS counter](../../Game/Levels/BallDrop/BallDropLevel.lua) are still drawn over the art.
+- Pressing `F` [blows up the ball](../../Game/Levels/BallDrop/BallDropLevel.lua), which looks like a leftover test key.
 
 ## Suggested fixes, in order
 
-- [ ] Lock the camera to the ball.
-- [ ] Turn the world by a fixed angle per knob click, and count every click.
+- [x] Lock the camera to the ball.
+- [x] Turn the world by a fixed angle per knob click, and count every click.
 - [x] Let the player rewind time with the crank after dying, instead of restarting the level (see below).
-- [ ] Add an arrow pointing to the exit.
-- [ ] Add a small shake, particles and sound when the ball hits something.
-- [ ] Fill or shorten the empty stretches, and swap some flat platforms for slopes.
-- [ ] Remove the collision outlines, FPS counter and `F` key.
+- [x] Add an arrow pointing to the exit. See [ExitArrow.lua](../../Game/Levels/BallDrop/ExitArrow.lua).
+- [x] Add a small shake, particles and sound when the ball hits something.
+- [x] Fill or shorten the empty stretches, and swap some flat platforms for slopes.
+- [x] Remove the collision outlines, FPS counter and `F` key.
 
 The first two are small code changes and should help the most. The spikes are worth keeping: they set this level apart from Lost Your Marbles, and will feel fairer once the player can see what is coming.
 

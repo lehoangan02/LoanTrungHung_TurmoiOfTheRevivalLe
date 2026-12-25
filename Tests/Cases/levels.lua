@@ -1,22 +1,34 @@
 local Driver = require("Tests.Driver")
+local LevelList = require("Game.Levels.LevelList")
+local LevelEnum = require("Game.Levels.LevelEnum")
 
--- Keys to press from the first card, and the level that card should open
-local cards = {
-    { {}, "NgocHoi" },
-    { { "right" }, "SoldierDropBall" },
-    { { "right", "right" }, "BallDrop" },
-    { { "down" }, "SoldierLoadCannon" },
-    { { "down", "right" }, "TowerBlastFort" },
-    { { "down", "right", "right" }, "StartMenu" },
-}
+local function nameOf(level)
+    for name, value in pairs(LevelEnum) do
+        if value == level then return name end
+    end
+end
+
+-- Move right until the card for this level is picked
+local function goTo(name)
+    local selector = Driver.level("LevelSelector")
+    for _ = 1, #selector.cards do
+        if nameOf(selector.cards[selector.selected].level) == name then return end
+        Driver.tap("right")
+    end
+    error("no card for " .. name)
+end
 
 local cases = {}
-for i, card in ipairs(cards) do
-    table.insert(cases, { "card " .. i .. " opens " .. card[2], function()
+local names = {}
+for _, entry in ipairs(LevelList) do table.insert(names, nameOf(entry.level)) end
+table.insert(names, "StartMenu")
+
+for _, name in ipairs(names) do
+    table.insert(cases, { "the card for " .. name .. " opens it", function()
         Driver.openLevel("LevelSelector")
-        for _, key in ipairs(card[1]) do Driver.tap(key) end
+        goTo(name)
         Driver.confirm()
-        Driver.waitForLevel(card[2])
+        Driver.waitForLevel(name)
     end })
 end
 

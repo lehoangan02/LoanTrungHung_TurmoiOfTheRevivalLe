@@ -42,10 +42,13 @@ function MenuLevel:load()
     MenuLevel.startButton = HoldTextButton:new(70, 200, 100, 20, function()
         print("Start Button Completed")
         MenuLevel.isTransitioning = true
-        MenuLevel.targetLevel = require("Game.Levels.LevelEnum").NgocHoi
+        -- A new game starts the story over
+        require("Game.Progress").reset()
+        MenuLevel.targetLevel = require("Game.Levels.LevelList")[1].level
     end, Color:new(200/255, 200/255, 200/255, 1), "START")
     MenuLevel.continueButton = HoldTextButton:new(70, 250, 100, 20, function()
-        print("Continue Button Completed")
+        -- The furthest level reached; does nothing before the first new game
+        MenuLevel.nextLevel = require("Game.Progress").latest()
     end, Color:new(200/255, 200/255, 200/255, 1), "CONTINUE")
     MenuLevel.levelsButton = HoldTextButton:new(70, 300, 100, 20, function()
         MenuLevel.nextLevel = require("Game.Levels.LevelEnum").LevelSelector

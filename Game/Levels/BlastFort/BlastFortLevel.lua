@@ -55,7 +55,8 @@ function BlastFortLevel:load()
     BlastFortLevel.winScreen = WinScreenUI.new(function()
         local LevelEnum = require("Game.Levels.LevelEnum")
         local GameManager = require("Game.GameManager")
-        GameManager:loadLevel(LevelEnum.StartMenu)
+        local LevelList = require("Game.Levels.LevelList")
+        GameManager:loadLevel(LevelList.next(LevelEnum.TowerBlastFort))
     end)
     local LostScreenUI = require("Game.UI.LostScreenUI")
     BlastFortLevel.lostScreen = LostScreenUI.new(function()
@@ -109,12 +110,20 @@ function BlastFortLevel:load()
     BlastFortLevel.LAUNCH_SPEED = 230
     BlastFortLevel.trajectoryVisualization = TrajectoryVisualization:new(38, 130, BlastFortLevel.LAUNCH_SPEED, math.rad(-30), BlastFortLevel.worldGravity)
 
-    BlastFortLevel.targetSize = { centerX = 158, centerY = 138, width = 4, height = 24 }
+    -- The enemy cannon on the near tower of the fort wall
+    BlastFortLevel.targetSize = { centerX = 170, centerY = 140, width = 16, height = 14 }
     BlastFortLevel.targetCollider = BlastFortLevel.world:newCollider("Rectangle",
     { BlastFortLevel.targetSize.centerX, BlastFortLevel.targetSize.centerY, BlastFortLevel.targetSize.width, BlastFortLevel.targetSize.height})
-    BlastFortLevel.targetCollider:setAngle(math.rad(12))
     BlastFortLevel.targetCollider.body:setGravityScale(0)
     BlastFortLevel.targetCollider:setType("static")
+
+    -- How big the explosion is comes from the stars won in Ball Drop: 1 small, 2 medium, 3 the whole camp
+    local stars = require("Game.Progress").stars
+    BlastFortLevel.blastSize = stars >= 5 and 3 or stars >= 3 and 2 or 1
+    BlastFortLevel.blasts = {}
+    BlastFortLevel.blastSheet = love.graphics.newImage("Resources/Images/explode_large.png")
+    BlastFortLevel.blastSheet:setFilter("nearest", "nearest")
+    BlastFortLevel.aimZone = BlastFortLevel:findZone()
 
     BlastFortLevel.cannonBall = Ball.new(BlastFortLevel.world, BlastFortLevel.LAUNCH_SPEED, function(duration, magnitude) end)
     BlastFortLevel.targetCollider.parent = BlastFortLevel
@@ -129,8 +138,7 @@ function BlastFortLevel:load()
             
             if not BlastFortLevel.isWon and not BlastFortLevel.isLost then
                 BlastFortLevel.isWon = true
-                BlastFortLevel.shakeTime = 0.3
-                BlastFortLevel.shakeMagnitude = 3
+                BlastFortLevel:blowUp()
             end
         end
     end
@@ -147,6 +155,81 @@ function BlastFortLevel:load()
             BlastFortLevel:miss()
         end
     end
+end
+
+-- Where a shot at this angle (radians, negative is up) goes: whether it hits the cannon, and where it
+-- would leave the screen
+function BlastFortLevel:predict(angle)
+    local target, radius, step = BlastFortLevel.targetSize, 5, 1 / 240
+    local x, y = 38, 130
+    local vx, vy = math.cos(angle) * BlastFortLevel.LAUNCH_SPEED, math.sin(angle) * BlastFortLevel.LAUNCH_SPEED
+    local hit, stopped = false, false
+    while x < BASE_W - 2 and y < BASE_H - 2 do
+        vy = vy + BlastFortLevel.worldGravity * step
+        x, y = x + vx * step, y + vy * step
+        if not stopped then
+            local dx = math.max(0, math.abs(x - target.centerX) - target.width / 2)
+            local dy = math.max(0, math.abs(y - target.centerY) - target.height / 2)
+            if dx * dx + dy * dy <= radius * radius then hit, stopped = true, true end
+            if y >= 177.5 - radius then stopped = true end
+        end
+        if y < 2 or x < 2 then break end
+    end
+    return hit, math.min(x, BASE_W - 2), math.max(2, math.min(y, BASE_H - 2))
+end
+
+-- One mark on the screen edge for every half degree of aim, green where the shot would hit
+function BlastFortLevel:findZone()
+    local marks = {}
+    for degrees = 0, 80, 0.5 do
+        local hit, x, y = BlastFortLevel:predict(math.rad(-degrees))
+        table.insert(marks, { degrees = degrees, hit = hit, x = x, y = y })
+    end
+    return marks
+end
+
+local GREEN, RED = { 0.2, 0.75, 0.3, 1 }, { 0.85, 0.2, 0.15, 1 }
+
+function BlastFortLevel:drawZone()
+    -- Green last, so it is not painted over where marks overlap
+    for _, wanted in ipairs({ false, true }) do
+        love.graphics.setColor(wanted and GREEN or RED)
+        for _, mark in ipairs(BlastFortLevel.aimZone) do
+            if mark.hit == wanted then
+                love.graphics.rectangle("fill", mark.x - 2, mark.y - 2, 4, 4)
+            end
+        end
+    end
+    local angle = BlastFortLevel.trajectoryVisualization.launchAngle
+    local hit, endX, endY = BlastFortLevel:predict(angle)
+    love.graphics.setColor(hit and GREEN or RED)
+    local vx, vy = math.cos(angle) * BlastFortLevel.LAUNCH_SPEED, math.sin(angle) * BlastFortLevel.LAUNCH_SPEED
+    local t = 0.06
+    while true do
+        local x, y = 38 + vx * t, 130 + vy * t + 0.5 * BlastFortLevel.worldGravity * t * t
+        if x > endX or y > endY + 1 or x > BASE_W or y > BASE_H then break end
+        love.graphics.circle("fill", x, y, 1.5)
+        t = t + 0.06
+    end
+    love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- More stars, more and bigger explosions, spreading over the camp
+function BlastFortLevel:blowUp()
+    local size = BlastFortLevel.blastSize
+    local places = {
+        { 170, 140, 0 },
+        { 188, 112, 0.15 }, { 182, 160, 0.25 },
+        { 205, 100, 0.35 }, { 222, 125, 0.45 }, { 200, 150, 0.55 }, { 226, 82, 0.65 }, { 232, 150, 0.75 },
+    }
+    local count = ({ 1, 3, #places })[size]
+    for i = 1, count do
+        local at = places[i]
+        table.insert(BlastFortLevel.blasts, { x = at[1], y = at[2], age = -at[3], scale = size })
+    end
+    BlastFortLevel.shakeTime = 0.3 * size
+    BlastFortLevel.shakeMagnitude = 2 + size
+    require("Game.Audio.Sfx").play("boom")
 end
 
 function BlastFortLevel:miss()
@@ -189,6 +272,10 @@ function BlastFortLevel:update(dt)
     end
 
     BlastFortLevel.world:update(dt)
+
+    for _, blast in ipairs(BlastFortLevel.blasts) do
+        blast.age = blast.age + dt
+    end
 
     -- A ball that flies past the fort never touches the ground, so it counts as a miss here
     local ball = BlastFortLevel.cannonBall
@@ -237,10 +324,16 @@ function BlastFortLevel:draw(windowWidth, windowHeight)
     BlastFortLevel.towerBackStatefulObject:drawAutonomously()
     BlastFortLevel.towerFrontStatefulObject:drawAutonomously()
     if BlastFortLevel.controlBooleans.displayTrajectoryVisualization then 
-        BlastFortLevel.trajectoryVisualization:draw(windowWidth, windowHeight)
+        BlastFortLevel:drawZone()
     end
     BlastFortLevel.cannonBall:draw()
-    BlastFortLevel.world:draw()
+    for _, blast in ipairs(BlastFortLevel.blasts) do
+        if blast.age >= 0 and blast.age < 0.6 then
+            local quad = love.graphics.newQuad(math.min(3, math.floor(blast.age / 0.15)) * 32, 0, 32, 32,
+                BlastFortLevel.blastSheet:getDimensions())
+            love.graphics.draw(BlastFortLevel.blastSheet, quad, blast.x, blast.y, 0, blast.scale, blast.scale, 16, 16)
+        end
+    end
     love.graphics.pop()
     
     if BlastFortLevel.winScreen then 

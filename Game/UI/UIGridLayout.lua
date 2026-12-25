@@ -36,6 +36,16 @@ function UIGridLayout:addUIElement(element, cellIndexX, cellIndexY)
     element:setPosition(leftX, topY)
 end
 
+-- An outline that glides to whichever element is picked
+function UIGridLayout:glide(dt)
+    local element = self.grid[self.focus.y][self.focus.x]
+    local goal = { element.x, element.y, element.width, element.height }
+    self.outline = self.outline or { unpack(goal) }
+    for i = 1, 4 do
+        self.outline[i] = self.outline[i] + (goal[i] - self.outline[i]) * math.min(1, dt * 16)
+    end
+end
+
 function UIGridLayout:update(dt)
     self.grid[self.focus.y][self.focus.x]:setFocus(true)
     if InputManager:isEventLeftKeyPressed() then
@@ -73,6 +83,7 @@ function UIGridLayout:update(dt)
             element:update(dt)
         end
     end
+    self:glide(dt)
 end
 
 function UIGridLayout:draw(scale, offsetX, offsetY)
@@ -83,6 +94,19 @@ function UIGridLayout:draw(scale, offsetX, offsetY)
                 element:draw(scale, offsetX, offsetY)
             end
         end
+    end
+    if self.outline then
+        local x, y, w, h = unpack(self.outline)
+        local previous = love.graphics.getLineWidth()
+        love.graphics.push()
+        love.graphics.translate(offsetX, offsetY)
+        love.graphics.scale(scale, scale)
+        love.graphics.setLineWidth(2)
+        love.graphics.setColor(1, 200/255, 51/255, 1)
+        love.graphics.rectangle("line", x - 6, y - 6, w + 12, h + 12, 7, 7)
+        love.graphics.pop()
+        love.graphics.setLineWidth(previous)
+        love.graphics.setColor(1, 1, 1, 1)
     end
 end
 

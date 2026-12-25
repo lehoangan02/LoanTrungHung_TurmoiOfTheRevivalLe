@@ -14,7 +14,7 @@ end
 
 function SoldierDropBallLevel:load()
 
-    SoldierDropBallLevel.transitionOut = TransitionEnum.SlideUp
+    SoldierDropBallLevel.transitionOut = TransitionEnum.BallMorph
 
     SoldierDropBallLevel.loadScreen = LoadScreen.new("Resources/Images/Hoangho_gt.jpg")
 
@@ -100,6 +100,12 @@ function SoldierDropBallLevel:draw(windowWidth, windowHeight)
         love.graphics.draw(self.frontCannonBallsSprite, 0, 0)
     SoldierDropBallLevel.cam:detach()
     love.graphics.pop()
+end
+
+-- Where the falling ball was last seen, in 240x240 coordinates, for the move into Ball Drop
+function SoldierDropBallLevel:getTransitionBall()
+    return { x = 61, y = math.min(154, 144 + SoldierDropBallLevel.soldier.ballPositionY), radius = 4,
+        background = { 76 / 255, 52 / 255, 46 / 255 } }
 end
 
 function SoldierDropBallLevel:unload()

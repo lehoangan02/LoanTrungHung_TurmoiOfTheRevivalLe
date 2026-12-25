@@ -31,5 +31,3 @@ A test plays the real game with simulated keys, using [Driver.lua](Driver.lua):
     Driver.waitUntil("the lost banner", 10, function() return Driver.level("TowerBlastFort").isLost end)
 end },
 ```
-
-A new level also needs a line in `Driver.levelModules`.

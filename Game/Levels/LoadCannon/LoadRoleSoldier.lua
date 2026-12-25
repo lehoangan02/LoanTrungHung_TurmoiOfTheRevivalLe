@@ -313,10 +313,6 @@ function LoadRoleSoldier:update(dt)
             end
         end
 
-    if DEBUG then
-        print("Crank Value: " .. LoadRoleSoldier.crankValue .. ", PositionX: " .. LoadRoleSoldier.positionX)
-    end
-
     if (LoadRoleSoldier.state == SoldierStateEnum.PickingBall and LoadRoleSoldier.pickingBallAnimation.position >= #LoadRoleSoldier.pickingBallAnimation.frames) then
         if DEBUG then
             print("Finished lifting cannon ball")

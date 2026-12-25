@@ -28,6 +28,7 @@ function NgocHoi:load()
 
     NgocHoi.cameraX = 120
     NgocHoi.cameraY = -65
+    NgocHoi.zoomTime = nil -- seconds into the closing zoom on the man at the top of the tower
     local camera = require("Game.Libraries.camera")
     NgocHoi.cam = camera()
     NgocHoi.cam:lookAt(NgocHoi.cameraX, NgocHoi.cameraY)
@@ -247,11 +248,20 @@ function NgocHoi:update(dt)
 
     NgocHoi.cannonBall2:update(dt)
     
-    if NgocHoi.siege_tower:update(dt) == true then
-        return LevelEnum.SoldierDropBall
-    else
-        return LevelEnum.Nothing
+    local outOfAmmo = NgocHoi.siege_tower:update(dt)
+    if outOfAmmo and not NgocHoi.zoomTime then NgocHoi.zoomTime = 0 end
+    if NgocHoi.zoomTime then
+        -- Zoom in on the man at the top, who drops a cannon ball down to the floor below
+        NgocHoi.zoomTime = NgocHoi.zoomTime + dt
+        local t = math.min(1, NgocHoi.zoomTime / 1.5)
+        t = t * t * (3 - 2 * t)
+        NgocHoi.cam:zoomTo(1 + 2 * t)
+        NgocHoi.cam:lookAt(NgocHoi.cameraX + 28 * t, NgocHoi.cameraY - 22 * t)
+        if NgocHoi.zoomTime >= 2.4 then
+            return LevelEnum.SoldierDropBall
+        end
     end
+    return LevelEnum.Nothing
 
     -- print("Bullet Timer: " .. NgocHoi.BulletTimer)
 end
@@ -300,6 +310,14 @@ function NgocHoi:draw(windowWidth, windowHeight)
         
         NgocHoi.cannonBall1:draw()
         NgocHoi.cannonBall2:draw()
+
+        if NgocHoi.zoomTime and NgocHoi.zoomTime > 1.4 then
+            local fallen = NgocHoi.zoomTime - 1.4
+            love.graphics.setColor(0, 0, 0, 1)
+            love.graphics.circle("fill", 143, 96 + 40 * fallen * fallen, 3)
+            love.graphics.setColor(1, 1, 1, 1)
+            love.graphics.points(142, 95 + 40 * fallen * fallen)
+        end
 
     NgocHoi.cam:detach()
     love.graphics.pop()

@@ -1,3 +1,4 @@
+local LevelEnum = require("Game.Levels.LevelEnum")
 local Level = require("Game.Levels.Level")
 local PlayGround = setmetatable({}, {__index = Level})
 PlayGround.__index = PlayGround

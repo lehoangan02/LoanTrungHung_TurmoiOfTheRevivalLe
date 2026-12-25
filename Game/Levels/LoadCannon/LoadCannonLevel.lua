@@ -35,7 +35,6 @@ function LoadCannonLevel:load()
     local LevelEnum = require("Game.Levels.LevelEnum")
     LoadCannonLevel.isLost = false
     LoadCannonLevel.lostScreen = LostScreenUI.new(function()
-        print("Retry clicked!")
         local GameManager = require("Game.GameManager")
         GameManager:loadLevel(LevelEnum.SoldierLoadCannon)
     end)
@@ -98,6 +97,12 @@ function LoadCannonLevel:load()
 
     LoadCannonLevel.previousCrankVal = InputManager:getCrankValue()
 
+    -- The stars from Ball Drop go into the cannon with the powder charge
+    LoadCannonLevel.stars = require("Game.Progress").stars
+    LoadCannonLevel.starImage = love.graphics.newImage("Resources/Images/lone_star.png")
+    LoadCannonLevel.starImage:setFilter("nearest", "nearest")
+    LoadCannonLevel.starFlight = nil -- seconds since the charge went in
+
 end
 
 function LoadCannonLevel:shake(duration, magnitude)
@@ -141,6 +146,15 @@ end
 function LoadCannonLevel:update(dt)
     local LevelEnum = require("Game.Levels.LevelEnum")
     local res = LoadCannonLevel.soldier:update(dt)
+
+    -- State 3, walking left, begins when the charge is in
+    if LoadCannonLevel.soldier.state == 3 and not LoadCannonLevel.starFlight and LoadCannonLevel.stars > 0 then
+        LoadCannonLevel.starFlight = 0
+        require("Game.Audio.Sfx").play("star")
+    end
+    if LoadCannonLevel.starFlight then
+        LoadCannonLevel.starFlight = LoadCannonLevel.starFlight + dt
+    end
     LoadCannonLevel.world:update(dt)
     
     if LoadCannonLevel.isLost and LoadCannonLevel.lostScreen then
@@ -209,7 +223,7 @@ function LoadCannonLevel:draw(windowWidth, windowHeight)
         love.graphics.draw(LoadCannonLevel.strawDampingImage, 2, -1)
         love.graphics.draw(LoadCannonLevel.strawDampingImage, 0, 0)
         
-        LoadCannonLevel.world:draw()
+        LoadCannonLevel:drawStars()
 
         if LoadCannonLevel.isLost then
             -- Dark overlay (blur simulation)
@@ -228,6 +242,27 @@ function LoadCannonLevel:draw(windowWidth, windowHeight)
         LoadCannonLevel.lostScreen:draw(scale, fontScale, offsetX, offsetY)
         love.graphics.pop()
     end
+end
+
+-- The stars leave the bar at the top left one after another and drop into the muzzle
+function LoadCannonLevel:drawStars()
+    local FROM_X, FROM_Y, TO_X, TO_Y = 10, 10, 192, 116
+    local flight = LoadCannonLevel.starFlight
+    love.graphics.setColor(1, 1, 1, 1)
+    for i = 1, LoadCannonLevel.stars do
+        local t = flight and math.max(0, math.min(1, (flight - (i - 1) * 0.15) / 0.7)) or 0
+        if t < 1 then
+            local x = FROM_X + (i - 1) * 12
+            local ease = t * t * (3 - 2 * t)
+            love.graphics.draw(LoadCannonLevel.starImage, x + (TO_X - x) * ease,
+                FROM_Y + (TO_Y - FROM_Y) * ease - math.sin(t * math.pi) * 40, 0, 0.6, 0.6)
+        end
+    end
+    if flight and flight > 0.7 and flight < 2.6 then
+        love.graphics.setColor(1, 200/255, 51/255, 1)
+        love.graphics.print("+ explosive power", 110, 80 - (flight - 0.7) * 8, 0, 0.75, 0.75)
+    end
+    love.graphics.setColor(1, 1, 1, 1)
 end
 
 function LoadCannonLevel:unload()

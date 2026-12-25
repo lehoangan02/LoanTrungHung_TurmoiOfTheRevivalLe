@@ -88,3 +88,28 @@ sudo pip3 install pillow
 
 # Install UDP support for Lua
 sudo apt install lua-socket
+
+## AS5600 crank sensor
+
+The AS5600 reads the angle of a magnet on the end of the crank. It shares the I2C pins with the VL53L0X.
+
+| AS5600 Pin | Raspberry Pi Pin | Pin Number (Physical) | Function |
+| :--- | :--- | :--- | :--- |
+| **VCC** | 3.3V | Pin 1 or 17 | Power |
+| **GND** | GND | Pin 6, 9, etc. | Ground |
+| **SDA** | GPIO 2 | Pin 3 | Data (I2C) |
+| **SCL** | GPIO 3 | Pin 5 | Clock (I2C) |
+| **DIR** | GND | Pin 9, 14, etc. | Clockwise counts up. A loose pin gives erratic readings |
+
+Install the I2C library and start the service that sends the crank to the game:
+
+```bash
+sudo apt-get install python3-smbus
+```
+
+```bash
+cd Game/Services && python3 HardwareInput.py
+```
+
+Add `--reverse` if the crank works the wrong way round. **This has not yet been run on the Pi,** and the magnet warning bits in
+`AS5600.py` still need checking against the AS5600 datasheet (they were taken from the AS5601's).

@@ -9,6 +9,8 @@ local ResizeWindowTransform = require("Game.Custom.ResizeWindowTransform")
 local Blocker = require "Game.Levels.BallDrop.Blocker"
 local Lever = require "Game.Levels.BallDrop.Lever"
 local Rewind = require "Game.Levels.BallDrop.Rewind"
+local Course = require "Game.Levels.BallDrop.Course"
+local Sfx = require "Game.Audio.Sfx"
 
 function BallDropLevel:load()
 
@@ -48,6 +50,8 @@ function BallDropLevel:load()
     
     BallDropLevel.ballMoveSpeed = 100
     BallDropLevel.worldRotateSpeed = 1.5
+    -- How far the world turns for each radian of crank. 0.5 is 9 degrees a knob click and 90 a second holding J or K.
+    BallDropLevel.worldTurnPerCrank = 0.5
     BallDropLevel.cameraX = 60
     BallDropLevel.cameraY = 300
     BallDropLevel.currentZoom = 1.0
@@ -90,6 +94,7 @@ function BallDropLevel:load()
     if BallDropLevel.gameMap.layers["Stars"] then
         for i, obj in pairs(BallDropLevel.gameMap.layers["Stars"].objects) do
             BallDropLevel:addStarCollider(obj)
+            BallDropLevel.starGid = obj.gid
         end
     end
     BallDropLevel.starActivateAnimation = require("Game.Levels.StarAnimation").new()
@@ -147,7 +152,12 @@ function BallDropLevel:load()
         end
     end
 
-    BallDropLevel.successY = 1720
+    BallDropLevel.course = Course.new(BallDropLevel)
+    BallDropLevel.shake = 0
+    BallDropLevel.sparks = {}
+
+    BallDropLevel.successY = Course.FINISH_Y
+    BallDropLevel.exitArrow = require("Game.Levels.BallDrop.ExitArrow").new(120, BallDropLevel.successY)
     BallDropLevel.success = false
     BallDropLevel.timeToLinger = 1.0
 
@@ -169,11 +179,40 @@ function BallDropLevel:load()
         BallDropLevel.lever1.lever,
         BallDropLevel.lever1.spike,
         BallDropLevel.spikeBlockCollider,
+        BallDropLevel.course.bar,
     })
     
     print("Total magnets found: " .. #BallDropLevel.magnets)
     print("Spike block starts at: " .. BallDropLevel.spikeBlockInitPosition.x .. ", " .. BallDropLevel.spikeBlockInitPosition.y)
 
+end
+
+-- A star that is not in the map file
+function BallDropLevel:addStar(obj)
+    table.insert(BallDropLevel.gameMap.layers["Stars"].objects, obj)
+    BallDropLevel:addStarCollider(obj)
+end
+
+-- The ball ran into something hard: shake, sparks and a thud
+function BallDropLevel:hit(speed)
+    if speed < 90 then return end
+    BallDropLevel.shake = math.min(3, speed / 80)
+    local x, y = BallDropLevel.ball.ballCollider:getPosition()
+    for i = 1, 6 do
+        local angle = i * math.pi / 3 + x
+        table.insert(BallDropLevel.sparks, { x = x, y = y, vx = math.cos(angle) * 60, vy = math.sin(angle) * 60, life = 0.3 })
+    end
+    Sfx.play("thud")
+end
+
+function BallDropLevel:updateEffects(dt)
+    BallDropLevel.shake = math.max(0, BallDropLevel.shake - dt * 12)
+    for i = #BallDropLevel.sparks, 1, -1 do
+        local spark = BallDropLevel.sparks[i]
+        spark.x, spark.y = spark.x + spark.vx * dt, spark.y + spark.vy * dt
+        spark.life = spark.life - dt
+        if spark.life <= 0 then table.remove(BallDropLevel.sparks, i) end
+    end
 end
 
 function BallDropLevel:addStarCollider(obj)
@@ -250,11 +289,6 @@ function BallDropLevel:applyMagneticForces(dt)
             local fy = (dy / dist) * forceMag
             
             BallDropLevel.spikeBlockCollider:applyForce(fx, fy)
-            
-            -- Debug output (only occasionally to avoid spam)
-            if love.timer.getTime() % 1.0 < dt then
-                print(string.format("Magnet %d: dist=%.1f, force=(%.1f, %.1f)", i, dist, fx, fy))
-            end
         end
     end
 end
@@ -283,11 +317,8 @@ function BallDropLevel:update(dt)
     BallDropLevel.hinge2:update(dt)
     BallDropLevel.hinge3:update(dt)
     BallDropLevel.hinge4:update(dt)
-
-    InputManager = require("Game.Input.InputManager")
-    if InputManager:isEventFKeyPressed() and not BallDropLevel.ball.exploded then
-        BallDropLevel.ball:explode()
-    end
+    BallDropLevel.course:update(dt)
+    BallDropLevel:updateEffects(dt)
 
     BallDropLevel.starActivateAnimation:update(dt)
     
@@ -361,6 +392,9 @@ function BallDropLevel:update(dt)
     end
 
     if BallDropLevel.ball.ballY > BallDropLevel.successY then
+        if not BallDropLevel.success then
+            require("Game.Progress").setStars(BallDropLevel.starsCollected)
+        end
         BallDropLevel.success = true
     end
 
@@ -411,31 +445,12 @@ function BallDropLevel:adjustGravity()
     BallDropLevel.world:setGravity(gx, gy)
 end
 
+-- The ball stays in the middle of the screen and the world turns around it, as in Lost Your Marbles
 function BallDropLevel:trackBall(dt)
     if not BallDropLevel.success then
-        local lookAhead = 30
-        local upperThres = 40
-        local lowerThres = -40
-        local targetY
-        local deltaY = BallDropLevel.ball.ballY - BallDropLevel.cameraY
-        local lookAheadStrength = 0.8
-        local localLookStrengthY = 0.5
+        BallDropLevel.cameraX = BallDropLevel.ball.ballX
+        BallDropLevel.cameraY = BallDropLevel.ball.ballY
 
-        if (deltaY > upperThres) then
-            targetY = BallDropLevel.ball.ballY + lookAhead
-            BallDropLevel.cameraY = BallDropLevel.cameraY + (targetY - BallDropLevel.cameraY) * dt * lookAheadStrength
-        elseif (deltaY < lowerThres) then
-            targetY = BallDropLevel.ball.ballY - lookAhead / 2
-            BallDropLevel.cameraY = BallDropLevel.cameraY + (targetY - BallDropLevel.cameraY) * dt * lookAheadStrength
-        else 
-            targetY = BallDropLevel.ball.ballY
-            BallDropLevel.cameraY = BallDropLevel.cameraY + (targetY - BallDropLevel.cameraY) * dt * localLookStrengthY
-        end
-
-        local localLookStrengthX = 0.1
-        local targetX = BallDropLevel.ball.ballX * 0.4 + 120 * 0.6
-        BallDropLevel.cameraX = BallDropLevel.cameraX + (targetX - BallDropLevel.cameraX) * dt * localLookStrengthX
-        
         local desiredZoom = 1.0
         if BallDropLevel.ball.ballX < 60 or BallDropLevel.ball.ballX > 180 then
             desiredZoom = 1.1
@@ -443,27 +458,19 @@ function BallDropLevel:trackBall(dt)
 
         BallDropLevel.currentZoom = BallDropLevel.currentZoom + (desiredZoom - BallDropLevel.currentZoom) * dt * BallDropLevel.zoomSpeed
         BallDropLevel.cam:zoomTo(BallDropLevel.currentZoom)
-        BallDropLevel.cam:lookAt(BallDropLevel.cameraX, BallDropLevel.cameraY)
     else 
         local targetX = 120
         local targetY = BallDropLevel.successY
         BallDropLevel.cameraX = BallDropLevel.cameraX + (targetX - BallDropLevel.cameraX) * dt * 0.5
         BallDropLevel.cameraY = BallDropLevel.cameraY + (targetY - BallDropLevel.cameraY) * dt * 0.5
-        BallDropLevel.cam:lookAt(BallDropLevel.cameraX, BallDropLevel.cameraY)
     end
+    BallDropLevel.cam:lookAt(BallDropLevel.cameraX, BallDropLevel.cameraY)
 end
 
 function BallDropLevel:controlEnvironment(dt)
     if not BallDropLevel.success and not BallDropLevel.isLost then
-        InputManager = require("Game.Input.InputManager")
-        if InputManager:isRightRudderPressed() then
-            BallDropLevel.worldRotation = BallDropLevel.worldRotation + dt * BallDropLevel.worldRotateSpeed
-        elseif InputManager:isLeftRudderPressed() then
-            BallDropLevel.worldRotation = BallDropLevel.worldRotation - dt * BallDropLevel.worldRotateSpeed
-        end
-        
-        local crankVal = InputManager:getCrankValue()
-        BallDropLevel.worldRotation = BallDropLevel.worldRotation + crankVal * BallDropLevel.worldRotateSpeed
+        local InputManager = require("Game.Input.InputManager")
+        BallDropLevel.worldRotation = BallDropLevel.worldRotation + InputManager.crankTurn * BallDropLevel.worldTurnPerCrank
     else 
         local targetRotation = 0
         local angleDiff = targetRotation - BallDropLevel.worldRotation
@@ -486,7 +493,8 @@ function BallDropLevel:draw(windowWidth, windowHeight)
     local scale, fontScale, offsetX, offsetY, offsetXCameraMode, offsetYCameraMode = ResizeWindowTransform.getTransform(windowWidth, windowHeight, BASE_W, BASE_H)
     love.graphics.translate(offsetXCameraMode, offsetYCameraMode)
     love.graphics.scale(scale, scale)
-    
+    local wobble = math.sin(love.timer.getTime() * 80) * BallDropLevel.shake
+    love.graphics.translate(wobble, -wobble)
     
     BallDropLevel.cam:attach()
         local layers = BallDropLevel.gameMap.layers
@@ -496,6 +504,7 @@ function BallDropLevel:draw(windowWidth, windowHeight)
         if layers["Enemies"] then BallDropLevel.gameMap:drawLayer(layers["Enemies"]) end
         if layers["Magnetic"] then BallDropLevel.gameMap:drawLayer(layers["Magnetic"]) end
         
+        BallDropLevel.course:draw()
         TiledUtils.drawTileObjectLayer(BallDropLevel.gameMap, "Stars", love.timer.getTime())
         BallDropLevel.hinge1:draw()
         BallDropLevel.hinge2:draw()
@@ -503,7 +512,6 @@ function BallDropLevel:draw(windowWidth, windowHeight)
         BallDropLevel.hinge4:draw()
         BallDropLevel.starActivateAnimation:draw()
         
-        BallDropLevel.world:draw() 
         if BallDropLevel.ball.ballY < BallDropLevel.successY + 100 then
             BallDropLevel.ball:draw()
         end
@@ -519,6 +527,12 @@ function BallDropLevel:draw(windowWidth, windowHeight)
 
         BallDropLevel.lever1:draw()
         BallDropLevel.blocker:draw()
+        BallDropLevel.course:drawOver()
+        love.graphics.setColor(1, 200/255, 51/255, 1)
+        for _, spark in ipairs(BallDropLevel.sparks) do
+            love.graphics.rectangle("fill", spark.x - 1, spark.y - 1, 2, 2)
+        end
+        love.graphics.setColor(1, 1, 1, 1)
     BallDropLevel.cam:detach()
 
     love.graphics.push()
@@ -531,13 +545,10 @@ function BallDropLevel:draw(windowWidth, windowHeight)
     local font = fontLoader:loadFont("Geo", fontSize)
     love.graphics.setFont(font)
     
-    -- FPS Counter on the right
-    love.graphics.setColor(0, 0, 0, 1)
-    local fpsText = "FPS: " .. tostring(love.timer.getFPS())
-    local gameWidth = BASE_W * scale
-    local textWidth = font:getWidth(fpsText)
-    love.graphics.print(fpsText, math.floor(offsetX + gameWidth - textWidth - 10 * scale), math.floor(offsetY + 10 * scale))
-    
+    if not BallDropLevel:isStopped() and not BallDropLevel.success then
+        BallDropLevel.exitArrow:draw(BallDropLevel.cam, scale, offsetX, offsetY)
+    end
+
     -- Star Counter on the left
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(BallDropLevel.loneStarImage, math.floor(offsetX + 10 * scale), math.floor(offsetY + 10 * scale), 0, scale, scale)
@@ -579,6 +590,15 @@ function BallDropLevel:draw(windowWidth, windowHeight)
         BallDropLevel.lostScreen:draw(scale, fontScale, offsetX, offsetY)
         love.graphics.pop()
     end
+end
+
+-- The ball is in the middle of the screen (see trackBall)
+function BallDropLevel:getTransitionBall()
+    return { x = 120, y = 120, radius = 7, background = { 176 / 255, 174 / 255, 167 / 255 } }
+end
+
+function BallDropLevel:skipLoading()
+    BallDropLevel.loadScreen.isDismissed = true
 end
 
 function BallDropLevel:unload()

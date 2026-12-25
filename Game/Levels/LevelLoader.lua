@@ -1,45 +1,36 @@
-local currentLevel
+-- Global on purpose: BallDropLevel and BlastFortLevel read it
+LevelEnum = require("Game.Levels.LevelEnum")
 
-local LevelLoader = {}
+local MODULES = {
+    [LevelEnum.StartMenu] = "Game.Levels.Menu.MenuLevel",
+    [LevelEnum.LevelSelector] = "Game.Levels.LevelSelector.LevelSelector",
+    [LevelEnum.PlayGround] = "Game.Levels.Playground.Playground",
+    [LevelEnum.NgocHoi] = "Game.Levels.NgocHoi.NgocHoi",
+    [LevelEnum.SoldierDropBall] = "Game.Levels.SoldierDropBall.SoldierDropBallLevel",
+    [LevelEnum.BallDrop] = "Game.Levels.BallDrop.BallDropLevel",
+    [LevelEnum.SoldierLoadCannon] = "Game.Levels.LoadCannon.LoadCannonLevel",
+    [LevelEnum.TowerBlastFort] = "Game.Levels.BlastFort.BlastFortLevel",
+    [LevelEnum.ElephantCharge] = "Game.Levels.ElephantCharge.ElephantChargeLevel",
+    [LevelEnum.ThangLong] = "Game.Levels.ThangLong.ThangLongLevel",
+    [LevelEnum.PhucAnhEscape] = "Game.Levels.PhucAnhEscape.PhucAnhEscapeLevel",
+    [LevelEnum.ThiNai] = "Game.Levels.ThiNai.ThiNaiLevel",
+    [LevelEnum.MusicGroove] = "Game.Levels.MusicGroove.MusicGrooveLevel",
+    [LevelEnum.Ending] = "Game.Levels.Ending.EndingLevel",
+    [LevelEnum.CourierRide] = "Game.Levels.CourierRide.CourierRideLevel",
+    [LevelEnum.Scouting] = "Game.Levels.Scouting.ScoutingLevel",
+    [LevelEnum.OctopusArm] = "Game.Levels.OctopusArm.OctopusArmLevel",
+}
+
+local LevelLoader = { modules = MODULES }
 
 function LevelLoader:loadLevel(level)
-    LevelEnum = require("Game.Levels.LevelEnum")
-    if (level == LevelEnum.StartMenu) then
-        local MenuLevel = require("Game.Levels.Menu.MenuLevel")
-        MenuLevel:load()
-        currentLevel = MenuLevel
-    elseif (level == LevelEnum.BallDrop) then
-        local BallDropLevel = require("Game.Levels.BallDrop.BallDropLevel")
-        BallDropLevel:load()
-        currentLevel = BallDropLevel
-    elseif (level == LevelEnum.NgocHoi) then
-        local NgocHoi = require("Game.Levels.NgocHoi.NgocHoi")
-        NgocHoi:load()
-        currentLevel = NgocHoi
-    elseif (level == LevelEnum.SoldierDropBall) then
-        local SoldierDropBallLevel = require("Game.Levels.SoldierDropBall.SoldierDropBallLevel")
-        SoldierDropBallLevel:load()
-        currentLevel = SoldierDropBallLevel
-    elseif (level == LevelEnum.PlayGround) then
-        local PlayGround = require("Game.Levels.Playground.Playground")
-        PlayGround:load()
-        currentLevel = PlayGround
-    elseif (level == LevelEnum.SoldierLoadCannon) then
-        local LoadCannonLevel = require("Game.Levels.LoadCannon.LoadCannonLevel")
-        LoadCannonLevel:load()
-        currentLevel = LoadCannonLevel
-    elseif (level == LevelEnum.TowerBlastFort) then
-        local TowerBlastFortLevel = require("Game.Levels.BlastFort.BlastFortLevel")
-        TowerBlastFortLevel:load()
-        currentLevel = TowerBlastFortLevel
-    elseif (level == LevelEnum.LevelSelector) then
-        local LevelSelector = require("Game.Levels.LevelSelector.LevelSelector")
-        LevelSelector:load()
-        currentLevel = LevelSelector
-    else
+    local path = MODULES[level]
+    if not path then
         error("Unknown level: " .. tostring(level))
     end
-    return currentLevel
+    local module = require(path)
+    module:load()
+    return module
 end
 
 return LevelLoader

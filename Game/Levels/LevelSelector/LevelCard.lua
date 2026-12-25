@@ -22,13 +22,6 @@ function LevelCard:draw(scale, offsetX, offsetY)
     love.graphics.scale(scale, scale)
     love.graphics.translate(self.x, self.y)
 
-    if self.infocus then
-        love.graphics.setColor(0, 0, 0, 1)
-        love.graphics.rectangle("fill", -4, -4, self.width + 8, self.height + 8, 5, 5)
-        love.graphics.setColor(1, 200/255, 51/255, 1)
-        love.graphics.rectangle("fill", -3, -3, self.width + 6, self.height + 6, 4, 4)
-    end
-
     if self.thumbnailQuad then
         love.graphics.setColor(1, 1, 1, 1)
         love.graphics.draw(self.thumbnailImage, self.thumbnailQuad, 0, 0)

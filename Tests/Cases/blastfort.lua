@@ -12,13 +12,32 @@ local function aim(degrees)
 end
 
 return {
-    { "hitting the gate wins and Next Level goes to the menu", function()
+    { "hitting the cannon wins and Next Level goes on to the next level", function()
         local level = aim(-14)
         Driver.tap("f")
         Driver.waitUntil("the win banner", 10, function() return level.winBannerTriggered end)
         Driver.wait(1)
         Driver.confirm()
-        Driver.waitForLevel("StartMenu")
+        Driver.waitForLevel("MusicGroove")
+    end },
+    { "the zone is green exactly where a shot hits", function()
+        local level = aim(-14)
+        for _, degrees in ipairs({ 2, 10, 14, 30, 50, 73, 78 }) do
+            local promised = level:predict(math.rad(-degrees))
+            local shot = aim(-degrees)
+            Driver.tap("f")
+            Driver.waitUntil("the shot to land", 10, function() return shot.isWon or shot.isLost end)
+            assert(shot.isWon == promised, degrees .. " degrees: the zone says " .. tostring(promised))
+        end
+    end },
+    { "more stars make a bigger explosion", function()
+        local Progress = require("Game.Progress")
+        for stars, size in pairs({ [0] = 1, [2] = 1, [3] = 2, [4] = 2, [5] = 3 }) do
+            Progress.stars = stars
+            local level = aim(-14)
+            assert(level.blastSize == size, stars .. " stars gave size " .. level.blastSize)
+        end
+        Progress.stars = 0
     end },
     { "missing loses, and Retry starts again", function()
         local level = aim(-80)

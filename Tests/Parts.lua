@@ -8,7 +8,6 @@ local function moveBall(x, y)
     level.ball.ballCollider:setPosition(x, y)
     level.ball.ballCollider:setLinearVelocity(0, 0)
     level.ball.ballX, level.ball.ballY = x, y
-    level.cameraX, level.cameraY = 120, y
 end
 
 local function aimAtFort()
@@ -34,8 +33,12 @@ return {
             level.ball:explode()
             Driver.waitUntil("rewinding to start", 3, function() return level.rewind.active end)
         end },
+    { name = "balldrop-bar", about = "Ball drop, above the heavy bar", level = "BallDrop",
+        setup = function() moveBall(70, 1390) end },
+    { name = "balldrop-traps", about = "Ball drop, the hard last part", level = "BallDrop",
+        setup = function() moveBall(150, 1470) end },
     { name = "balldrop-end", about = "Ball drop, falling to the finish", level = "BallDrop",
-        setup = function() moveBall(120, 1450) end },
+        setup = function() moveBall(196, 1735) end },
     { name = "loadcannon", about = "Soldier loads the cannon", level = "SoldierLoadCannon" },
     { name = "loadcannon-ball", about = "Charge loaded, walking back for the ball", level = "SoldierLoadCannon",
         setup = function()
@@ -60,5 +63,14 @@ return {
             level.lostScreen:trigger("You Missed!", "Retry")
             Driver.wait(1)
         end },
+    { name = "thanglong", about = "Thang Long cavalry, 1592", level = "ThangLong" },
+    { name = "phucanhescape", about = "Nguyen Anh's escape, 1785", level = "PhucAnhEscape" },
+    { name = "courierride", about = "Ride to Phu Xuan, 1788", level = "CourierRide" },
+    { name = "scouting", about = "Scouting the Qing camps", level = "Scouting" },
+    { name = "elephantcharge", about = "Elephant charge, 1789", level = "ElephantCharge" },
+    { name = "musicgroove", about = "Rhythm level", level = "MusicGroove" },
+    { name = "thinai", about = "Thi Nai naval battle, 1801", level = "ThiNai" },
+    { name = "ending", about = "Ending animation", level = "Ending" },
+    { name = "octopusarm", about = "Octopus arm bonus level", level = "OctopusArm" },
     { name = "playground", about = "Scratch level for trying things", level = "PlayGround" },
 }

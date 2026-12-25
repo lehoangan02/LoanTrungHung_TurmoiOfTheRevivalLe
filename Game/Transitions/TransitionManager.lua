@@ -41,12 +41,42 @@ function TransitionManager:update(dt)
     end
 end
 
+-- The old scene slides up and away while its ball travels to become the new scene's ball.
+-- ballFrom and ballTo come from the levels' getTransitionBall().
+function TransitionManager:drawBallMorph(windowWidth, windowHeight)
+    local from = self.ballFrom
+    -- The new level is not loaded until half way, but Ball Drop keeps its ball in the middle
+    local to = self.ballTo or { x = 120, y = 120, radius = 7, background = { 176 / 255, 174 / 255, 167 / 255 } }
+    local half = math.min(1, self.timer / self.duration)
+    local whole = self.state == "out" and half / 2 or 0.5 + half / 2
+    local t = whole * whole * (3 - 2 * whole)
+    local function mix(a, b) return a + (b - a) * t end
+
+    -- A sheet of the blended background colour covers the screen from below, then leaves at the top
+    local y = self.state == "out" and windowHeight * (1 - easeOutCubic(half)) or -windowHeight * half * half
+    love.graphics.setColor(mix(from.background[1], to.background[1]), mix(from.background[2], to.background[2]),
+        mix(from.background[3], to.background[3]), 1)
+    love.graphics.rectangle("fill", 0, y, windowWidth, windowHeight)
+
+    local scale = math.min(windowWidth / BASE_W, windowHeight / BASE_H)
+    local ox, oy = (windowWidth - BASE_W * scale) / 2, (windowHeight - BASE_H * scale) / 2
+    local x, by, r = ox + mix(from.x, to.x) * scale, oy + mix(from.y, to.y) * scale, mix(from.radius, to.radius) * scale
+    love.graphics.setColor(0, 0, 0, 1)
+    love.graphics.circle("fill", x, by, r)
+    love.graphics.setColor(1, 1, 1, 0.8)
+    love.graphics.circle("fill", x - r * 0.35, by - r * 0.35, r * 0.2)
+    love.graphics.setColor(1, 1, 1, 1)
+end
+
 function TransitionManager:draw(windowWidth, windowHeight)
     if not self.isTransitioning then return end
     
     local progress = self.timer / self.duration
     
-    if self.type == "slide_up" then
+    if self.type == "ball_morph" and self.ballFrom then
+        self:drawBallMorph(windowWidth, windowHeight)
+
+    elseif self.type == "slide_up" then
         love.graphics.setColor(0, 0, 0, 1)
         local y = 0
         local p = easeOutCubic(progress)

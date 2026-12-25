@@ -7,21 +7,16 @@ local InputManager = require("Game.Input.InputManager")
 local LevelEnum = require("Game.Levels.LevelEnum")
 local LevelLoader = require("Game.Levels.LevelLoader")
 local TransitionManager = require("Game.Transitions.TransitionManager")
+local Progress = require("Game.Progress")
 
 local STEP = 1 / 60
 local DRAW_EVERY = 15 -- steps between draws, so tests also catch drawing errors
 
--- Must match Game/Levels/LevelLoader.lua
-Driver.levelModules = {
-    StartMenu = "Game.Levels.Menu.MenuLevel",
-    LevelSelector = "Game.Levels.LevelSelector.LevelSelector",
-    NgocHoi = "Game.Levels.NgocHoi.NgocHoi",
-    SoldierDropBall = "Game.Levels.SoldierDropBall.SoldierDropBallLevel",
-    BallDrop = "Game.Levels.BallDrop.BallDropLevel",
-    SoldierLoadCannon = "Game.Levels.LoadCannon.LoadCannonLevel",
-    TowerBlastFort = "Game.Levels.BlastFort.BlastFortLevel",
-    PlayGround = "Game.Levels.Playground.Playground",
-}
+-- Level name -> module path, taken from the game's own LevelLoader
+Driver.levelModules = {}
+for name, level in pairs(LevelEnum) do
+    Driver.levelModules[name] = LevelLoader.modules[level]
+end
 
 local realIsDown = love.keyboard.isDown
 local held = {}
@@ -29,6 +24,9 @@ local steps = 0
 
 -- Replace the keyboard (and hardware controls) with keys pressed from code
 function Driver.takeControls()
+    -- Never write over the player's saved progress
+    Progress.file = "progress-test.txt"
+    Progress.reset()
     love.keyboard.isDown = function(...)
         for _, key in ipairs({...}) do
             if held[key] then return true end
@@ -132,6 +130,7 @@ function Driver.openLevel(name)
     TransitionManager.isTransitioning = false
     TransitionManager.state = "none"
     GameManager.pauseScreen = require("Game.Pause").new(love.graphics.getDimensions())
+    GameManager.currentLevelEnum = LevelEnum[name]
     GameManager.currentLevel = LevelLoader:loadLevel(LevelEnum[name])
     Driver.waitForLevel(name)
     Driver.wait(0.1) -- let the level see that no keys are held

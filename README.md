@@ -1,10 +1,14 @@
 # LoanTrungHung_TurmoiOfTheRevivalLe
 
+## Handoff
+
+[Where the Thinker board work stopped, and how to continue](Documents/Handoff/README.md)
+
 ## References
 
 Design notes and references for the game are on Milanote: [References board](https://app.milanote.com/1VA33K14Vt3ue4/references)
 
-Research: [Color art that works in grayscale, and several aspect ratios](Documents/Research/color-grayscale-and-aspect-ratios.md)
+Research: [Color art that works in grayscale, and several aspect ratios](Documents/Research/color-grayscale-and-aspect-ratios.md) and [generating art that matches the game](Documents/Research/generating-art.md). [Vietnamese traditional patterns, with images](Documents/Research/vietnamese-art/README.md)
 
 ## Known problems
 

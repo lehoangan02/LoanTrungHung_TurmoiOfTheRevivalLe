@@ -4,6 +4,7 @@ local inputManager = require("Game.Input.InputManager")
 local Pause = require("Game.Pause")
 local TransitionManager = require("Game.Transitions.TransitionManager")
 local TransitionEnum = require("Game.Transitions.TransitionEnum")
+local Progress = require("Game.Progress")
 
 local GameManager = {}
 GameManager.__index = GameManager
@@ -22,6 +23,8 @@ function GameManager:start()
     local w, h = love.graphics.getDimensions()
     GameManager.pauseScreen = Pause.new(w, h)
     inputManager:load(GameManager.pause)
+    Progress.load()
+    GameManager.currentLevelEnum = LevelEnum.StartMenu
     GameManager.currentLevel = levelLoader:loadLevel(LevelEnum.StartMenu)
 end
 function GameManager:update(dt)
@@ -31,7 +34,13 @@ function GameManager:update(dt)
     inputManager:update(dt)
     GameManager.pauseScreen:update(dt)
     if GameManager.pauseScreen.isPaused then
+        -- The music waits too
+        GameManager.pausedSounds = GameManager.pausedSounds or love.audio.pause()
         return
+    end
+    if GameManager.pausedSounds then
+        love.audio.play(GameManager.pausedSounds)
+        GameManager.pausedSounds = nil
     end
     
     if TransitionManager.isTransitioning then
@@ -62,13 +71,26 @@ function GameManager:loadLevel(levelEnum, transitionEnum)
         typeStr = "slide_up"
     elseif transitionEnum == TransitionEnum.Grid then
         typeStr = "grid"
+    elseif transitionEnum == TransitionEnum.BallMorph then
+        typeStr = "ball_morph"
     end
     
+    local old = GameManager.currentLevel
+    TransitionManager.ballTo = nil
+    TransitionManager.ballFrom = typeStr == "ball_morph" and old.getTransitionBall and old:getTransitionBall() or nil
+
     TransitionManager:start(typeStr, levelEnum, 0.7, function(lvl)
         if GameManager.currentLevel and GameManager.currentLevel.unload then
             GameManager.currentLevel:unload()
         end
         GameManager.currentLevel = levelLoader:loadLevel(lvl)
+        GameManager.currentLevelEnum = lvl
+        Progress.reach(lvl)
+        local level = GameManager.currentLevel
+        if TransitionManager.ballFrom and level.getTransitionBall then
+            TransitionManager.ballTo = level:getTransitionBall()
+            level:skipLoading()
+        end
         
         -- Reset the timer so the massive synchronous load time isn't treated as animation time
         if love.timer then

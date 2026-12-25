@@ -42,6 +42,7 @@ function love.quit()
     if KY040.close then
         KY040:close()
     end
+    require("Game.Input.AS5600"):close()
 end
 
 -- function love.load()

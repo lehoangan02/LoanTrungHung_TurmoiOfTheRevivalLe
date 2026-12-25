@@ -97,10 +97,8 @@ function DropRoleSoldier:update(dt)
         DropRoleSoldier.carryingBallAnimation:update(dt * - InputManager:getCrankValue() * 60)
     elseif (DropRoleSoldier.state == SoldierStateEnum.PrepareDrop) then
         DropRoleSoldier.prepareDropBallAnimation:update(dt * - InputManager:getCrankValue() * 60)
-        print("Crank Value: ", DropRoleSoldier.crankValue)
     elseif (DropRoleSoldier.state == SoldierStateEnum.DroppedBall) then
         DropRoleSoldier.ballPositionY = DropRoleSoldier.ballPositionY + DropRoleSoldier.gravity * dt
-        print("Ball Position Y: ", DropRoleSoldier.ballPositionY)
     end
 
     if (DropRoleSoldier.crankValue > 0 and DropRoleSoldier.state == SoldierStateEnum.Walking) then

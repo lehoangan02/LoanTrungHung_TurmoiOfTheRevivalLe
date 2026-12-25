@@ -18,6 +18,18 @@ function DialogCloud.new(text, x, y, width, height, borderColor, backgroundColor
     instance.backgroundColor = backgroundColor or { 1, 1, 1 }
 
     instance.padding = 2
+    -- A message too long for the bubble makes it wider, up to 100, then taller. Its bottom stays put.
+    local font = FontLoader:getInstance():loadFont("Geo", 8)
+    local widest, wrapped = font:getWrap(text, width - 2 * instance.padding)
+    local needed = #wrapped * font:getHeight() + 2 * instance.padding
+    if needed > height then
+        width = math.min(100, math.max(width, font:getWidth(text) / 2 + 3 * instance.padding + 4))
+        widest, wrapped = font:getWrap(text, width - 2 * instance.padding)
+        needed = math.max(height, #wrapped * font:getHeight() + 2 * instance.padding)
+        x = math.max(0, math.min(x, BASE_W - width - 1))
+        y, height = y + height - needed, needed
+        instance.x, instance.y, instance.width, instance.height = x, y, width, height
+    end
     instance.textBounds = {
         startX = x + instance.padding,
         startY = y + instance.padding,
@@ -164,6 +176,14 @@ function DialogCloud:draw(scale, fontScale, offsetX, offsetY)
     local alpha = self.opacity or 1
     local prevR, prevG, prevB, prevA = love.graphics.getColor()
     love.graphics.push()
+    if self.isFadingOut then
+        -- Shrink back into the speaker while fading
+        local s = 0.5 + 0.5 * alpha
+        love.graphics.translate(self.x, self.y + self.height)
+        love.graphics.scale(s, s)
+        love.graphics.translate(-self.x, -(self.y + self.height))
+    end
+    love.graphics.push()
     love.graphics.scale(1/scale, 1/scale)
     love.graphics.push()
     love.graphics.scale(scale, scale)
@@ -242,6 +262,7 @@ function DialogCloud:draw(scale, fontScale, offsetX, offsetY)
     end
     love.graphics.pop()
     
+    love.graphics.pop()
     love.graphics.pop()
 
     love.graphics.setColor(prevR, prevG, prevB, prevA)
