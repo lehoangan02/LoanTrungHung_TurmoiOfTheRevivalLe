@@ -79,8 +79,8 @@ Each line is one press. The small notes say what the screen shows.
 - **The maps:** places are real, but the routes, the spots where boats hid and the timing are drawn to be read, not
   measured. Coast and rivers on the large map are modern ones, except the way the Siamese boats sail in from Rạch Giá:
   it is drawn in, and drawn wide so that the boats show.
-  The battle map follows a sketch of the battle that An supplied: the fleets' moves and the shape of the river. The
-  boats in the two creeks and behind the island, and the guns on the bank and the island, are as in
+  The battle map follows a museum map of the battle that An supplied: the rivers, the fleets' moves and where the
+  soldiers waited. The boats in Rạch Gầm are not on it; they are from
   [Đặng Việt Thủy's account](https://giaoduc.net.vn/nhin-lai-tran-rach-gam-xoai-mut-nam-1785-post205619.gd).
 - **Siamese numbers** differ widely between Vietnamese and Thai accounts.
 - **Rama I, Châu Văn Tiếp and the Siamese commanders** have no portraits yet: nobody has been drawn without a reference.

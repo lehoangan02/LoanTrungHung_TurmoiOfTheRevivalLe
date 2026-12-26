@@ -56,6 +56,8 @@ PATCH += [('// ---------- draw one moment ----------', BEHIND + '// ---------- d
     ('const p=sm(cl((t-a.f)/(a.e-a.f))),o=', 'const p=Math.min(sm(cl((t-a.f)/(a.e-a.f))),behind(a,t)),o=')]
 # boats marked file sail one behind another, for a narrow river
 PATCH += [('bx=-(r-(q.n/2-1)/2)*(big?25:20),by=(i%2?1:-1)*', 'bx=q.file?-(i-(q.n-1)/2)*20:-(r-(q.n/2-1)/2)*(big?25:20),by=q.file?0:(i%2?1:-1)*')]
+# boats with an aim turn to it once they attack: aim:[from, x, y]
+PATCH += [('return g||0};', 'if(q.aim){const[x,y]=at(k,t),d=Math.atan2(q.aim[2]-y,q.aim[1]-x)-(g||0);g=(g||0)+Math.atan2(Math.sin(d),Math.cos(d))*cl((t-q.aim[0])/.15)}return g||0};')]
 def engine(page):
     for old, new in PATCH:
         assert page.count(old) == 1, old
