@@ -3,14 +3,23 @@ local Main = {}
 BASE_W = 240
 BASE_H = 240
 
+-- The Raspberry Pi drives a 240x240 screen. Desktops get a window three times that size.
+local function windowScale()
+    local model = io.open("/proc/device-tree/model", "r")
+    if not model then return 3 end
+    local name = model:read("*a")
+    model:close()
+    return name:find("Raspberry Pi") and 1 or 3
+end
+
 function love.load(args)
     love.window.setTitle("Turmoi of The Revival Le")
-    love.window.setMode(BASE_W, BASE_H, { highdpi = true, resizable = true })
+    local scale = windowScale()
+    love.window.setMode(BASE_W * scale, BASE_H * scale, { highdpi = true, resizable = true })
     
     GameManager = require("Game.GameManager")
 
-    GameManager.windowWidth = BASE_W
-    GameManager.windowHeight = BASE_H
+    GameManager.windowWidth, GameManager.windowHeight = love.graphics.getDimensions()
 
     
     Main.gameManager = GameManager.new()

@@ -31,6 +31,7 @@ function LostBanner.new(imagePath, text, x, y)
     self.duration = 0.5 -- How long the pop animation lasts
     self.fontSize = 28
     self.textOffsetY = -5
+    self.maxTextWidth = 100 -- The plate the text sits on, in game pixels. Longer messages shrink to fit
     
     -- Global offset that moves the entire banner, text, and children up or down
     self.verticalOffset = -40
@@ -275,6 +276,10 @@ function LostBanner:draw(scale, fontScale, offsetX, offsetY)
     local textScale = scale
     
     self.font = FontLoader:loadFont("Geo", self.fontSize * fontScale)
+    local overflow = self.font:getWidth(self.text) / (self.maxTextWidth * textScale)
+    if overflow > 1 then
+        self.font = FontLoader:loadFont("Geo", self.fontSize * fontScale / overflow)
+    end
     love.graphics.setFont(self.font)
     love.graphics.setColor(1, 1, 1, 1)
     

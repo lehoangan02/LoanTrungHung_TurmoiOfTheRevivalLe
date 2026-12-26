@@ -61,12 +61,12 @@ battle has been found.
 **Before**
 1. Thăng Long, 1592.
 2. Trịnh Tùng's army has come from the south.
-3. The Mạc wait at the Cầu Dền gate, guns hidden.
+3. The Mạc are driven from the city. Ride after them.
 
-**Game prompt:** Ride. Close the circle.
+**Game prompt:** Ride down the fleeing Mạc.
 
 **After**
-1. The gate is broken. The city is taken.
+1. The Mạc are gone. The city is taken.
 2. The earth walls are pulled down, the moats filled.
 3. Real power stays with the Trịnh.
 
@@ -78,7 +78,8 @@ battle has been found.
   disputes it. The cards leave him out.
 - **Unchecked:** the assault falling on the 6th day of Tết, the army sizes, and the march from Thanh Hóa in about ten days
   (board note).
-- **Invented:** riding in circles, and one rider catching soldiers inside the ring.
+- **Invented:** riding in circles, one rider catching soldiers inside the ring, and the long road of crates, bushes and
+  barricades of the pursuit.
 
 ## Between 1592 and 1785
 

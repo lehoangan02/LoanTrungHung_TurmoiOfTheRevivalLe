@@ -64,6 +64,7 @@ I made these choices to get started. All are easy to change now.
 | The steering game is the rider who took news of the Qing invasion to Phú Xuân. The board says spaceship, plane or car | `CourierRide` |
 | The camera game is a scout with a spyglass, sketching Qing camps | `Scouting` |
 | Thăng Long rides while F, W, A, S, D or a gamepad button is held. The knob push switches riding on and off, because it sends no release | `ThangLong` |
+| Thăng Long is a pursuit: the gate on the left is the city you have already taken. Every soldier is caught or chased off the right end to win. A lap breaks crates. Only the first of the two rooms asked for is built, because the second was never described | `ThangLong` |
 | The octopus fights armed kites and bamboo-copters, as a bonus outside the story | `OctopusArm` |
 
 **Think about the label "Thăng Long Chinatown".** It can read as a joke about Chinese people today, not about the Qing army.

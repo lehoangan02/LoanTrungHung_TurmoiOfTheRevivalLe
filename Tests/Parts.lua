@@ -65,6 +65,12 @@ return {
             Driver.wait(1)
         end },
     { name = "thanglong", about = "Thang Long cavalry, 1592", level = "ThangLong" },
+    { name = "thanglong-crates", about = "Thang Long, at the first crates", level = "ThangLong",
+        setup = function()
+            local level = Driver.level("ThangLong")
+            level.x, level.y, level.safeFor = 222, 100, 1000
+            Driver.wait(4)
+        end },
     { name = "phucanhescape", about = "Nguyen Anh's escape, 1785", level = "PhucAnhEscape" },
     { name = "courierride", about = "Ride to Phu Xuan, 1788", level = "CourierRide" },
     { name = "scouting", about = "Scouting the Qing camps", level = "Scouting" },
