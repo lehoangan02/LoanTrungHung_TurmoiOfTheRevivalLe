@@ -35,17 +35,21 @@ let i=0,typing=0,moving=0;
 //   1 tactics and MINOR armies  ride beside their boats or guns, and fade out when something is in the way
 //   2 places the line says      chosen first among places, and may sit farther out
 //   3 other places              take one spot per line, clear of everywhere the armies will go in it
+// A place already on screen is treated like 2, and so keeps its spot ahead of any name that is not on screen yet.
 //   4 places no line is about   the same, chosen last
-// Nothing pops in and out: a tactic that gave way stays off until the next line, and returns only when the armies stop.
+// Nothing pops in and out: a name that gave way stays off until a line says it, or its map is wound back to
+// before that moment.
 const AT=[[0,0],[0,-30],[0,30],[1,0],[-1,0],[0,56],[0,-56],[1,30],[-1,30],[1,-30],[-1,-30],[0,84],[0,-84],[1.6,0],[-1.6,0]];
 const MINOR=['In the creek','Behind the island','Guns','Siamese fleet'],FAR=[[0,120],[0,-120],[2.4,0],[-2.4,0],[1.6,60],[-1.6,60],[1.6,-60],[-1.6,-60]],LAST=['Mỹ Tho','Gia Định'];
 const named=e=>new RegExp(`(?<!\\p{L})${e.textContent}(?!\\p{L})`,'u').test(LINES[i].text);
 const rank=e=>e.classList.contains('isle')?0:e.classList.contains('u')?+MINOR.includes(e.textContent):named(e)?2:LAST.includes(e.textContent)?4:3;
-const stuck={region:{},battle:{}},shown={region:{},battle:{}},gave=new Set();let drawn=0,settled=true,sweep=[];
+const stuck={region:{},battle:{}},shown={region:{},battle:{}},gave=new Map();let drawn=0,settled=true,sweep=[];
 function tidy(k){const d=$(k).contentDocument,svg=d.getElementById('map'),sc=svg.getScreenCTM().a,box=e=>e.getBoundingClientRect(),vb=box(svg);
  const hit=(a,b,m=0)=>a.left-m<b.right+2&&a.right+m>b.left-2&&a.top-m<b.bottom+2&&a.bottom+m>b.top-2;
  const marks=[...d.querySelectorAll('#fix > *')].map(box),taken=[...d.querySelectorAll('#uni > *')].map(box).concat(marks),words=marks.slice();
- const texts=[...d.querySelectorAll('#lab text')].sort((a,b)=>rank(a)-rank(b));
+ const onScreen=e=>!e.classList.contains('u')&&!e.classList.contains('isle')&&!!shown[k][e.textContent+1]?.on;
+ const order=e=>rank(e)>2&&onScreen(e)?2.5:rank(e);
+ const texts=[...d.querySelectorAll('#lab text')].sort((a,b)=>order(a)-order(b));
  const seen={},now_=performance.now(),ease=1-Math.exp(-Math.min(100,now_-drawn)/140);drawn=now_;
  for(const e of texts){const unit=e.classList.contains('u'),level=rank(e),r=box(e),pad=unit?5:0,w=r.width+2*pad,key=e.textContent+(seen[e.textContent]=(seen[e.textContent]||0)+1);
   const spot=([x,y])=>{const dx=x*w*.62,dy=y*sc,l=r.left-pad+dx,t=r.top+dy;return{dx,dy,left:l,right:l+w,top:t,bottom:t+r.height}};
@@ -55,14 +59,16 @@ function tidy(k){const d=$(k).contentDocument,svg=d.getElementById('map'),sc=svg
   if(e.classList.contains('isle')){}
   else if(!level){q=(!old||!free(old))?AT.find(x=>free(x))||AT[0]:(old!==AT[0]&&free(AT[0],14))?AT[0]:old}
   else if(unit){q=was?.on&&old?old:AT.slice(0,9).find(x=>free(x))||AT[0];
-   const room=free(q);if(!room&&was?.on)gave.add(k+key);
+   const room=free(q);if(!room&&was?.on)gave.set(k+key,now[k]);
    on=+(room&&!gave.has(k+key)&&(!was||!!was.on||settled))}
-  else if(level===2){                        // said in this line: stays while armies pass under it, gives way to words only
+  else if(level===2||onScreen(e)){                       // said in this line or already on screen: gives way to words only
    const spots=AT.concat(FAR),open_=x=>free(x),shownNow=was?.on&&old;
    q=shownNow?(open_(old)?old:spots.find(open_)||(free(old,0,words)?old:spots.find(x=>free(x,0,words)))||old):(settled&&spots.find(open_))||AT[0];
-   on=+(shownNow?free(q,0,words):settled&&open_(q))}
+   on=+(shownNow?free(q,0,words):settled&&open_(q));if(shownNow&&!on)gave.set(k+key,now[k])}
   else{const all=taken.concat(sweep),ok=x=>free(x,0,all),now2=old&&ok(old)?old:AT.slice(0,9).find(ok);
-   q=now2||old||AT[0];on=+!!(now2&&!gave.has(k+key));if(!on&&was?.on)gave.add(k+key)}
+   q=now2||old||AT[0];on=+!!(now2&&!gave.has(k+key));if(!on&&was?.on)gave.set(k+key,now[k])}
+  if(e.dataset.hush)on=0;                                 // its boats have set off: the name fades away
+  if(level===2&&on)gave.delete(k+key);
   stuck[k][key]=q;
   const s=spot(q);if(on)taken.push(s),words.push(s);
   const to=[s.dx/sc,s.dy/sc,on],v=was?was.v.map((x,j)=>x+(to[j]-x)*ease):to;shown[k][key]={v,on};
@@ -79,7 +85,8 @@ function glide(k,to){cancelAnimationFrame(moving);const from=now[k],t0=performan
  sweep=path(k,from,to);setMap(k,from);
  const step=n=>{const p=Math.max(0,Math.min(1,(n-t0)/ms));settled=p===1;setMap(k,from+(to-from)*p);if(n-t0<ms+700)moving=requestAnimationFrame(step)};moving=requestAnimationFrame(step)}
 async function show(n){
- i=Math.max(0,Math.min(LINES.length-1,n));const L=LINES[i];gave.clear();settled=false;await ready.region;await ready.battle;
+ i=Math.max(0,Math.min(LINES.length-1,n));const L=LINES[i];settled=false;await ready.region;await ready.battle;
+ for(const[name,t]of gave)if(name.startsWith(L.map)&&L.t<t)gave.delete(name);
  for(const k of['region','battle'])$(k).classList.toggle('off',L.map!==k);
  $('keyr').classList.toggle('off',L.map!=='region');$('keyb').classList.toggle('off',L.map!=='battle');
  const film=$('film');film.classList.toggle('off',L.map!=='picture');

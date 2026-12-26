@@ -45,7 +45,17 @@ PATCH += [
     (":block({n:1,...q},x,y,n,c);", ":block({n:1,...q},x,y,n,c))+'</g>';")]
 PATCH += [
     ('if(t<(q.in??-1e9)||t>(q.out??1e9))continue;', 'if(t<(q.in??-1e9)||t>(q.out??1e9)){delete q.born;continue}'),
-    ('`style="fill:${c}"`', '`style="fill:${c};opacity:${in_*out_}"`')]
+    ('`style="fill:${c}"`', '`style="fill:${c};opacity:${in_*out_}"${t>=(q.hush??1e9)?` data-hush="1"`:""}`')]      # q.hush: the name fades from then on
+# an arrow stops behind whatever is travelling along it, instead of running into it
+BEHIND = ("function behind(a,t){let g=1;const end=a.p[50];for(const q of B.units){if(q.s!==a.s||t<(q.in??-1e9)||t>(q.out??1e9))continue;"
+          "const far=m=>{const[x,y]=at(q.k,m);return Math.hypot(x-end[0],y-end[1])};if(far(a.f)-far(a.e)<40)continue;"
+          "const[x,y]=at(q.k,t);let w,h;if(q.type==='ship'){w=h=q.file?(q.n-1)*10+20:(Math.ceil(q.n/2)-1)*(q.big?12.5:10)+(q.big?24:20)}"
+          "else if(q.type==='commander'){w=h=28}else{const n=q.n||1,cs=q.cols||(n>4?Math.ceil(n/2):n);w=cs*28+8;h=Math.ceil(n/cs)*19+8}"
+          "const i=a.p.findIndex(p=>Math.abs(p[0]-x)<w&&Math.abs(p[1]-y)<h);if(i>=0)g=Math.min(g,Math.max(0,i-1)/50)}return g}\n")
+PATCH += [('// ---------- draw one moment ----------', BEHIND + '// ---------- draw one moment ----------'),
+    ('const p=sm(cl((t-a.f)/(a.e-a.f))),o=', 'const p=Math.min(sm(cl((t-a.f)/(a.e-a.f))),behind(a,t)),o=')]
+# boats marked file sail one behind another, for a narrow river
+PATCH += [('bx=-(r-(q.n/2-1)/2)*(big?25:20),by=(i%2?1:-1)*', 'bx=q.file?-(i-(q.n-1)/2)*20:-(r-(q.n/2-1)/2)*(big?25:20),by=q.file?0:(i%2?1:-1)*')]
 def engine(page):
     for old, new in PATCH:
         assert page.count(old) == 1, old
