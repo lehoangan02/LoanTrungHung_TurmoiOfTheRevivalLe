@@ -120,7 +120,12 @@ end
 
 function Commands.run(args)
     io.stdout:setvbuf("line")
+    -- Only "play" makes sound. The others run many times faster than real time, so their explosions come out of
+    -- nowhere; "--sound" at the end turns it on for work on the sound itself.
+    local loud = args[#args] == "--sound"
+    if loud then table.remove(args) end
     local command, name = args[1], args[2]
+    if command ~= "play" and not loud then love.audio.setVolume(0) end
 
     if command == "test" then
         local names = { unpack(args, 2) }

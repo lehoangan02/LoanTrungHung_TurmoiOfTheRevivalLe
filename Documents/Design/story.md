@@ -58,28 +58,35 @@ battle has been found.
 
 ## 1. Thăng Long, 1592
 
-**Before**
-1. Thăng Long, 1592.
-2. Trịnh Tùng's army has come from the south.
-3. The Mạc are driven from the city. Ride after them.
+How the level plays is in [thang-long.md](thang-long.md).
 
-**Game prompt:** Ride down the fleeing Mạc.
+**Before**
+1. Thăng Long, 1592. The sixth day of Tết.
+2. Hoàng Đình Ái, sixty-six, leads the attack on the Cầu Dền road.
+3. The Mạc break and run for the river. Ride after them.
+
+**Game prompt:** Ride down the fleeing Mạc. Close the circle to strike.
 
 **After**
-1. The Mạc are gone. The city is taken.
-2. The earth walls are pulled down, the moats filled.
-3. Real power stays with the Trịnh.
+1. Evening, at the river. Trịnh Tùng halts the army.
+2. "Giặc cùng chớ đuổi." Do not chase a cornered enemy.
+   ([source](https://nghiencuulichsu.com/2024/07/23/lich-su-viet-nam-thoi-tu-chu-mac-mau-hop-3/))
+3. The earth walls are pulled down, the moats filled.
 
 **Context**
-- **Sourced:** the armies fought at Phấn Thượng on the 27th day of the 12th lunar month. Trịnh Tùng drove elephants, horses and
-  men at the Cầu Dền gate. The Mạc general Nguyễn Quyện set an ambush there with guns; it failed and he was captured.
-  The walls were flattened and the moats filled within days.
+- **Sourced:** the armies fought at Phấn Thượng on the 27th day of the 12th lunar month. The attack on the city came on the 6th day of
+  Tết, 18 February 1592, and lasted from mid-morning into the afternoon
+  ([a history that follows the chronicle](https://nghiencuulichsu.com/2024/07/23/lich-su-viet-nam-thoi-tu-chu-mac-mau-hop-3/)).
+  Hoàng Đình Ái and Trịnh Đồng led the column on the Cầu Dền road
+  ([chronicle](https://nguoikesu.com/dong-lich-su/nam-bac-trieu/nha-le-trung-hung/le-the-tong-le-duy-dam)). The troops of Bùi Văn Khuê and
+  Trần Bách Niên broke and fled, and the army chased the Mạc to the river. Nguyễn Quyện's ambush outside the gate failed and he was
+  captured. Trịnh Tùng stopped at the river in the evening. The walls were flattened and the moats filled within days.
+- **His age:** [born in 1527](https://vi.wikipedia.org/wiki/Ho%C3%A0ng_%C4%90%C3%ACnh_%C3%81i), so 66 by Vietnamese count.
 - **Tradition:** the end of the Mạc ruler Mạc Mậu Hợp. One account has him caught disguised as a monk and executed; another
   disputes it. The cards leave him out.
-- **Unchecked:** the assault falling on the 6th day of Tết, the army sizes, and the march from Thanh Hóa in about ten days
-  (board note).
-- **Invented:** riding in circles, one rider catching soldiers inside the ring, and the long road of crates, bushes and
-  barricades of the pursuit.
+- **Unchecked:** the army sizes, which differ between accounts, and the march from Thanh Hóa in about ten days (board note).
+- **Invented:** riding in circles; Hoàng Đình Ái chasing men himself, his beard and his long đao; the fort and its captain; the fences,
+  kegs, poison pots, caltrops and crossed stakes on this road.
 
 ## Between 1592 and 1785
 

@@ -37,7 +37,7 @@ and popular articles, so check anything important against the source.
 | **Qing infantry, 1793** | Short black or red jacket with a border in another color ([Alexander](https://en.wikisource.org/wiki/The_costume_of_China,_illustrated_in_forty-eight_coloured_engravings)) |
 | **Qing officials** | Winter hat with upturned dark brim and red silk. Fifth rank: silver pheasant badge. The clear crystal knob is also fifth rank |
 | **Men in Guangxi** | Blue cloth wrapped round the head, blue clothes, patterned belt, silver bracelet |
-| **Armies of 1592** | Nothing useful found |
+| **Armies of 1592** | Nothing useful found on clothing. For weapons see [the kill in Thăng Long](../Design/thang-long.md#the-kill) |
 
 ## Other battles
 

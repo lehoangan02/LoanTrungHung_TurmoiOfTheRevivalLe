@@ -65,10 +65,54 @@ return {
             Driver.wait(1)
         end },
     { name = "thanglong", about = "Thang Long cavalry, 1592", level = "ThangLong" },
-    { name = "thanglong-crates", about = "Thang Long, at the first crates", level = "ThangLong",
+    { name = "thanglong-strike", about = "Thang Long, one lap from a kill", level = "ThangLong",
         setup = function()
             local level = Driver.level("ThangLong")
-            level.x, level.y, level.safeFor = 222, 100, 1000
+            Driver.wait(4)
+            local cx, cy = level:center()
+            level.enemies[1].x, level.enemies[1].y = cx - 12, cy - 8
+            level.enemies[2].x, level.enemies[2].y = cx + 14, cy + 6
+            level.enemies[3].x, level.enemies[3].y = cx - 2, cy + 18
+            level.safeFor = 1000
+        end },
+    { name = "thanglong-kegs", about = "Thang Long, one lap from lighting kegs", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            level.x, level.y = Map.at(8.13 - 38 / 70, 5.23)
+            level.safeFor = 5
+            Driver.wait(4)
+        end },
+    { name = "thanglong-pots", about = "Thang Long, one lap from breaking pots", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            level.x, level.y = Map.at(12.63 - 38 / 70, 5.83)
+            level.safeFor = 5
+            Driver.wait(4)
+        end },
+    { name = "thanglong-cuma", about = "Thang Long, the crossed stakes", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            level.x, level.y = Map.at(17.6, 4.1)
+            level.safeFor = 1000
+            Driver.wait(4)
+        end },
+    { name = "thanglong-fort", about = "Thang Long, the fort gate", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            level.x, level.y = Map.at(25.3, 4.1)
+            level.safeFor = 1000
+            Driver.wait(4)
+        end },
+    { name = "thanglong-courtyard", about = "Thang Long, the courtyard", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            level.x, level.y = Map.at(28.0, 4.1)
+            level.safeFor = 1000
             Driver.wait(4)
         end },
     { name = "phucanhescape", about = "Nguyen Anh's escape, 1785", level = "PhucAnhEscape" },

@@ -1,6 +1,6 @@
 -- The Debug menu in the Mac menu bar: jump to any level, or to a spot inside one, and see how they connect.
 -- Its spots are the parts in Tests/Parts.lua, the same ones "love . play <part>" opens.
--- Also adds View > Font, which is remembered from one run to the next.
+-- Also adds View > Font, which is remembered from one run to the next, and View > Level Map.
 local FontLoader = require("Game.Fonts.FontLoader")
 
 local DebugMenu = {}
@@ -15,6 +15,16 @@ end
 local function fontItem(title, choice)
     return { title = title, choose = function() useFont(choice) end,
         checked = function() return FontLoader.choice == choice end }
+end
+
+-- The whole map of the level being played, as it stands now. From a level without one, Thăng Long's.
+local function viewMap()
+    local level = GameManager.currentLevel
+    if not (level and level.overview) then level = require("Game.Levels.ThangLong.ThangLongLevel") end
+    local picture, width, height = level:overview()
+    require("Game.Debug.FlowWindow").openPicture("Map: " .. level.title, picture, width, height,
+        { 0x3f / 255, 0x5f / 255, 0x60 / 255 }) -- the color of the water
+    love.timer.step() -- do not count the drawing as one long frame
 end
 
 local function open(part)
@@ -65,6 +75,7 @@ function DebugMenu.install()
             fontItem("Itim (Smooth)", nil),
             fontItem("Geo (Old Pixel Font)", "Geo"),
         } },
+        { title = "Level Map", choose = viewMap },
     } }, 1)
     DebugMenu.menu.add({ title = "Debug", items = {
         { title = "Pick a Level", items = levels },
@@ -75,6 +86,8 @@ end
 
 function DebugMenu.update()
     if DebugMenu.menu then DebugMenu.menu.update() end
+    local windows = package.loaded["Game.Debug.FlowWindow"]
+    if windows then windows.update() end
 end
 
 return DebugMenu

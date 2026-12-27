@@ -45,12 +45,7 @@ The versions of the unticked items built earlier were removed on 25 December 202
 **Thăng Long 1592**
 - Cavalry that can only ride in circles, like CatchaDiablos. The crank makes them run.
 - Set at the Cầu Dền gate and Phấn Thượng.
-- A pursuit of the beaten Mạc army, already driven out of Thăng Long. The level runs from left to right: the city gate on the left, then a
-  long corridor like the first room of [Soul Knight's Ancient Battleground](https://www.youtube.com/watch?v=mw859H4z1Ys),
-  closed at the top and bottom by barricades that cannot be broken, with lines of crates, and soldiers in groups behind
-  them instead of waves.
-- The barricades are the edges of the map, not walls across it. Bushes stand before them. The middle of the circle
-  cannot pass a bush, but the rider can. Neither passes a barricade.
+- A pursuit of the beaten Mạc army. How it plays, the map and what is still to build are in [thang-long.md](thang-long.md).
 
 **Nguyễn Ánh's escape**
 - Nguyễn Văn Trị carries Nguyễn Ánh on his back with both arms, so the player only controls his legs, like Tiny Turnip.

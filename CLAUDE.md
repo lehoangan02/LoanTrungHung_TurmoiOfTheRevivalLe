@@ -4,6 +4,11 @@
 
 Work only on `main`. No branches, no worktrees. Commit or push only when asked.
 
+## Sound
+
+Keep every test run silent unless the work is about sound. An does not want sudden explosions. `love . test` and
+`love . shot` are already muted; never add `--sound` to them, or run `love . play`, for any other work.
+
 ## Two sets of documents
 
 | Set | Reader | Holds |

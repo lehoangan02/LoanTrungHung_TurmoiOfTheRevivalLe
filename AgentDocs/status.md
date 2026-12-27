@@ -12,6 +12,9 @@ What the board asked for is in [Design/board-requests.md](../Documents/Design/bo
   approve them. Cards would need a shared screen between levels, like the page list in
   [EndingLevel.lua](../Game/Levels/Ending/EndingLevel.lua).
 - Play each level (`love . play <name>`) and say what feels wrong.
+- **[Thăng Long](../Documents/Design/thang-long.md):** the full map, the kill, the beard and the hazards are built in plain shapes. An tries the hazards next
+  (`love . play thanglong`); the steps after that are listed on that page. Code notes are in
+  [implementation-notes.md](implementation-notes.md#thăng-long).
 - [The escape level](../Documents/Design/escape.md) was rebuilt on 25 December 2026, then its movement redone from measured footage. Passed by a script, not by hand: try
   `love . play phucanhescape`, and check the choices listed on that page.
 - Pi: solder the AS5600, run `HardwareInput.py`, try the knob, and run `VL53L0X.py` for the scouting zoom. Neither script has run on a Pi.
@@ -63,8 +66,6 @@ I made these choices to get started. All are easy to change now.
 | Levels run by date: 1592, 1785, 1788, 1789, 1801, 1802 | `LevelList.lua` |
 | The steering game is the rider who took news of the Qing invasion to Phú Xuân. The board says spaceship, plane or car | `CourierRide` |
 | The camera game is a scout with a spyglass, sketching Qing camps | `Scouting` |
-| Thăng Long rides while F, W, A, S, D or a gamepad button is held. The knob push switches riding on and off, because it sends no release | `ThangLong` |
-| Thăng Long is a pursuit: the gate on the left is the city you have already taken. Every soldier is caught or chased off the right end to win. A lap breaks crates. Only the first of the two rooms asked for is built, because the second was never described | `ThangLong` |
 | The octopus fights armed kites and bamboo-copters, as a bonus outside the story | `OctopusArm` |
 
 **Think about the label "Thăng Long Chinatown".** It can read as a joke about Chinese people today, not about the Qing army.
