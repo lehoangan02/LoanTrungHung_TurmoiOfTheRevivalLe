@@ -99,6 +99,24 @@ return {
             level.safeFor = 1000
             Driver.wait(4)
         end },
+    { name = "thanglong-thrower", about = "Thang Long, facing a pot thrower", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            Driver.wait(4)
+            level.x, level.y = Map.at(11.7, 3.7)
+            level:follow(1)
+            level.safeFor = 2
+        end },
+    { name = "thanglong-horseman", about = "Thang Long, facing the horsemen", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            Driver.wait(4)
+            level.x, level.y = Map.at(18.7, 4.1)
+            level:follow(1)
+            level.safeFor = 2
+        end },
     { name = "thanglong-fort", about = "Thang Long, the fort gate", level = "ThangLong",
         setup = function()
             local Map = require("Game.Levels.ThangLong.Map")
@@ -114,6 +132,30 @@ return {
             level.x, level.y = Map.at(28.0, 4.1)
             level.safeFor = 1000
             Driver.wait(4)
+        end },
+    { name = "thanglong-captain", about = "Thang Long, shut in the fort with the captain and his men", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            Driver.wait(4)
+            level.x, level.y = Map.at(27.6, 4.1)
+            level:follow(1)
+            level.safeFor = 2
+        end },
+    { name = "thanglong-river", about = "Thang Long, one lap from opening the east gate", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            Driver.wait(4)
+            level.x, level.y = Map.at(31.0, 4.1)
+            level:follow(1)
+            Driver.wait(0.5)
+            local captain
+            for _, enemy in ipairs(level.enemies) do captain = enemy.kind == "captain" and enemy or captain end
+            level.enemies, level.shots, level.pots = { captain }, {}, {}
+            captain.x, captain.y = level:center()
+            captain.armor, captain.reload, captain.pause = 0, 5, 5
+            level.safeFor = 1000
         end },
     { name = "phucanhescape", about = "Nguyen Anh's escape, 1785", level = "PhucAnhEscape" },
     { name = "courierride", about = "Ride to Phu Xuan, 1788", level = "CourierRide" },

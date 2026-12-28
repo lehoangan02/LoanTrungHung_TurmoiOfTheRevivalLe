@@ -19,7 +19,7 @@ function Strike.new(cx, cy, radius, from, way, victims)
     for _, man in ipairs(victims) do
         local angle = math.atan2(man.y - cy, man.x - cx)
         local round = ((angle - from) * way) % (2 * math.pi) / (2 * math.pi)
-        table.insert(self.bodies, { x = man.x, y = man.y, gun = man.gun, at = self:whenAt(round), age = 0,
+        table.insert(self.bodies, { x = man.x, y = man.y, kind = man.kind, facing = man.facing, at = self:whenAt(round), age = 0,
             -- He is thrown the way the blade is going
             vx = -math.sin(angle) * way, vy = math.cos(angle) * way })
     end
@@ -50,7 +50,6 @@ function Strike:holding() return self.age < self.hold end
 -- The blade's angle round the ring, for drawing the rider's own swing
 function Strike:angle() return self.from + self.way * self:progress() * 2 * math.pi end
 function Strike:swinging() return not self.burst and self.age < self.hold + Strike.SWEEP end
-function Strike:settled() return self.age > self.hold + Strike.SWEEP + FALL + 0.15 end
 
 -- Returns how many men the blade reached in this step
 function Strike:update(dt)
@@ -74,14 +73,14 @@ function Strike:finished()
     return self.age > (self.burst and BURST or self.hold + Strike.SWEEP + FADE) and #self.bodies == 0
 end
 
--- Bodies go under everything that moves; `soldier(x, y, gun, lean, alpha)` draws one man
+-- Bodies go under everything that moves; `soldier(x, y, man, lean, alpha)` draws one man
 function Strike:drawBodies(soldier, set)
     for _, body in ipairs(self.bodies) do
         local t = math.min(1, body.age / FALL)
         local out = 1 - (1 - t) ^ 2
         local x, y = body.x + body.vx * 11 * out, body.y + body.vy * 11 * out - math.sin(t * math.pi) * 6
         local alpha = math.max(0, math.min(1, 1 - (body.age - FALL - LIE) / VANISH))
-        soldier(x, y, body.gun, (body.vx >= 0 and 1 or -1) * out * math.pi / 2, alpha)
+        soldier(x, y, body, (body.vx >= 0 and 1 or -1) * out * math.pi / 2, alpha)
         if t >= 1 and body.age < FALL + 0.3 then -- dust where he lands
             local puff = (body.age - FALL) / 0.3
             set(0xe8dcc0, 1 - puff)

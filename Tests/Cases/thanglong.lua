@@ -34,6 +34,10 @@ local function find(level, kind)
     end
 end
 
+local function horseman(x, y)
+    return { x = x, y = y, kind = "horse", facing = -1, rest = 0, reload = 0, stunned = 0, group = 6 }
+end
+
 -- Put the horse where the ring has `thing` in its middle
 local function besideRing(level, thing)
     local x, y = thing.x + thing.w / 2, thing.y + thing.h / 2
@@ -385,7 +389,7 @@ return {
         local pots = find(level, "pots")
         local x, y = besideRing(level, pots)
         local gunner = still(x + 44, y) -- just outside the ring
-        gunner.gun, gunner.reload = true, 0.5
+        gunner.kind, gunner.reload = "gun", 0.5
         ride("a lap", function() return #level.clouds == 1 end)
         table.insert(level.enemies, gunner)
         level.x = level.x - 20 -- in his range, out of the cloud
@@ -496,37 +500,140 @@ return {
     { "gunners off the screen hold their fire", function()
         local level = open()
         local gunner = still(level.x, level.y + 130) -- close enough to shoot, but below the screen
-        gunner.gun, gunner.reload = true, 0
+        gunner.kind, gunner.reload = "gun", 0
         level.enemies = { gunner }
         Driver.wait(2)
         assert(not gunner.aiming and #level.shots == 0, "shot from out of sight")
     end },
+    { "a thrower lobs a pot at where the horse stands, over a fence, and its cloud slows him", function()
+        local level = open()
+        level.x, level.y = Map.at(12.0, 5.2)
+        level:follow(1)
+        local thrower = still(Map.at(10.85, 5.4)) -- F3 stands between them, and he is still on the screen
+        thrower.kind, thrower.reload = "pot", 0
+        thrower.group = 4 -- the rider is not past this group, so he stays
+        level.enemies = { thrower }
+        Driver.waitUntil("the wind-up", 1, function() return thrower.aiming end)
+        Driver.waitUntil("the throw", 2, function() return level.pots[1] end)
+        Driver.waitUntil("the cloud", 2, function() return level.clouds[1] end)
+        assert(level:slowed(), "it missed a horse that stood still")
+        assert(level.hearts == 3, "the pot itself hurt")
+        Driver.waitUntil("the cloud to clear", 6, function() return not level:slowed() end)
+    end },
+    { "a pot misses a rider who moves on, and killing the thrower first stops the throw", function()
+        local level = open()
+        local thrower = still(level.x + 100, level.y)
+        thrower.kind, thrower.reload = "pot", 0
+        level.enemies = { thrower }
+        Driver.waitUntil("the throw", 3, function() return level.pots[1] end)
+        level.y = level.y + 60
+        Driver.waitUntil("the cloud", 2, function() return level.clouds[1] end)
+        assert(not level:slowed(), "it followed him")
+        level = open()
+        thrower = still(level:center())
+        thrower.x = thrower.x + 10
+        thrower.kind, thrower.reload = "pot", 0.1
+        level.enemies = { thrower, level.enemies[1] }
+        Driver.waitUntil("the wind-up", 1, function() return thrower.aiming end)
+        level:strike()
+        Driver.wait(2)
+        assert(#level.pots == 0 and #level.clouds == 0, "a dead man threw")
+    end },
+    { "a horseman rears, charges and wounds a rider who stays put, then rests", function()
+        local level = open()
+        local man = horseman(level.x + 120, level.y)
+        level.enemies = { man }
+        Driver.waitUntil("him to rear", 1, function() return man.aiming end)
+        Driver.waitUntil("the charge", 2, function() return man.charge end)
+        assert(level.hearts == 3, "hurt before the charge")
+        Driver.waitUntil("the wound", 3, function() return level.hearts == 2 end)
+        assert(not man.charge and man.rest > 1, "no rest after the charge")
+        Driver.wait(1.5)
+        assert(level.hearts == 2, "hurt again while he rested")
+    end },
+    { "a horseman turns too slowly to follow a rider who steps aside", function()
+        local level = open()
+        local man = horseman(level.x + 120, level.y)
+        level.enemies = { man }
+        Driver.waitUntil("him to be close", 4, function() return man.charge and man.x < level.x + 45 end)
+        level.y = level.y - 45
+        Driver.waitUntil("the end of the charge", 4, function() return not man.charge end)
+        assert(level.hearts == 3, "he turned on the spot")
+    end },
+    { "stakes and caltrops stop a charging horseman, and then a lap kills him", function()
+        for _, trap in ipairs({ "cuma", "caltrops" }) do
+            local level = open()
+            level.safeFor = 1000
+            local x, y
+            if trap == "caltrops" then
+                x, y = Map.patches[2].x, Map.patches[2].y
+            else
+                for _, r in ipairs(Map.solids) do
+                    if r.kind == "cuma" and not x then x, y = r.x + r.w / 2, r.y + r.h / 2 end
+                end
+            end
+            level.x, level.y = x - 55, y
+            level:follow(1)
+            local man = horseman(x + 60, y)
+            level.enemies = { man }
+            Driver.waitUntil("him to run onto the " .. trap, 5, function() return man.stunned > 1 end)
+            level.x, level.y, level.aim = man.x - 38, man.y, 0
+            level:strike()
+            assert(level.killed == 1, "a lap did not kill him")
+        end
+    end },
+    { "horsemen take turns, and fall back once the horse is well past", function()
+        Driver.openLevel("ThangLong")
+        local level = Driver.level("ThangLong")
+        level.safeFor = 1000
+        level.x, level.y = Map.at(19.0, 4.1)
+        level:follow(1)
+        local charged = false
+        for _ = 1, 600 do
+            Driver.step()
+            local coming = 0
+            for _, enemy in ipairs(level.enemies) do
+                if enemy.kind == "horse" and (enemy.charge or enemy.aiming) then coming = coming + 1 end
+                charged = charged or enemy.charge
+            end
+            assert(coming <= 1, "two at once")
+        end
+        assert(charged, "nobody charged")
+        level.x = Map.at(26.0, 4.1)
+        Driver.waitUntil("them to fall back", 8, function()
+            for _, enemy in ipairs(level.enemies) do
+                if enemy.kind == "horse" and enemy.group == 6 then return false end
+            end
+            return true
+        end)
+    end },
     { "a gunner takes aim, then the shot hurts", function()
         local level = open()
         local gunner = still(level.x + 60, level.y)
-        gunner.gun, gunner.reload = true, 0
+        gunner.kind, gunner.reload = "gun", 0
         level.enemies = { gunner }
         Driver.waitUntil("the warning", 1, function() return gunner.aiming end)
         Driver.waitUntil("the hit", 4, function() return level.hearts == 2 end)
     end },
-    { "the Mạc fall back from stand to stand and out to the river", function()
+    { "the Mạc fall back from stand to stand and at last into the fort", function()
         Driver.openLevel("ThangLong")
         local level = Driver.level("ThangLong")
         local total = #level.enemies
-        assert(total == 26, total .. " soldiers")
-        for _, ux in ipairs({ 5.9, 8.2, 10.9, 13.4, 16.6, 22.7, 32 }) do
+        assert(total == 30, total .. " men")
+        for _, ux in ipairs({ 5.9, 8.2, 10.9, 13.4, 16.6, 22.7, 25 }) do
             level.x = Map.at(ux, 4.1)
             level.y = 20 -- out of everyone's way
             level.safeFor = 1000
             Driver.wait(2)
         end
-        level.x = Map.at(35, 0)
-        level.safeFor = 1000
-        Driver.waitUntil("everyone gone", 150, function() return level.isWon end)
-        assert(level.fled == total, level.fled .. " of " .. total .. " fled")
-        Driver.wait(2.5)
-        Driver.confirm()
-        Driver.waitForLevel("HaTienStory")
+        level.x = Map.at(26, 0)
+        Driver.waitUntil("everyone in the courtyard", 150, function()
+            for _, enemy in ipairs(level.enemies) do
+                if enemy.x < Map.doors.west.x or enemy.to then return false end
+            end
+            return true
+        end)
+        assert(#level.enemies == total and level:left() == total, "someone got away")
     end },
     { "three spear wounds lose, and Retry starts again", function()
         local level = open()

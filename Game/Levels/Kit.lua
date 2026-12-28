@@ -77,6 +77,7 @@ function Kit.new(levelEnum, title, hint)
             require("Game.GameManager"):loadLevel(LevelList.next(self.id))
         end)
         self.lostScreen = LostScreenUI.new(function()
+            self.retrying = true -- a level can start further on after a loss: see reset() in ThangLongLevel.lua
             require("Game.GameManager"):loadLevel(self.id)
         end)
         self.time = 0
@@ -87,6 +88,7 @@ function Kit.new(levelEnum, title, hint)
         self.safeFor = 0
         love.math.setRandomSeed(self.id * 1000 + 1) -- the same level every time
         self:reset()
+        self.retrying = false
     end
 
     function self:shake(amount)

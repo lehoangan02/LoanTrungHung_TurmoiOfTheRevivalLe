@@ -60,17 +60,24 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
 | [Beard.lua](../Game/Levels/ThangLong/Beard.lua) | The hanging chain of points |
 | [Art.lua](../Game/Levels/ThangLong/Art.lua) | All other drawing, plain shapes for now |
 
-- After moving anything on the map, run `love . test thanglong`. It fails if a fighting area has room for a lap in under 25% of ring
+- After moving anything on the map, run `love . test thanglong thanglongfort`. It fails if a fighting area has room for a lap in under 25% of ring
   positions, or if the horse or soldiers cannot get from the gate to the river. Measured: 32% (the
   stakes) to 60% (F4 to F5). It also fails if two things overlap or a plant stands on a dike.
-- `Kit` stops calling `step` once the level is won, so the win waits for `Strike:settled()`. Otherwise the last man never falls.
 - Riding uses `InputManager:isKnobButtonHeld()`, like the escape level. Not tried on the Pi.
-- `love . play thanglong-strike` starts one lap from a kill. Other parts: `-kegs`, `-pots`, `-cuma`, `-fort`, `-courtyard`.
+- `love . play thanglong-strike` starts one lap from a kill. Other parts: `-kegs`, `-pots`, `-cuma`, `-thrower`, `-horseman`, `-fort`, `-courtyard`,
+  `-captain`, `-river`.
 - An object's `x, y` is where it touches the ground. `Art.standing` cuts everything upright into pieces with a `base`, and
   `Art.drawSorted` draws them from back to front with the men and the horse. Fences are one piece per stake.
 - The groves are placed by hand in `Map.lua`; the bushes and reeds between them are scattered by a fixed seed, so they are the same
   every time. A `thicket` is an invisible solid block at the end of a fence, with bamboo and bushes drawn on it.
 - Crates, kegs and pots share `Map.breakables`, but only crates stop the horse; each game gets its own copy, because a lit fuse is kept on the keg. The soldiers'
   routes are worked out once with everything standing, so they still walk round kegs that are gone.
-- A keg's blast is a `Strike` made by `Strike.blast`, so its bodies and the wait before winning work as for a lap.
-- The numbers for fuse, blast, cloud and slowing are at the top of `ThangLongLevel.lua`.
+- The fort's gates are `door` entries in `level.breakables`, so they stop the horse and shots, but nothing breaks them. `runFort` in
+  `ThangLongLevel.lua` shuts and opens them. The men's routes ignore them, so whoever is outside when the west gate shuts is
+  marked `lost` and runs off.
+- Restart points: `level.reached` survives only when the lost banner's Retry sets `retrying` (in `Kit.lua`). Any other way into the
+  level starts from the breach.
+- The captain's `BEAT` has to pass within `BLAST` or `CLOUD` of every set in the courtyard. A test checks this.
+- A keg's blast is a `Strike` made by `Strike.blast`, so its bodies work as for a lap.
+- `enemy.kind` is `spear`, `gun`, `pot`, `horse` or `captain`. In a test, give a lone man a `group` the rider has not passed, or he runs away.
+- The numbers for throwing, charging, fuse, blast, cloud and slowing are at the top of `ThangLongLevel.lua`.

@@ -254,6 +254,13 @@ solid("wall", W, 5.25, W + 0.52, N)
 solid("wall", W, S, W + 0.52, 2.95)
 solid("wall", E - 0.52, 5.1, E, N)
 solid("wall", E - 0.52, S, E, 3.1)
+-- The doors, which open and shut during the game, so the level adds them to its own breakables
+Map.doors = {}
+for side, at in pairs({ west = { W + 0.52, 2.95, 5.25 }, east = { E - 0.52 + 12 / U, 3.1, 5.1 } }) do
+    local right, top = Map.at(at[1], at[3])
+    local _, bottom = Map.at(0, at[2])
+    Map.doors[side] = { x = right - 12, y = top, w = 12, h = bottom - top }
+end
 for _, at in ipairs({ { 29.95, 5.8 }, { 32.35, 5.8 }, { 29.95, 2.4 }, { 32.35, 2.4 } }) do
     thing(Map.solids, "barricade", at[1], at[2], 54, 9)
 end
@@ -286,7 +293,7 @@ function Map.canRide(x, y, breakables)
         if blocks(r, x, y) then return false end
     end
     for _, r in ipairs(breakables) do
-        if r.kind == "crate" and blocks(r, x, y) then return false end
+        if (r.kind == "crate" or r.kind == "door") and blocks(r, x, y) then return false end
     end
     return true
 end

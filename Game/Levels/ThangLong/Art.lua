@@ -420,7 +420,7 @@ local function four(one, below)
     return function(list, r)
         for i = 0, 3 do
             local x, y = r.x + 6.5 + (i % 2) * 13, r.y + 6.5 + math.floor(i / 2) * 13
-            piece(list, x, y + below, function() one(x, y) end)
+            piece(list, x, y + below, function() one(x, y - 70 * (r.drop or 0) ^ 2) end) -- drop: 1 to 0, falling in
         end
     end
 end
@@ -438,6 +438,22 @@ local PIECES = {
     crate = whole(crate),
     kegs = four(keg, 6),
     pots = four(pot, 7),
+    -- A gate of heavy planks with iron bands. Its two halves meet in the middle as r.shut goes from 0 to 1.
+    door = function(list, r)
+        local count = math.floor(r.h / 10)
+        for i = 0, count - 1 do
+            local y = r.y + r.h * (i + 1) / count
+            local fromEnd = math.min(i + 0.5, count - i - 0.5) / (count / 2)
+            piece(list, r.x + r.w / 2, y, function()
+                if fromEnd > r.shut then return end
+                box(r.x, y - 26, r.w, 27, 0x6b4a2c)
+                Kit.set(0x9a7040)
+                love.graphics.rectangle("fill", r.x + 1, y - 25, r.w - 2, 9)
+                Kit.set(0x3b4147)
+                love.graphics.rectangle("fill", r.x + 1, y - 11, r.w - 2, 3)
+            end)
+        end
+    end,
     barricade = function(list, r)
         for x = r.x, r.x + r.w - 9, 9 do
             piece(list, x, r.y + r.h, function() box(x, r.y - 7, 9, 16, 0x9a7040) end)
@@ -558,22 +574,122 @@ function Art.map(cx, cy, time)
     end
 end
 
--- One Mạc soldier. lean: radians he has tipped over. heading: where a gunner points, or nil at rest.
-function Art.soldier(x, y, gun, lean, alpha, heading)
+-- Khinh kỵ: a lighter, darker horse than the general's, and a rider in green with a level lance and no helmet
+local function horseman(man, alpha)
+    local facing = man.facing or -1
+    local gallop = man.charge and math.sin(man.charge * 22) * 3 or 0
+    love.graphics.push()
+    love.graphics.translate(0, -3)
+    love.graphics.scale(facing, 1)
+    if man.aiming then love.graphics.rotate(-0.35) end -- the horse rears before it charges
+    Kit.set(0x000000, alpha)
+    love.graphics.ellipse("fill", 0, 0, 9.5, 6)
+    love.graphics.polygon("fill", 5, -3, 9, -11, 15, -6, 9, 2)
+    love.graphics.setLineWidth(2)
+    love.graphics.line(-6, 3, -7 + gallop, 9)
+    love.graphics.line(6, 3, 7 - gallop, 9)
+    love.graphics.line(-9, -2, -14, 3 + gallop)
+    love.graphics.line(-7, -8, 24, -5)
+    love.graphics.setLineWidth(1)
+    Kit.set(0x4d5257, alpha)
+    love.graphics.ellipse("fill", 0, 0, 8.5, 5)
+    love.graphics.polygon("fill", 6, -3, 9, -9.5, 13.5, -6, 8.5, 1)
+    Kit.set(0xdfe6e4, alpha)
+    love.graphics.polygon("fill", 22, -7.5, 29, -4.5, 22, -2.5)
+    Kit.set(0x000000, alpha)
+    love.graphics.rectangle("fill", -5, -12, 9, 11)
+    love.graphics.rectangle("fill", -4, -18, 7, 7)
+    Kit.set(0x3d5c4a, alpha)
+    love.graphics.rectangle("fill", -4, -11, 7, 9)
+    Kit.set(0xd3b988, alpha)
+    love.graphics.rectangle("fill", -3, -16, 5, 4)
+    love.graphics.pop()
+end
+
+-- The captain of the fort: a head taller than his men, in iron plates until they are blown off him, with a short wide gun
+local function captain(man, alpha)
+    local plated = (man.armor or 0) > 0
+    Kit.set(0x000000, alpha)
+    love.graphics.rectangle("fill", -7, -10, 14, 17)
+    love.graphics.polygon("fill", -8, -15, 0, -24, 8, -15, 6, -8, -6, -8)
+    Kit.set(plated and 0x8f999e or 0x8a3f5a, alpha)
+    love.graphics.rectangle("fill", -6, -7, 12, 13)
+    if plated then
+        Kit.set(0x59626a, alpha)
+        for i = 0, 2 do love.graphics.line(-6, -4 + i * 4, 6, -4 + i * 4) end
+        if man.armor < 2 then -- cracked
+            Kit.set(0x000000, alpha)
+            love.graphics.line(-4, -7, 0, -2, -2, 1, 3, 6)
+        end
+    end
+    Kit.set(0xd3b988, alpha)
+    love.graphics.rectangle("fill", -4, -14, 8, 6)
+    Kit.set(plated and 0xb4bcc0 or 0x6e5138, alpha)
+    love.graphics.polygon("fill", -6.5, -14, 0, -22, 6.5, -14)
+    local at = man.heading or math.pi
+    Kit.set(0x000000, alpha)
+    love.graphics.setLineWidth(6)
+    love.graphics.line(0, -2, math.cos(at) * 15, math.sin(at) * 15 - 2)
+    Kit.set(0xa87c4a, alpha)
+    love.graphics.setLineWidth(3)
+    love.graphics.line(0, -2, math.cos(at) * 14, math.sin(at) * 14 - 2)
+    love.graphics.setLineWidth(1)
+end
+
+-- Where his shot will spread, on the ground. t: from 0 taking aim to 1 firing
+function Art.spread(man, half, reach, t)
+    Kit.set(0x9d4e3d, 0.15 + 0.25 * t)
+    love.graphics.arc("fill", man.x, man.y, reach, man.heading - half, man.heading + half, 24)
+    Kit.set(0x9d4e3d, 0.9)
+    love.graphics.arc("line", man.x, man.y, reach * t, man.heading - half, man.heading + half, 24)
+end
+
+-- The plates he has left, over his head
+function Art.plates(x, y, count)
+    for i = 1, 2 do
+        local px = x - 13 + i * 9 - 1
+        Kit.set(0x000000)
+        love.graphics.polygon("fill", px - 4, y - 4, px + 4, y - 4, px + 4, y + 1, px, y + 5, px - 4, y + 1)
+        Kit.set(i <= count and 0xb4bcc0 or 0x4a443c)
+        love.graphics.polygon("fill", px - 3, y - 3, px + 3, y - 3, px + 3, y + 0.5, px, y + 3.5, px - 3, y + 0.5)
+    end
+end
+
+-- One of the Mạc. man.kind: nil for a spearman, "gun", "pot", "horse" or "captain". man.aiming: he is about to attack, a
+-- gunner towards man.heading. lean: radians he has tipped over.
+function Art.soldier(x, y, man, lean, alpha)
+    local gun, pot = man.kind == "gun", man.kind == "pot"
     love.graphics.push()
     love.graphics.translate(x, y - 5)
     love.graphics.rotate(lean or 0)
+    if man.kind == "horse" then
+        horseman(man, alpha)
+        love.graphics.pop()
+        return
+    elseif man.kind == "captain" then
+        captain(man, alpha)
+        love.graphics.pop()
+        return
+    end
     Kit.set(0x000000, alpha)
     love.graphics.rectangle("fill", -4, -6, 8, 12)
-    if gun then
-        local at = heading or -math.pi / 4
+    if pot then
+        -- Arms up when he is about to throw, otherwise the pot is at his side
+        local px, py = man.aiming and 0 or 6, man.aiming and -13 or 0
+        love.graphics.circle("fill", px, py, 5)
+        Kit.set(0x7d9447, alpha)
+        love.graphics.circle("fill", px, py, 4)
+        Kit.set(0x000000, alpha)
+        love.graphics.rectangle("fill", px - 2, py - 6, 4, 2)
+    elseif gun then
+        local at = man.aiming and man.heading or -math.pi / 4
         love.graphics.setLineWidth(2)
         love.graphics.line(0, 0, math.cos(at) * 10, math.sin(at) * 10)
         love.graphics.setLineWidth(1)
     else
         love.graphics.line(4, -11, 4, 5)
     end
-    Kit.set(gun and 0x9d4e3d or 0x3d5c4a, alpha)
+    Kit.set(gun and 0x9d4e3d or pot and 0xc9a24a or 0x3d5c4a, alpha)
     love.graphics.rectangle("fill", -3, -1, 6, 6)
     Kit.set(0xd3b988, alpha)
     love.graphics.rectangle("fill", -2, -5, 4, 4)
@@ -600,6 +716,22 @@ function Art.spark(x, y, left, time)
     love.graphics.circle("fill", sx, sy, spit)
     Kit.set(0xffffff)
     love.graphics.circle("fill", sx, sy, spit / 2)
+end
+
+-- A pot in the air: where it will land, its shadow and the pot. t: from 0 thrown to 1 landing
+function Art.thrown(pot, radius, t)
+    local x, y = pot.x1 + (pot.x2 - pot.x1) * t, pot.y1 + (pot.y2 - pot.y1) * t
+    Kit.set(0x7d9447, 0.15 + 0.2 * t)
+    love.graphics.circle("fill", pot.x2, pot.y2, radius, 32)
+    Kit.set(0x4d6b3e, 0.9)
+    love.graphics.circle("line", pot.x2, pot.y2, radius, 32)
+    Kit.set(0x000000, 0.3)
+    love.graphics.ellipse("fill", x, y, 5, 2)
+    y = y - 14 * (1 - t) - 45 * 4 * t * (1 - t)
+    Kit.set(0x000000)
+    love.graphics.circle("fill", x, y, 6)
+    Kit.set(0x7d9447)
+    love.graphics.circle("fill", x, y, 5)
 end
 
 -- The cloud out of the pots: it swells, hangs and thins out

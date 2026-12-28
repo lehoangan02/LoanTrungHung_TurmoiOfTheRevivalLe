@@ -11,8 +11,38 @@ Agreed with An on 27 December 2026. The history behind it is in [the story](stor
 - The map is larger than the screen in both directions. The view holds still during a ride and follows him after.
 - The middle of the ring stays on dry ground, but he can ride through the mud and shallow water at the edge.
 - Fences, walls, crossed stakes, boulders and bamboo stop him. So do crates, until they break. He rides through kegs and pots.
-- The Mạc stand in groups. When he comes close or gets past, they fall back to the next group, and at last to the river.
-- Gunners only fire from where the player can see them. If nobody is in view, an arrow points to the nearest man left.
+- The Mạc stand in groups. When he comes close or gets past, they fall back to the next group, and at last into the fort.
+- Gunners only fire from where the player can see them, and no more than two aim at once. If nobody is in view, an arrow points
+  to the nearest man left.
+- After a loss, Retry starts from the furthest of three places he has reached: the breach, the stone road or the fort. The groups
+  before that place do not come back.
+
+## Enemies
+
+| Enemy | What he does | How to beat him |
+| --- | --- | --- |
+| **Spearman** | Wounds the rider who touches him | Circle him without riding through him |
+| **Gunner** | Aims for a moment, then fires where the rider was | Circle him while he reloads, or draw his shot onto kegs or pots |
+| **Pot thrower** | Raises a pot, then lobs it over fences to where the rider stands. It breaks into a small green cloud. He does not throw at a rider close by | Keep moving, or get in close |
+| **Horseman** | Rears, then charges in a wide arc. A hit is a wound. He rests after each charge | Step aside, then circle him while he rests. Or lead him onto a fence, the crossed stakes or the caltrops, which stun him |
+| **Captain** | Fires a slow, wide spread. The ground shows where it will go | Break his armor first: see [the fort](#the-fort) |
+
+- The landing place of a pot is marked by a green circle while it is in the air.
+- Throwers stand among the pots, on the stone road and in the courtyard. Two horsemen wait among the crossed
+  stakes and one in the courtyard.
+- Horsemen charge one at a time. They hold their ground longer than the men on foot, and fall back only when he is well past.
+- There are 30 men in all, with the captain.
+
+## The fort
+
+1. **The west gate shuts behind him.** Men still outside run off and no longer count. Those inside fight to the end.
+2. **The captain** walks from one set of kegs or pots to the next, and pauses at each. He turns slowly.
+3. **His armor turns the blade.** It has two plates, shown over his head. A keg blast or a green cloud breaks one plate and shakes
+   him for a moment. When both are gone, a closed circle kills him.
+4. **His own shot sets off kegs and pots**, so he can be led into breaking his own armor.
+5. **Used kegs and pots are replaced** after eight seconds, falling in from above, for as long as he has armor. So there is always a
+   way to beat him.
+6. **When the last man falls, the east gate opens.** An arrow points the way, and riding out to the river wins.
 
 ## Hazards
 
@@ -20,7 +50,7 @@ Agreed with An on 27 December 2026. The history behind it is in [the story](stor
 | --- | --- | --- |
 | **Powder kegs** | A closed circle lights a one-second fuse. A gunner's shot sets them off at once | Kills men and wounds him inside the red circle. The blast is smaller than the ring, so he is safe if the kegs are in the middle |
 | **Clay pots** | A closed circle or a gunner's shot | A green cloud for four seconds, a little wider than the ring. It slows him and stuns men |
-| **Iron caltrops** | Always there | Slow him. Stop a fleeing man for two seconds, once |
+| **Iron caltrops** | Always there | Slow him. Stop a man on foot for two seconds, once, and a charging horseman for three, every time |
 | **Iron spikes** | Riding into the fence | A wound |
 | **Crates** | A closed circle | They break and open the way |
 
@@ -90,9 +120,6 @@ An empty circle gives a faint cut at the edge, with no stillness, so the player 
 
 ## Still to build
 
-1. **An tries the hazards** and says what feels wrong. An asked for a properly laid out map after riding the first one; this is the second.
-2. **Enemies.** A pot thrower and a horseman.
-3. **The fort.** The west gate shuts behind him, a captain holds the courtyard, and a lost game starts again from the stone road or the
-   fort.
-4. **Art.** Flat bands of color and soft light, in muddy colors, seen from above. One finished screen first.
-5. **The cards** before and after, and the end at the river at dusk.
+1. **An fights the thrower, the horsemen and the captain** and says what feels wrong.
+2. **Art.** Flat bands of color and soft light, in muddy colors, seen from above. One finished screen first.
+3. **The cards** before and after, and the end at the river at dusk.

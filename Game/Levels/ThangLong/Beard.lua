@@ -14,6 +14,10 @@ function Beard.new(x, y)
 end
 
 function Beard:update(dt, x, y)
+    -- He was put somewhere else, not ridden there: hang straight again
+    if (x - self[0].x) ^ 2 + (y - self[0].y) ^ 2 > 60 ^ 2 then
+        for i, p in pairs(Beard.new(x, y)) do self[i] = p end
+    end
     self.left = math.min(self.left + dt, 0.1)
     local fromX, fromY = self[0].x, self[0].y
     local steps = math.floor(self.left / STEP + 0.001)
