@@ -15,9 +15,17 @@ ffi.cdef [[
 local C = ffi.C
 local MacMenu = {}
 
--- objc_msgSend has to be cast to the exact signature of each method
+-- objc_msgSend has to be cast to the exact signature of each method. Each signature is made into a type once: LuaJIT
+-- makes a new one every time it reads a signature and never frees it, so casting with the string runs out of room
+-- ("table overflow") after some thousands of calls, and the windows call every frame.
+local types = {}
 local function send(signature, receiver, selector, ...)
-    return ffi.cast(signature, C.objc_msgSend)(receiver, C.sel_registerName(selector), ...)
+    local type = types[signature]
+    if not type then
+        type = ffi.typeof(signature)
+        types[signature] = type
+    end
+    return ffi.cast(type, C.objc_msgSend)(receiver, C.sel_registerName(selector), ...)
 end
 
 local function class(name) return C.objc_getClass(name) end
