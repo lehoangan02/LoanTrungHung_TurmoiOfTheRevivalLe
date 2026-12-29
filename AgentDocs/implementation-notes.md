@@ -110,6 +110,11 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
   (before his touch hurts), `home` (middle of his patch). `Level:noticed` is also true for a man with no `section`.
   `Level:notice` refuses men ahead and men still in bushes; `Level:alert` is the circle and the blast. The distances are at the
   top of `Men.lua`.
+- **`Level:touchHurts(enemy)`** is the one test for whether touch hurts (not a horseman, not in a bush, not stunned or waiting,
+  noticed and out of grace). The hurt and the knife both ask it. `Level:knifeAmount` is for drawing only: the knife slides out
+  over 0.15 s, timed in a weak table on the level, not on the man.
+- **God mode** is the flag in `Game/Debug/GodMode.lua`, set only by the Mac Playtest menu. `Kit.hurt` skips the heart loss
+  while it is on; `Kit.godSign` draws the GOD sign at the bottom left of every level with hearts.
 - `Level:drift` moves unaware men with `Map.canStand` checks. Men well off the screen are moved ten times a second.
 - One-way rule: every move of a man (walk, lunge, charge, push) goes through `Level:goesBack`. A man west of the horse's section is
   marked `entering` and `comeAfter` walks him in along `level.ways`. It moves him directly, without collision.

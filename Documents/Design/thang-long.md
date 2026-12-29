@@ -79,7 +79,7 @@ There are 60 men in all, with the captain.
   - a circle closes near him, whether or not it kills anyone;
   - a keg blows up not far off;
   - the horse runs into him. That first bump does not wound.
-- **Only a man who has noticed can hurt by touch.**
+- **Only a man who has noticed can hurt by touch, and he shows it with a short knife in his free hand.**
 - **Forgetting.** Once the rider has been far off for five seconds, the man stops with a "?" over his head for a second. If the
   rider comes near again in that second he is after him again; otherwise he goes back to drifting where he now is.
 - **Nobody retreats.** Men in stretches ahead notice nothing and do not come back into the one before.

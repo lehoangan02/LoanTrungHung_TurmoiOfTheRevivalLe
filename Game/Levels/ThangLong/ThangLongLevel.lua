@@ -1174,11 +1174,28 @@ function Level:moveSoldier(enemy, dt)
     else
         self:drift(enemy, dt)
     end
-    -- Only a man who has noticed him can hurt by touch, and not in the first moment
-    if enemy.kind ~= "horse" and self:noticed(enemy) and (enemy.grace or 0) <= 0
-        and Kit.distance(enemy.x, enemy.y, self.x, self.y) < 8 then
+    if self:touchHurts(enemy) and Kit.distance(enemy.x, enemy.y, self.x, self.y) < 8 then
         self:hurt("Unhorsed!")
     end
+end
+
+-- Whether touching this man hurts the horse right now. Only a man who has noticed him can, and not in the first
+-- moment. The hurt and the knife he holds both ask this, so they cannot disagree.
+function Level:touchHurts(enemy)
+    if enemy.kind == "horse" or enemy.hiding or (enemy.stunned or 0) > 0 or self:waiting(enemy) then return false end
+    return self:noticed(enemy) and (enemy.grace or 0) <= 0
+end
+
+-- How far a man's knife has slid out, from 0 to 1, or nil while touching him does not hurt. Only drawing asks this.
+local KNIFE_TIME = 0.15
+function Level:knifeAmount(enemy)
+    self.knives = self.knives or setmetatable({}, { __mode = "k" })
+    if not self:touchHurts(enemy) then
+        self.knives[enemy] = nil
+        return nil
+    end
+    self.knives[enemy] = self.knives[enemy] or self.time
+    return math.min(1, (self.time - self.knives[enemy]) / KNIFE_TIME)
 end
 
 -- Which parts of the ring to colour: { from, len, jump }. Yellow (jump) as far as his jumps go, counted in the way he
@@ -1348,12 +1365,13 @@ function Level:field(cx, cy)
     end
     for _, enemy in ipairs(self.enemies) do
         if self:onScreen(enemy.x, enemy.y) and not enemy.hiding then
+            local knife = self:knifeAmount(enemy)
             table.insert(standing, { base = enemy.y + 1, draw = function()
                 local dazed = (enemy.stunned or 0) > 0
                 -- A small bob as he walks, and a hop of surprise as he notices
                 local up = (enemy.moving or 0) > 0 and math.abs(math.sin(self.time * 9 + (enemy.phase or 0))) * 2 or 0
                 if (enemy.hop or 0) > 0 then up = math.sin(math.pi * enemy.hop / Men.HOP) * 8 end
-                Art.soldier(enemy.x, enemy.y - up, enemy, dazed and math.sin(self.time * 7) * 0.25 or 0, 1)
+                Art.soldier(enemy.x, enemy.y - up, enemy, dazed and math.sin(self.time * 7) * 0.25 or 0, 1, knife)
             end })
         end
     end

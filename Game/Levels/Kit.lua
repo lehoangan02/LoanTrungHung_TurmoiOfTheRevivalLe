@@ -11,6 +11,7 @@ local LevelEnum = require("Game.Levels.LevelEnum")
 local InputManager = require("Game.Input.InputManager")
 local FontLoader = require("Game.Fonts.FontLoader")
 local Sfx = require("Game.Audio.Sfx")
+local GodMode = require("Game.Debug.GodMode")
 
 local Kit = {}
 
@@ -66,6 +67,13 @@ function Kit.action()
     return InputManager:isEventFKeyPressed() or InputManager:isEventKY040ButtonPressed()
 end
 
+-- The GOD sign, in the bottom left corner, while god mode is on
+function Kit.godSign()
+    Kit.set(0x000000, 0.8)
+    love.graphics.rectangle("fill", 6, 220, 30, 13, 3, 3)
+    Kit.text("GOD", 21, 221, { size = 9, width = 30, color = Kit.color(0xfdf6e3) })
+end
+
 function Kit.new(levelEnum, title, hint)
     local self = setmetatable({ id = levelEnum, title = title, hint = hint }, { __index = Level })
 
@@ -113,10 +121,10 @@ function Kit.new(levelEnum, title, hint)
         Sfx.play("boom")
     end
 
-    -- Lose one heart, with a moment of safety after it
+    -- Lose one heart, with a moment of safety after it. In god mode the heart stays.
     function self:hurt(banner)
         if self.safeFor > 0 or self.isWon or self.isLost then return false end
-        self.hearts = self.hearts - 1
+        if not GodMode.on then self.hearts = self.hearts - 1 end
         self.safeFor = 1.5
         self:shake(3)
         Sfx.play("thud")
@@ -169,6 +177,7 @@ function Kit.new(levelEnum, title, hint)
             Kit.set(0x9d4e3d)
             love.graphics.polygon("fill", x + 1, 9, x + 3, 7, x + 6, 10, x + 9, 7, x + 11, 9, x + 6, 15)
         end
+        if GodMode.on and self.hearts then Kit.godSign() end
 
         -- Title card, then the hint, both fading away
         local alpha = math.min(1, 3.5 - self.time)

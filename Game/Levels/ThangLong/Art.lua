@@ -635,8 +635,36 @@ local function horseman(man, alpha)
     love.graphics.pop()
 end
 
+-- The side of him that is free: away from his gun, his club or his levelled spear, otherwise his left
+local function knifeSide(man)
+    local at = 0
+    if man.kind == "captain" then at = man.heading or math.pi
+    elseif man.kind == "gun" then at = man.barrel or 0
+    elseif not man.kind and (man.aiming or man.thrust) then at = man.heading end
+    return math.cos(at) < 0 and 1 or -1
+end
+
+-- A short knife in his hand on side -1 (his left) or 1, drawn out by `out` from 0 to 1. Black outline, bright blade.
+local function knife(side, out, alpha, size)
+    local hx, hy = side * 5 * size, 2 * size
+    local dx, dy = side * 0.45, -0.9 -- up and outward
+    local length = 9 * size * out
+    if length <= 0 then return end
+    local tx, ty = hx + dx * length, hy + dy * length
+    Kit.set(0x000000, alpha)
+    love.graphics.setLineWidth(4 * size)
+    love.graphics.line(hx, hy, tx, ty)
+    Kit.set(0xdfe6e4, alpha)
+    love.graphics.setLineWidth(2 * size)
+    love.graphics.line(hx, hy, tx, ty)
+    Kit.set(0x6b4a2e, alpha)
+    love.graphics.setLineWidth(3 * size)
+    love.graphics.line(hx, hy, hx - dx * 3 * size, hy - dy * 3 * size)
+    love.graphics.setLineWidth(1)
+end
+
 -- The captain of the fort: a head taller than his men, in iron plates until they are blown off him, with a short wide gun
-local function captain(man, alpha)
+local function captain(man, alpha, out)
     local plated = (man.armor or 0) > 0
     Kit.set(0x000000, alpha)
     love.graphics.rectangle("fill", -7, -10, 14, 17)
@@ -663,6 +691,7 @@ local function captain(man, alpha)
     love.graphics.setLineWidth(3)
     love.graphics.line(0, -2, math.cos(at) * 14, math.sin(at) * 14 - 2)
     love.graphics.setLineWidth(1)
+    if out then knife(knifeSide(man), out, alpha, 1.4) end
 end
 
 -- Where his shot will spread, on the ground. t: from 0 taking aim to 1 firing
@@ -685,8 +714,9 @@ function Art.plates(x, y, count)
 end
 
 -- One of the Mạc. man.kind: nil for a spearman, "gun", "pot", "horse" or "captain". man.aiming: he is about to attack, a
--- gunner towards man.heading. lean: radians he has tipped over.
-function Art.soldier(x, y, man, lean, alpha)
+-- gunner towards man.heading. lean: radians he has tipped over. out: how far his knife is drawn out, 0 to 1, or nil
+-- for no knife (a horseman, or a man who is down).
+function Art.soldier(x, y, man, lean, alpha, out)
     local gun, pot = man.kind == "gun", man.kind == "pot"
     love.graphics.push()
     love.graphics.translate(x, y - 5)
@@ -696,7 +726,7 @@ function Art.soldier(x, y, man, lean, alpha)
         love.graphics.pop()
         return
     elseif man.kind == "captain" then
-        captain(man, alpha)
+        captain(man, alpha, out)
         love.graphics.pop()
         return
     end
@@ -736,6 +766,7 @@ function Art.soldier(x, y, man, lean, alpha)
     love.graphics.rectangle("fill", -3, -1, 6, 6)
     Kit.set(0xd3b988, alpha)
     love.graphics.rectangle("fill", -2, -5, 4, 4)
+    if out then knife(knifeSide(man), out, alpha, 1) end
     love.graphics.pop()
 end
 

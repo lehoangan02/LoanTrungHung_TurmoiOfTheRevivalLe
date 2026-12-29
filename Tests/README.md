@@ -22,6 +22,8 @@ Every command except `play` is silent. Add `--sound` at the end to hear it, only
 When the game runs from the repo folder, the Mac menu bar has a **Playtest** menu: **Pick a Level** starts a level, and
 **Pick a Sublevel** opens any part of it. It does not change your saved progress.
 
+**God Mode** keeps every heart in the levels that have hearts while it is ticked. It is off each time the game starts and is never saved.
+
 **View ▸ Level Map** opens a window with the whole map of Thăng Long, its places numbered, and the horse and soldiers
 where they are at that moment. It opens with the whole map in view. Move and zoom as in View Flow, below. Pick it again to draw it afresh. A level gets one by
 having an `overview` function.

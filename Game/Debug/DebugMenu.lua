@@ -1,8 +1,9 @@
--- The Playtest menu in the Mac menu bar: jump to any level, or to a spot inside one.
+-- The Playtest menu in the Mac menu bar: jump to any level, or to a spot inside one, and God Mode, which keeps hearts.
 -- Its spots are the parts in Tests/Parts.lua, the same ones "love . play <part>" opens.
 -- Also adds View > Font, which is remembered from one run to the next, View > Level Map, and View > View Flow, the
 -- chart of how the levels connect.
 local FontLoader = require("Game.Fonts.FontLoader")
+local GodMode = require("Game.Debug.GodMode")
 
 local DebugMenu = {}
 
@@ -82,6 +83,8 @@ function DebugMenu.install()
     DebugMenu.menu.add({ title = "Playtest", items = {
         { title = "Pick a Level", items = levels },
         { title = "Pick a Sublevel", items = sublevels },
+        { title = "God Mode", choose = function() GodMode.on = not GodMode.on end,
+            checked = function() return GodMode.on end },
     } })
 end
 
