@@ -35,7 +35,7 @@ local function find(level, kind)
 end
 
 local function horseman(x, y)
-    return { x = x, y = y, kind = "horse", facing = -1, rest = 0, reload = 0, stunned = 0, group = 6 }
+    return { x = x, y = y, kind = "horse", facing = -1, rest = 0, reload = 0, stunned = 0 }
 end
 
 -- Put the horse where the ring has `thing` in its middle
@@ -169,6 +169,7 @@ return {
 
         local level = open()
         level.x, level.y = Map.at(6.0, 3)
+        level.jumps = 0 -- with one left he would jump it
         level.aim = math.pi / 2
         Driver.hold("f")
         Driver.hold("k")
@@ -419,20 +420,6 @@ return {
             assert(math.abs(rode - 2 * math.pi / 3 / 5) < 0.02, place .. ": rode " .. rode)
         end
     end },
-    { "caltrops stop a fleeing man once, then he gets away", function()
-        local level = open()
-        level.safeFor = 1000
-        local patch = Map.patches[2]
-        local man = still(patch.x - 40, patch.y)
-        man.group, man.to, man.startled = 7, { patch.x + 60, patch.y }, 0
-        man.way = Map.wayTo(patch.x + 60, patch.y)
-        level.enemies = { man }
-        Driver.waitUntil("him to step on them", 3, function() return (man.stunned or 0) > 0 end)
-        local x = man.x
-        Driver.wait(1)
-        assert(man.x == x, "he walked on")
-        Driver.waitUntil("him to reach the far side", 8, function() return not man.to end)
-    end },
     { "the iron spikes wound the horse, but wooden fences do not", function()
         for ux, hearts in pairs({ [13.85] = 2, [6.25] = 3 }) do
             local level = open()
@@ -453,7 +440,7 @@ return {
         level.x, level.y, level.aim = crate.x + 8 - 38, crate.y + 8, 0
         level.breakables = { crate }
         assert(crates > 20, "crates missing")
-        ride("a lap", function() return #level.breakables == 0 end)
+        ride("a lap", function() return not find(level, "crate") end) -- the stakes behind him stay
     end },
     { "the men fall one after another as the blade comes round, and the bodies fade", function()
         local level = open()
@@ -489,14 +476,6 @@ return {
         Driver.wait(3)
         assert(math.abs(lean()) < 2, "still swinging: " .. lean())
     end },
-    { "riding past a group makes it fall back to the next", function()
-        Driver.openLevel("ThangLong")
-        local level = Driver.level("ThangLong")
-        level.safeFor = 1000
-        level.x, level.y = Map.at(5.9, 4.1)
-        Driver.wait(0.1)
-        for _, enemy in ipairs(level.enemies) do assert(enemy.group ~= 1, "the first group held on") end
-    end },
     { "gunners off the screen hold their fire", function()
         local level = open()
         local gunner = still(level.x, level.y + 130) -- close enough to shoot, but below the screen
@@ -511,7 +490,6 @@ return {
         level:follow(1)
         local thrower = still(Map.at(10.85, 5.4)) -- F3 stands between them, and he is still on the screen
         thrower.kind, thrower.reload = "pot", 0
-        thrower.group = 4 -- the rider is not past this group, so he stays
         level.enemies = { thrower }
         Driver.waitUntil("the wind-up", 1, function() return thrower.aiming end)
         Driver.waitUntil("the throw", 2, function() return level.pots[1] end)
@@ -582,31 +560,6 @@ return {
             assert(level.killed == 1, "a lap did not kill him")
         end
     end },
-    { "horsemen take turns, and fall back once the horse is well past", function()
-        Driver.openLevel("ThangLong")
-        local level = Driver.level("ThangLong")
-        level.safeFor = 1000
-        level.x, level.y = Map.at(19.0, 4.1)
-        level:follow(1)
-        local charged = false
-        for _ = 1, 600 do
-            Driver.step()
-            local coming = 0
-            for _, enemy in ipairs(level.enemies) do
-                if enemy.kind == "horse" and (enemy.charge or enemy.aiming) then coming = coming + 1 end
-                charged = charged or enemy.charge
-            end
-            assert(coming <= 1, "two at once")
-        end
-        assert(charged, "nobody charged")
-        level.x = Map.at(26.0, 4.1)
-        Driver.waitUntil("them to fall back", 8, function()
-            for _, enemy in ipairs(level.enemies) do
-                if enemy.kind == "horse" and enemy.group == 6 then return false end
-            end
-            return true
-        end)
-    end },
     { "a gunner takes aim, then the shot hurts", function()
         local level = open()
         local gunner = still(level.x + 60, level.y)
@@ -614,26 +567,6 @@ return {
         level.enemies = { gunner }
         Driver.waitUntil("the warning", 1, function() return gunner.aiming end)
         Driver.waitUntil("the hit", 4, function() return level.hearts == 2 end)
-    end },
-    { "the Mạc fall back from stand to stand and at last into the fort", function()
-        Driver.openLevel("ThangLong")
-        local level = Driver.level("ThangLong")
-        local total = #level.enemies
-        assert(total == 30, total .. " men")
-        for _, ux in ipairs({ 5.9, 8.2, 10.9, 13.4, 16.6, 22.7, 25 }) do
-            level.x = Map.at(ux, 4.1)
-            level.y = 20 -- out of everyone's way
-            level.safeFor = 1000
-            Driver.wait(2)
-        end
-        level.x = Map.at(26, 0)
-        Driver.waitUntil("everyone in the courtyard", 150, function()
-            for _, enemy in ipairs(level.enemies) do
-                if enemy.x < Map.doors.west.x or enemy.to then return false end
-            end
-            return true
-        end)
-        assert(#level.enemies == total and level:left() == total, "someone got away")
     end },
     { "three spear wounds lose, and Retry starts again", function()
         local level = open()

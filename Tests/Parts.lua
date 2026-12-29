@@ -75,11 +75,21 @@ return {
             level.enemies[3].x, level.enemies[3].y = cx - 2, cy + 18
             level.safeFor = 1000
         end },
+    { name = "thanglong-jump", about = "Thang Long, one lap over the end of a fence", level = "ThangLong",
+        setup = function()
+            local Map = require("Game.Levels.ThangLong.Map")
+            local level = Driver.level("ThangLong")
+            level:startAt(6.25 - 58 / 70, 4.85)
+            level.aim = 0 -- the ring crosses the end of the second fence, by its gap
+            level.enemies = { { x = level.x + level.RADIUS, y = level.y }, { x = 2000, y = 336 } }
+            level.safeFor = 5
+            Driver.wait(4)
+        end },
     { name = "thanglong-kegs", about = "Thang Long, one lap from lighting kegs", level = "ThangLong",
         setup = function()
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
-            level.x, level.y = Map.at(8.13 - 38 / 70, 5.23)
+            level:startAt(8.13 - 38 / 70, 5.23)
             level.safeFor = 5
             Driver.wait(4)
         end },
@@ -87,7 +97,7 @@ return {
         setup = function()
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
-            level.x, level.y = Map.at(12.63 - 38 / 70, 5.83)
+            level:startAt(12.63 - 38 / 70, 5.83)
             level.safeFor = 5
             Driver.wait(4)
         end },
@@ -95,7 +105,7 @@ return {
         setup = function()
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
-            level.x, level.y = Map.at(17.6, 4.1)
+            level:startAt(17.6, 4.1)
             level.safeFor = 1000
             Driver.wait(4)
         end },
@@ -104,8 +114,7 @@ return {
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
             Driver.wait(4)
-            level.x, level.y = Map.at(11.7, 3.7)
-            level:follow(1)
+            level:startAt(11.7, 3.7)
             level.safeFor = 2
         end },
     { name = "thanglong-horseman", about = "Thang Long, facing the horsemen", level = "ThangLong",
@@ -113,15 +122,14 @@ return {
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
             Driver.wait(4)
-            level.x, level.y = Map.at(18.7, 4.1)
-            level:follow(1)
+            level:startAt(18.7, 4.1)
             level.safeFor = 2
         end },
     { name = "thanglong-fort", about = "Thang Long, the fort gate", level = "ThangLong",
         setup = function()
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
-            level.x, level.y = Map.at(25.3, 4.1)
+            level:startAt(25.3, 4.1)
             level.safeFor = 1000
             Driver.wait(4)
         end },
@@ -129,7 +137,7 @@ return {
         setup = function()
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
-            level.x, level.y = Map.at(28.0, 4.1)
+            level:startAt(28.0, 4.1)
             level.safeFor = 1000
             Driver.wait(4)
         end },
@@ -138,8 +146,7 @@ return {
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
             Driver.wait(4)
-            level.x, level.y = Map.at(27.6, 4.1)
-            level:follow(1)
+            level:startAt(27.6, 4.1)
             level.safeFor = 2
         end },
     { name = "thanglong-river", about = "Thang Long, one lap from opening the east gate", level = "ThangLong",
@@ -147,8 +154,7 @@ return {
             local Map = require("Game.Levels.ThangLong.Map")
             local level = Driver.level("ThangLong")
             Driver.wait(4)
-            level.x, level.y = Map.at(31.0, 4.1)
-            level:follow(1)
+            level:startAt(31.0, 4.1)
             Driver.wait(0.5)
             local captain
             for _, enemy in ipairs(level.enemies) do captain = enemy.kind == "captain" and enemy or captain end

@@ -11,38 +11,74 @@ Agreed with An on 27 December 2026. The history behind it is in [the story](stor
 - The map is larger than the screen in both directions. The view holds still during a ride and follows him after.
 - The middle of the ring stays on dry ground, but he can ride through the mud and shallow water at the edge.
 - Fences, walls, crossed stakes, boulders and bamboo stop him. So do crates, until they break. He rides through kegs and pots.
-- The Mạc stand in groups. When he comes close or gets past, they fall back to the next group, and at last into the fort.
-- Gunners only fire from where the player can see them, and no more than two aim at once. If nobody is in view, an arrow points
-  to the nearest man left.
-- After a loss, Retry starts from the furthest of three places he has reached: the breach, the stone road or the fort. The groups
-  before that place do not come back.
+  Wooden fences he can [jump](#the-jump).
+- The way on is always open. Only the fort has to be cleared.
+- If nobody is in view, an arrow points to the nearest man he can reach.
+- After a loss, Retry starts from the furthest of three places he has reached: the breach, the stone road or the fort. The men
+  before that place do not come back, so a new try at the fort has only the men who hold it.
+
+## The jump
+
+Agreed with An on 29 December 2026, after a circle was stopped just short of closing by the end of a fence.
+
+- **Riding into a wooden fence, the horse jumps it by itself.** There is no new button, and the circle carries on, so it can
+  close. The same goes for the fence that stands alone.
+- **Two jumps.** Each one used comes back after five seconds, one after the other, whether he is riding or not. Two horseshoes
+  under the hearts show them: solid is ready, part solid is on its way back, broken outline is waiting its turn.
+- **With none left, the fence stops him.**
+- **Only wood.** Never the crossed stakes, the stakes thrown across a gap, the iron spikes, walls, gates, barricades, crates,
+  boulders or bamboo, nor the thickets at the ends of the fences.
+- **Only onto clear ground.** If something else is in the way of landing, or the ring runs along the fence instead of over it,
+  the fence stops him and no jump is used.
+- **He can jump back west,** to finish a circle. The stretch of road he has reached stays reached, and he can always jump east
+  again.
+- **The ring warns him,** while aiming and while riding: a solid yellow band where he will jump, a broken red one where he will
+  be stopped.
+
+## The rear guards
+
+The Mạc army is running for the river. Six rear guards cover it, one in each stretch of the road on [the map](#the-map-from-west-to-east).
+There are 30 men in all, with the captain.
+
+- **They hold their ground.** Nobody retreats. Men ahead wait in their own stretch and do not come back into the one before.
+  They fight once he is in their stretch and near their post.
+- **Ambushes.** Some spearmen hide in bushes. The bush shakes and throws leaves for a moment, then they spring out. The first
+  stretch has none.
+- **The way back closes.** Crossed stakes drop into the gap behind him at each of the second to fifth stretches. They wait until
+  he is through and are not thrown down in the middle of a circle. He cannot ride back that way, though he can still
+  [jump](#the-jump) a wooden fence. The Mạc behind him get through the stakes, on foot or mounted.
+- **Skipping is allowed, for now.** Men he leaves alive follow him into his stretch.
+- **One way only.** An enemy can always come in from behind, and once in cannot go back out.
+- **Taking turns.** No more than two spearmen and two gunners attack at once.
 
 ## Enemies
 
 | Enemy | What he does | How to beat him |
 | --- | --- | --- |
-| **Spearman** | Wounds the rider who touches him | Circle him without riding through him |
-| **Gunner** | Aims for a moment, then fires where the rider was | Circle him while he reloads, or draw his shot onto kegs or pots |
-| **Pot thrower** | Raises a pot, then lobs it over fences to where the rider stands. It breaks into a small green cloud. He does not throw at a rider close by | Keep moving, or get in close |
+| **Spearman** | Drifts closer. A red mark and a levelled spear warn, he fixes his aim, then makes a short lunge and rests. He gives up if the rider has got away. Touching him wounds | Keep moving once his aim is fixed, or circle him while he rests |
+| **Gunner** | Wanders, and backs off when the rider is close. Stands still while his gun swings to the rider, holds it, then fires exactly where the barrel points. There is no aiming line | Watch the barrel and move once it stops. Circle him while he reloads, or draw his shot onto kegs or pots. He only fires from where the player can see him |
+| **Pot thrower** | Wanders and keeps his distance. Raises a pot, then lobs it over fences to where the rider stands. It breaks into a small green cloud. He does not throw at a rider close by | Keep moving, or get in close |
 | **Horseman** | Rears, then charges in a wide arc. A hit is a wound. He rests after each charge | Step aside, then circle him while he rests. Or lead him onto a fence, the crossed stakes or the caltrops, which stun him |
 | **Captain** | Fires a slow, wide spread. The ground shows where it will go | Break his armor first: see [the fort](#the-fort) |
 
 - The landing place of a pot is marked by a green circle while it is in the air.
 - Throwers stand among the pots, on the stone road and in the courtyard. Two horsemen wait among the crossed
   stakes and one in the courtyard.
-- Horsemen charge one at a time. They hold their ground longer than the men on foot, and fall back only when he is well past.
-- There are 30 men in all, with the captain.
+- Horsemen charge one at a time.
 
 ## The fort
 
-1. **The west gate shuts behind him.** Men still outside run off and no longer count. Those inside fight to the end.
+1. **The west gate shuts behind him** as soon as he is inside. It stops him and all shots, but not the men he left alive
+   outside. No more than four of them are inside at a time. The rest wait at the gate without attacking and come in as places
+   free up. The fort's own men do not count towards the four. When nobody inside is left, the next ones hurry in.
 2. **The captain** walks from one set of kegs or pots to the next, and pauses at each. He turns slowly.
 3. **His armor turns the blade.** It has two plates, shown over his head. A keg blast or a green cloud breaks one plate and shakes
    him for a moment. When both are gone, a closed circle kills him.
 4. **His own shot sets off kegs and pots**, so he can be led into breaking his own armor.
 5. **Used kegs and pots are replaced** after eight seconds, falling in from above, for as long as he has armor. So there is always a
    way to beat him.
-6. **When the last man falls, the east gate opens.** An arrow points the way, and riding out to the river wins.
+6. **When the last man falls, the east gate opens.** That includes the men still waiting outside, and the count of Mạc left
+   counts them all. An arrow points the way, and riding out to the river wins.
 
 ## Hazards
 
@@ -120,6 +156,11 @@ An empty circle gives a faint cut at the edge, with no stillness, so the player 
 
 ## Still to build
 
-1. **An fights the thrower, the horsemen and the captain** and says what feels wrong.
+1. **An plays through the rear guards, the thrower, the horsemen and the captain** and says what feels wrong. Open questions:
+   - Does the ride out to the river feel like an ending, or too empty after the fight?
+   - Is it clear that kegs and pots break the captain's armor?
+   - Are the captain, a gunner and a thrower too much at once?
+   - Is Retry too kind?
+   - Are two jumps and five seconds right, and does jumping make the gaps matter too little?
 2. **Art.** Flat bands of color and soft light, in muddy colors, seen from above. One finished screen first.
 3. **The cards** before and after, and the end at the river at dusk.

@@ -85,8 +85,9 @@ How the level plays is in [thang-long.md](thang-long.md).
 - **Tradition:** the end of the Mạc ruler Mạc Mậu Hợp. One account has him caught disguised as a monk and executed; another
   disputes it. The cards leave him out.
 - **Unchecked:** the army sizes, which differ between accounts, and the march from Thanh Hóa in about ten days (board note).
-- **Invented:** riding in circles; Hoàng Đình Ái chasing men himself, his beard and his long đao; the fort and its captain; the pot throwers and
-  the Mạc horsemen here; the fences, kegs, poison pots, caltrops and crossed stakes on this road.
+- **Invented:** riding in circles and jumping the fences; Hoàng Đình Ái chasing men himself, his beard and his long đao; the fort and its captain; the pot throwers and
+  the Mạc horsemen here; the Mạc rear guards, their ambushes in the bushes and the stakes thrown across the gaps; the fences,
+  kegs, poison pots, caltrops and crossed stakes on this road.
 
 ## Between 1592 and 1785
 

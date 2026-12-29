@@ -55,16 +55,17 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
 | File | What it holds |
 | --- | --- |
 | [Map.lua](../Game/Levels/ThangLong/Map.lua) | Every position (`Map.at`), what blocks the horse, and the soldiers' routes |
-| [ThangLongLevel.lua](../Game/Levels/ThangLong/ThangLongLevel.lua) | Riding, soldiers, shots, camera |
+| [ThangLongLevel.lua](../Game/Levels/ThangLong/ThangLongLevel.lua) | Riding, the men's posts and moves, shots, camera |
+| [Jump.lua](../Game/Levels/ThangLong/Jump.lua) | Which stretches of a ring are blocked, and which the horse can jump |
 | [Strike.lua](../Game/Levels/ThangLong/Strike.lua) | Timing and drawing of the kill |
 | [Beard.lua](../Game/Levels/ThangLong/Beard.lua) | The hanging chain of points |
 | [Art.lua](../Game/Levels/ThangLong/Art.lua) | All other drawing, plain shapes for now |
 
-- After moving anything on the map, run `love . test thanglong thanglongfort`. It fails if a fighting area has room for a lap in under 25% of ring
+- After moving anything on the map, run `love . test thanglong thanglongfort thanglongguard thanglongjump`. It fails if a fighting area has room for a lap in under 25% of ring
   positions, or if the horse or soldiers cannot get from the gate to the river. Measured: 32% (the
   stakes) to 60% (F4 to F5). It also fails if two things overlap or a plant stands on a dike.
 - Riding uses `InputManager:isKnobButtonHeld()`, like the escape level. Not tried on the Pi.
-- `love . play thanglong-strike` starts one lap from a kill. Other parts: `-kegs`, `-pots`, `-cuma`, `-thrower`, `-horseman`, `-fort`, `-courtyard`,
+- `love . play thanglong-strike` starts one lap from a kill. Other parts: `-jump`, `-kegs`, `-pots`, `-cuma`, `-thrower`, `-horseman`, `-fort`, `-courtyard`,
   `-captain`, `-river`.
 - An object's `x, y` is where it touches the ground. `Art.standing` cuts everything upright into pieces with a `base`, and
   `Art.drawSorted` draws them from back to front with the men and the horse. Fences are one piece per stake.
@@ -72,12 +73,28 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
   every time. A `thicket` is an invisible solid block at the end of a fence, with bamboo and bushes drawn on it.
 - Crates, kegs and pots share `Map.breakables`, but only crates stop the horse; each game gets its own copy, because a lit fuse is kept on the keg. The soldiers'
   routes are worked out once with everything standing, so they still walk round kegs that are gone.
-- The fort's gates are `door` entries in `level.breakables`, so they stop the horse and shots, but nothing breaks them. `runFort` in
-  `ThangLongLevel.lua` shuts and opens them. The men's routes ignore them, so whoever is outside when the west gate shuts is
-  marked `lost` and runs off.
+- The fort's gates are `door` entries in `level.breakables`, so they stop the horse and shots, but nothing breaks them. The stakes
+  in the gaps are `bar` entries there too. `runFort` shuts and opens the gates. The men's routes ignore doors and bars, which is
+  how men left behind walk through them.
+- Jumping: `Jump.stretches` samples the whole ring every `Jump.STEP`. `Level:ride` and the ring's colours (`Level:marks`) both
+  read it, so they cannot disagree. A stretch is jumpable when only `wood` solids block it and it is no longer than `Jump.MAX_ARC`
+  (2 radians). `level.leap` is a jump under way; `Level:fly` finishes it whatever the input. `level.jumps` and `level.mending`
+  hold the count; `JUMPS`, `JUMP_BACK` and `LEAP_SPEED` are at the top of `ThangLongLevel.lua`.
+- `Level:stretches` caches per ring and obstacles. Code that adds, removes or moves a blocking thing must add one to
+  `level.changes`. Only the horse jumps: men use their own movement.
+- Sections are `Map.sections`, each starting at its `west` line. `POSTS`, `AMBUSHES` and `HORSEMEN` in `ThangLongLevel.lua` place
+  the men by section number. `level.section` is the one the horse has reached.
+- One-way rule: every move of a man (walk, lunge, charge, push) goes through `Level:goesBack`. A man west of the horse's section is
+  marked `entering` and `comeAfter` walks him in along `level.ways`. It moves him directly, without collision.
+- Fort queue: `Level:admit` gives followers `admitted` (at most `FORT_GUESTS`); the rest stand at `Level:place` spots outside the
+  west gate. `level.hurry` is set while nobody is inside. `Level:shutOut` is what the arrow skips.
+- A hiding man has `enemy.hiding`, an entry of `level.hides` that `Art.hide` draws. It stays on the field as an empty bush.
+- `level:startAt(ux, uy)` puts the horse further along and removes the men of earlier sections. Use it in tests and parts, not a bare
+  `level.x`, unless the men behind are meant to follow.
 - Restart points: `level.reached` survives only when the lost banner's Retry sets `retrying` (in `Kit.lua`). Any other way into the
   level starts from the breach.
 - The captain's `BEAT` has to pass within `BLAST` or `CLOUD` of every set in the courtyard. A test checks this.
 - A keg's blast is a `Strike` made by `Strike.blast`, so its bodies work as for a lap.
-- `enemy.kind` is `spear`, `gun`, `pot`, `horse` or `captain`. In a test, give a lone man a `group` the rider has not passed, or he runs away.
-- The numbers for throwing, charging, fuse, blast, cloud and slowing are at the top of `ThangLongLevel.lua`.
+- `enemy.kind` is `spear`, `gun`, `pot`, `horse` or `captain`. A man with no `section` (most tests) always
+  fights and has no one-way rule.
+- The numbers for spears, guns, the fort queue, throwing, charging, fuse, blast, cloud and slowing are at the top of `ThangLongLevel.lua`.

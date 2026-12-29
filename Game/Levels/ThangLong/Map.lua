@@ -265,6 +265,21 @@ for _, at in ipairs({ { 29.95, 5.8 }, { 32.35, 5.8 }, { 29.95, 2.4 }, { 32.35, 2
     thing(Map.solids, "barricade", at[1], at[2], 54, 9)
 end
 
+-- The sections, each held by its own rear guard: where it starts, and the gap in the fence there. Crossed stakes bar the
+-- gap once the horse is through. The first has no bar, since there is only the quiet breach behind it.
+Map.sections = { { 4.1 }, { 6.25, 3.4, 4.85 }, { 11.35, 2.85, 4.35 }, { 13.85, 3.9, 5.4 }, { 17.0, 3.35, 4.85 },
+    { W + 0.52, 2.95, 5.25 } }
+for number, section in ipairs(Map.sections) do
+    local south, north = section[2] or 4.6, section[3] or 5.6
+    section.west = Map.at(section[1], 0)
+    section.entry = { Map.at(section[1] + 0.5, (south + north) / 2) }
+    if number > 1 and number < #Map.sections then
+        local _, top = Map.at(0, north)
+        local _, bottom = Map.at(0, south)
+        section.bar = { x = section.west - 7, y = top, w = 14, h = bottom - top }
+    end
+end
+
 function Map.newBreakables()
     local list = {}
     for i, r in ipairs(Map.breakables) do
@@ -287,13 +302,14 @@ local LONG, DEEP = 9, 3
 local function blocks(r, x, y)
     return x > r.x - LONG and x < r.x + r.w + LONG and y > r.y - DEEP and y < r.y + r.h + DEEP
 end
-function Map.canRide(x, y, breakables)
+-- `solids`: only these fixed things, when the caller has already picked out those that matter
+function Map.canRide(x, y, breakables, solids)
     if not Map.dry(x, y, Map.EDGE) or x >= Map.width - 6 then return false end
-    for _, r in ipairs(Map.solids) do
+    for _, r in ipairs(solids or Map.solids) do
         if blocks(r, x, y) then return false end
     end
     for _, r in ipairs(breakables) do
-        if (r.kind == "crate" or r.kind == "door") and blocks(r, x, y) then return false end
+        if (r.kind == "crate" or r.kind == "door" or r.kind == "bar") and blocks(r, x, y) then return false end
     end
     return true
 end
@@ -336,12 +352,13 @@ function Map.canStand(x, y)
 end
 
 -- The way to one place from everywhere: each open cell holds its distance in cells. It is slow to work out, so
--- the level asks for every way while it loads, and it is kept for the next try.
+-- the level asks for every way while it loads, and it is kept for the next try. With `limit`, only the cells that near are
+-- worked out, which is quick, and nothing is kept.
 local CELL = 10
 local COLUMNS, ROWS = math.ceil(Map.width / CELL), math.ceil(Map.height / CELL)
 local open
 local ways = {}
-function Map.wayTo(x, y)
+function Map.wayTo(x, y, limit)
     if not open then
         open = {}
         for c = 0, COLUMNS - 1 do
@@ -349,7 +366,7 @@ function Map.wayTo(x, y)
         end
     end
     local first = math.floor(x / CELL) * ROWS + math.floor(y / CELL)
-    if ways[first] then return ways[first] end
+    if ways[first] and not limit then return ways[first] end
     local way, queue, head = { [first] = 0 }, { first }, 1
     while queue[head] do
         local cell = queue[head]
@@ -357,13 +374,13 @@ function Map.wayTo(x, y)
         local r = cell % ROWS
         for _, step in ipairs({ ROWS, -ROWS, r < ROWS - 1 and 1 or 0, r > 0 and -1 or 0 }) do
             local to = cell + step
-            if open[to] and not way[to] then
+            if open[to] and not way[to] and way[cell] < (limit or math.huge) then
                 way[to] = way[cell] + 1
                 table.insert(queue, to)
             end
         end
     end
-    ways[first] = way
+    if not limit then ways[first] = way end
     return way
 end
 

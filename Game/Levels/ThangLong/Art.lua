@@ -454,6 +454,16 @@ local PIECES = {
             end)
         end
     end,
+    -- Crossed stakes thrown across a gap in a fence
+    bar = function(list, r)
+        local count = math.ceil(r.h / 20)
+        for i = 1, count do
+            local y = r.y + r.h * i / count
+            piece(list, r.x + r.w / 2, y, function()
+                crossed({ x = r.x, w = r.w, y = y - 10 - 70 * (r.drop or 0) ^ 2, h = 10 })
+            end)
+        end
+    end,
     barricade = function(list, r)
         for x = r.x, r.x + r.w - 9, 9 do
             piece(list, x, r.y + r.h, function() box(x, r.y - 7, 9, 16, 0x9a7040) end)
@@ -519,6 +529,26 @@ function Art.standing(cx, cy, breakables, people)
     add(fixed)
     for _, r in ipairs(breakables) do add(piecesOf(r)) end
     return list
+end
+
+-- A bush with a man in it. shake: 0 still, up to 1 just before he springs out
+function Art.hide(x, y, shake, time)
+    love.graphics.push()
+    love.graphics.translate(x + math.sin(time * 40) * 5 * shake, y)
+    love.graphics.scale(1.15 + 0.12 * math.sin(time * 27) * shake, 1.15 - 0.12 * math.sin(time * 27) * shake)
+    PLANTS.bush(0, -8)
+    love.graphics.pop()
+    if shake <= 0 then return end
+    for i = 0, 9 do -- leaves fly off it
+        local t = (time * 1.8 + i / 10) % 1
+        local a = math.pi * (0.05 + 0.9 * i / 9) -- fanned out over the top
+        local lx = x + math.cos(a) * (10 + 16 * t)
+        local ly = y - 12 - math.sin(a) * (10 + 22 * t) + 18 * t * t
+        Kit.set(0x000000, 1 - t)
+        love.graphics.ellipse("fill", lx, ly, 4.5, 3)
+        Kit.set(i % 2 == 0 and 0xc4dc8a or 0x8fb06a, 1 - t)
+        love.graphics.ellipse("fill", lx, ly, 3.2, 1.8)
+    end
 end
 
 function Art.drawSorted(list)
@@ -682,9 +712,23 @@ function Art.soldier(x, y, man, lean, alpha)
         Kit.set(0x000000, alpha)
         love.graphics.rectangle("fill", px - 2, py - 6, 4, 2)
     elseif gun then
-        local at = man.aiming and man.heading or -math.pi / 4
+        -- Long enough to read where it points: that is the only sign of where the shot will go
+        local at = man.barrel or -math.pi / 4
+        local dx, dy = math.cos(at), math.sin(at)
+        love.graphics.setLineWidth(4)
+        love.graphics.line(-dx * 4, -dy * 4, dx * 19, dy * 19)
+        Kit.set(0xb4bcc0, alpha)
         love.graphics.setLineWidth(2)
-        love.graphics.line(0, 0, math.cos(at) * 10, math.sin(at) * 10)
+        love.graphics.line(dx * 3, dy * 3, dx * 18, dy * 18)
+        love.graphics.setLineWidth(1)
+    elseif man.aiming or man.thrust then -- the spear is levelled at the horse
+        local dx, dy = math.cos(man.heading), math.sin(man.heading)
+        local out = man.thrust and 6 or 0
+        love.graphics.setLineWidth(3)
+        love.graphics.line(dx * (out - 6), dy * (out - 6), dx * (out + 14), dy * (out + 14))
+        Kit.set(0xdfe6e4, alpha)
+        love.graphics.setLineWidth(2)
+        love.graphics.line(dx * (out + 9), dy * (out + 9), dx * (out + 14), dy * (out + 14))
         love.graphics.setLineWidth(1)
     else
         love.graphics.line(4, -11, 4, 5)
@@ -786,11 +830,60 @@ end
 -- Where the beard hangs from
 function Art.chin(x, y, facing) return x + 3 * facing, y - 19 end
 
--- x, y: where the hooves touch the ground
-function Art.rider(x, y, facing, gallop, splash, beard, blade, turn)
+-- A jump the horse has: filled 1 ready, under 1 on its way back, nil waiting its turn. Told apart by shape: a solid
+-- shoe with its nail holes, a thin one with part gone solid, and a broken outline.
+local SHOE = { -4.5, 6, -5, 0 } -- a horseshoe, open at the bottom: left heel, round the toe, right heel
+for i = 1, 11 do
+    local a = math.pi + math.pi * i / 12
+    SHOE[#SHOE + 1], SHOE[#SHOE + 2] = math.cos(a) * 5, math.sin(a) * 5.5
+end
+for _, v in ipairs({ 5, 0, 4.5, 6 }) do SHOE[#SHOE + 1] = v end
+
+function Art.horseshoe(x, y, filled)
+    love.graphics.push()
+    love.graphics.translate(x, y)
+    local points = #SHOE / 2
+    local function run(width, color, from, to)
+        love.graphics.setLineWidth(width)
+        Kit.set(color)
+        for i = from, to - 1 do
+            love.graphics.line(SHOE[2 * i - 1], SHOE[2 * i], SHOE[2 * i + 1], SHOE[2 * i + 2])
+            love.graphics.circle("fill", SHOE[2 * i + 1], SHOE[2 * i + 2], width / 2.4)
+        end
+    end
+    if filled == 1 then
+        run(3.4, 0x3a2e24, 1, points)
+        Kit.set(0xfdf6e3)
+        for _, i in ipairs({ 3, 5, 11, 13 }) do love.graphics.circle("fill", SHOE[2 * i - 1], SHOE[2 * i], 0.7) end
+    elseif filled then
+        run(1, 0x3a2e24, 1, points)
+        run(3.4, 0x9a7040, 1, 1 + math.floor(filled * (points - 1)))
+    else
+        love.graphics.setLineWidth(1)
+        Kit.set(0x3a2e24, 0.7)
+        for i = 1, points - 1, 2 do
+            love.graphics.line(SHOE[2 * i - 1], SHOE[2 * i], SHOE[2 * i + 1], SHOE[2 * i + 2])
+        end
+    end
+    love.graphics.pop()
+    love.graphics.setLineWidth(1)
+end
+
+-- Dust where he comes down. t: 0 on landing, 1 gone
+function Art.dust(x, y, t)
+    Kit.set(0xe6dcc0, 0.9 * (1 - t))
+    for side = -1, 1, 2 do
+        for i = 1, 3 do
+            love.graphics.circle("fill", x + side * (6 + i * 4 + 8 * t), y - i + 2 - 5 * t, 4 - i * 0.7)
+        end
+    end
+end
+
+-- x, y: where the hooves touch the ground, or would if he were not `lift` above it
+function Art.rider(x, y, facing, gallop, splash, beard, blade, turn, lift)
     Kit.set(0x000000, 0.18)
-    love.graphics.ellipse("fill", x, y, 13, 4)
-    y = y - 9
+    love.graphics.ellipse("fill", x, y, 13 - (lift or 0) / 6, 4)
+    y = y - 9 - (lift or 0)
     -- Held behind his shoulder at rest, and over the horse when it swings
     Art.longDao(x - 7 * facing, y - 6, blade, turn)
     if splash then

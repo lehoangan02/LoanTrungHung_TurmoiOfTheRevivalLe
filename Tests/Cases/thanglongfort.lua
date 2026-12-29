@@ -19,9 +19,10 @@ local function alone()
     level.safeFor = 1000
     level.x, level.y = Map.at(27.6, 4.1)
     level:follow(1)
-    Driver.waitUntil("the gate to shut", 1, function() return level.shut end)
+    Driver.waitUntil("the gate to shut", 4, function() return level.shut end)
     local captain = captainOf(level)
     captain.reload, captain.pause = 1000, 1000
+    captain.awake = true -- as if the horse had already come near his post
     level.enemies, level.shots, level.pots = { captain }, {}, {}
     return level, captain
 end
@@ -58,24 +59,93 @@ local function lose(level)
 end
 
 return {
-    { "the west gate shuts behind the horse, and men left outside run off", function()
+    { "the west gate shuts behind the horse at once, and stops him but not the men behind", function()
         local level = open()
         level.safeFor = 1000
         assert(Map.canRide(Map.doors.west.x + 6, level.y, level.breakables), "shut from the start")
         level.x, level.y = Map.at(27.6, 4.1)
         level:follow(1)
-        local x, y = Map.at(25.6, 4.1)
-        local late = { x = x + 8, y = y, group = 6 }
-        table.insert(level.enemies, late)
-        Driver.wait(0.5)
-        assert(level.shut, "the gate is open")
+        Driver.step()
+        assert(level.shut, "it did not shut at once")
         assert(not Map.canRide(Map.doors.west.x + 6, level.y, level.breakables), "rode out through the gate")
-        Driver.wait(4)
-        for _, enemy in ipairs(level.enemies) do
-            assert(enemy.x > Map.doors.west.x, "someone is still outside")
-            assert(enemy.group == 7, "a man of group " .. tostring(enemy.group) .. " is inside")
+        assert(level:left() == 30, level:left() .. " left")
+    end },
+    { "men left outside come in, never more than four at a time, and none go back out", function()
+        local level = open() -- all thirty skipped
+        level.safeFor = 1000
+        level.x, level.y = Map.at(27.6, 4.1)
+        level:follow(1)
+        Driver.step()
+        local west = Map.sections[6].west
+        local inside = {}
+        local function check()
+            local guests = 0
+            for _, man in ipairs(level.enemies) do
+                if man.x > west then
+                    inside[man] = true
+                    if man.admitted then guests = guests + 1 end
+                    assert(man.admitted or man.section == 6, "walked in without being let in")
+                else
+                    assert(not inside[man], "a " .. man.kind .. " went back out")
+                end
+            end
+            assert(guests <= 4, guests .. " followers inside")
+            return guests
         end
-        assert(level:left() == 7, level:left() .. " in the courtyard") -- five on foot, a horseman and the captain
+        Driver.waitUntil("four of them inside", 120, function() return check() == 4 end)
+        for _ = 1, 600 do
+            Driver.step()
+            check()
+        end
+        local arrowless = 0
+        for _, man in ipairs(level.enemies) do if level:shutOut(man) then arrowless = arrowless + 1 end end
+        assert(arrowless > 10, "nobody waits outside")
+        -- Kill whoever is inside, again and again, until the last has been let in
+        local frames = 0
+        Driver.waitUntil("all of them to fall", 240, function()
+            check()
+            frames = frames + 1
+            for i = #level.enemies, 1, -1 do
+                if level.enemies[i].x > west and frames % 120 == 0 then table.remove(level.enemies, i) end
+            end
+            assert(#level.enemies == 0 or not level.open, "the east gate opened with men still waiting")
+            return #level.enemies == 0
+        end)
+        io.stdout:write(string.format("      the last of them fell after %.0f s of fighting\n", frames / 60))
+        Driver.step()
+        assert(level.open, "the east gate stayed shut")
+    end },
+    { "a man on the wrong side of a section walks in, and does not go back out", function()
+        for _, number in ipairs({ 3, 6 }) do
+            local level = open()
+            level.safeFor = 1000
+            local section = Map.sections[number]
+            level:startAt(number == 3 and 12.6 or 27.6, 4.1)
+            Driver.step()
+            local x, y = section.west - 40, section.entry[2]
+            local man = { x = x, y = y, section = number, kind = "spear", post = { x, y }, reload = 1000, stunned = 0 }
+            level.enemies = { man }
+            Driver.waitUntil("him to walk in", 20, function() return man.x > section.west + 16 end)
+            for _ = 1, 600 do
+                Driver.step()
+                assert(man.x > section.west, "back out of section " .. number)
+            end
+        end
+    end },
+    { "a charge stops short of the start of its section", function()
+        local level = open()
+        level.safeFor = 1000
+        level:startAt(12.6, 4.1)
+        local west = Map.sections[3].west
+        level.x, level.y = west - 30, Map.sections[3].entry[2]
+        local man = { x = west + 40, y = level.y, section = 3, kind = "horse", post = { west + 40, level.y }, facing = -1,
+            stunned = 0, rest = 0, reload = 1000, charge = 2, heading = math.pi }
+        level.enemies, level.breakables = { man }, {}
+        level.section, level.barred = 3, { true, true, true }
+        for _ = 1, 180 do
+            Driver.step()
+            assert(man.x > west, "he charged back out")
+        end
     end },
     { "shots and laps do not break the gates", function()
         local level = alone()
@@ -171,12 +241,12 @@ return {
         local level = alone()
         for i = 1, 5 do
             local x, y = Map.at(29.6, 4.5 - 0.2 * i)
-            table.insert(level.enemies, { x = x, y = y, group = 7, kind = "gun", reload = 0 })
+            table.insert(level.enemies, { x = x, y = y, kind = "gun", reload = 0 })
         end
         local most = 0
         for _ = 1, 300 do
             Driver.step()
-            most = math.max(most, level:gunsAiming())
+            most = math.max(most, level:aiming("gun"))
         end
         assert(most == 2, most .. " at once")
     end },
@@ -205,10 +275,10 @@ return {
         Driver.wait(0.2)
         lose(level)
         assert(math.abs(level.x - Map.at(14.5, 0)) < 2, "not on the stone road")
-        for _, enemy in ipairs(level.enemies) do assert(enemy.group >= 5, "group " .. enemy.group .. " is back") end
+        for _, enemy in ipairs(level.enemies) do assert(enemy.section >= 4, "section " .. enemy.section .. " is back") end
         level.safeFor = 1000
         level.x, level.y = Map.at(27.6, 4.1)
-        Driver.wait(0.5)
+        Driver.waitUntil("the gate to shut", 4, function() return level.shut end)
         lose(level)
         assert(level.shut and level.x > Map.doors.west.x, "not in the fort")
         assert(level:left() == 7 and captainOf(level).armor == 2, "the wrong men")
