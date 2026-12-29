@@ -30,10 +30,12 @@ Agreed with An on 29 December 2026, after a circle was stopped just short of clo
   boulders or bamboo, nor the thickets at the ends of the fences.
 - **Only onto clear ground.** If something else is in the way of landing, or the ring runs along the fence instead of over it,
   the fence stops him and no jump is used.
-- **He can jump back west,** to finish a circle. The stretch of road he has reached stays reached, and he can always jump east
-  again.
+- **No jumping back into an earlier stretch.** Once the stakes are down in a gap, that fence cannot be jumped westward: it
+  stops him and no jump is used. Jumping east still works. Before the stakes drop he can jump back, so a circle that comes
+  through the gap can still close over the fence. The first fence, which gets no stakes, and the lone fence can be jumped both
+  ways. Should he ever end up west of the stakes, he can always get back east.
 - **The ring warns him,** while aiming and while riding: a solid yellow band where he will jump, a broken red one where he will
-  be stopped.
+  be stopped. Past a gap with stakes, the fence behind him shows red.
 
 ## The rear guards
 
@@ -45,8 +47,8 @@ There are 30 men in all, with the captain.
 - **Ambushes.** Some spearmen hide in bushes. The bush shakes and throws leaves for a moment, then they spring out. The first
   stretch has none.
 - **The way back closes.** Crossed stakes drop into the gap behind him at each of the second to fifth stretches. They wait until
-  he is through and are not thrown down in the middle of a circle. He cannot ride back that way, though he can still
-  [jump](#the-jump) a wooden fence. The Mạc behind him get through the stakes, on foot or mounted.
+  he is through and are not thrown down in the middle of a circle. He cannot ride back that way, nor
+  [jump](#the-jump) back over that fence. The Mạc behind him get through the stakes, on foot or mounted.
 - **Skipping is allowed, for now.** Men he leaves alive follow him into his stretch.
 - **One way only.** An enemy can always come in from behind, and once in cannot go back out.
 - **Taking turns.** No more than two spearmen and two gunners attack at once.

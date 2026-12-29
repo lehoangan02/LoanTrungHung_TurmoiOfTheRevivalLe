@@ -17,21 +17,21 @@ Every command except `play` is silent. Add `--sound` at the end to hear it, only
 
 `love . test` exits with 0 when everything passes and 1 when something fails.
 
-## Debug menu on the Mac
+## Playtest menu on the Mac
 
-When the game runs from the repo folder, the Mac menu bar has a **Debug** menu: **Pick a Level** starts a level, and
+When the game runs from the repo folder, the Mac menu bar has a **Playtest** menu: **Pick a Level** starts a level, and
 **Pick a Sublevel** opens any part of it. It does not change your saved progress.
 
-**View Flow** opens a second window with a chart of the whole game: menus, levels, sub-levels and cutscenes.
+**View ▸ Level Map** opens a window with the whole map of Thăng Long, its places numbered, and the horse and soldiers
+where they are at that moment. It opens with the whole map in view. Move and zoom as in View Flow, below. Pick it again to draw it afresh. A level gets one by
+having an `overview` function.
+
+**View ▸ View Flow** opens a second window with a chart of the whole game: menus, levels, sub-levels and cutscenes.
 Drag to move around. Scroll, pinch or press + and - to zoom; 0 goes back to normal size, and zooming
 out stops when everything is in view. It is drawn as vectors,
 so it stays sharp at any zoom. Level order, sub-levels and planned cutscene cards are read from the game and
 [the story](../Documents/Design/story.md) each time it opens. The stages inside a level and the cutscenes already
 in the game are listed by hand in [Flowchart.lua](../Game/Debug/Flowchart.lua): update them when one changes.
-
-**View ▸ Level Map** opens a window with the whole map of Thăng Long, its places numbered, and the horse and soldiers
-where they are at that moment. It opens with the whole map in view. Move and zoom as in View Flow. Pick it again to draw it afresh. A level gets one by
-having an `overview` function.
 
 **View ▸ Font** switches all the game's text between Itim, the usual font, and Geo, the old pixel font, for trying
 text on a small screen. The title on the start menu keeps its own lettering. The choice is remembered for runs that

@@ -1,4 +1,4 @@
--- Scrolling macOS windows for pictures: the flowchart behind Debug > View Flow, and View > Level Map.
+-- Scrolling macOS windows for pictures: the flowchart behind View > View Flow, and View > Level Map.
 -- LÖVE has only one window of its own, so these are made through AppKit, like the menu in MacMenu.lua.
 -- Drag to move around. Zoom by scrolling, pinching or with the + and - keys; 0 resets. Zooming out stops when the
 -- whole picture is in view, and a picture smaller than the window one way is kept in the middle.

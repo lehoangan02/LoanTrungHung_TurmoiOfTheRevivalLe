@@ -411,8 +411,25 @@ function Level:advance(cx, cy, turn)
     end
 end
 
+-- Where the stretch takes the horse over the line of a fence whose gap is barred behind him, if it does
+function Level:barredFence(stretch, cx)
+    local from = cx - math.cos(stretch.from) * Level.RADIUS
+    local to = cx - math.cos(stretch.from + stretch.len) * Level.RADIUS
+    for number, section in ipairs(Map.sections) do
+        if self.barred[number] and (from - section.west) * (to - section.west) < 0 then return section.west end
+    end
+end
+
+-- Whether he can jump a stretch met going `way`. Once the stakes are down behind him, its fence cannot be jumped back west.
+function Level:canLeap(stretch, cx, way)
+    if not stretch.wood then return false end
+    local fence = self:barredFence(stretch, cx)
+    local entry = way > 0 and stretch.from or stretch.from + stretch.len
+    return not fence or cx - math.cos(entry) * Level.RADIUS < fence
+end
+
 -- Ride `turn` radians round the ring. Water, walls, fences and crates stop the horse, and iron spikes wound him. A
--- wooden fence he jumps, if he has a jump left. He rides through kegs and pots.
+-- wooden fence he jumps, if he has a jump left (but not back over one barred behind him). He rides through kegs and pots.
 function Level:ride(turn)
     if turn == 0 then return end
     local cx, cy = self:center()
@@ -429,7 +446,7 @@ function Level:ride(turn)
         self:advance(cx, cy, way * go / steps)
     end
     if not met then return end
-    if stretch.wood and self.jumps > 0 then
+    if self.jumps > 0 and self:canLeap(stretch, cx, way) then
         self.jumps = self.jumps - 1
         local exit = way > 0 and stretch.from + stretch.len or stretch.from
         local arc = ((exit - self.aim) * way) % (2 * math.pi)
@@ -1042,7 +1059,8 @@ function Level:moveSoldier(enemy, dt)
 end
 
 -- Which parts of the ring to colour: { from, len, jump }. Yellow (jump) as far as his jumps go, counted in the way he
--- is riding, or from the nearest while he has not set off. Red (not jump) where he will be stopped.
+-- is riding, or from the nearest while he has not set off. Red (not jump) where he will be stopped. It asks canLeap and
+-- barredFence, as the ride does.
 function Level:marks()
     local cx, cy
     if self.leap then cx, cy = self.leap.cx, self.leap.cy else cx, cy = self:center() end
@@ -1056,9 +1074,19 @@ function Level:marks()
         if far <= ahead then table.insert(order, { stretch = stretch, far = far }) end
     end
     table.sort(order, function(a, b) return a.far < b.far end)
-    local jumps, stopped, marks = self.jumps, false, {}
+    local jumps, stopped, marks, crossed = self.jumps, false, {}, {}
     for _, one in ipairs(order) do
-        local jump = not stopped and one.stretch.wood and jumps > 0
+        local can
+        if underway then
+            can = self:canLeap(one.stretch, cx, self.way)
+        else
+            -- Which way he will go is not known. From east of a barred fence he can only meet it going west; from west
+            -- of it he can jump it once, and not back.
+            local fence = self:barredFence(one.stretch, cx)
+            can = one.stretch.wood and not (fence and (self.x > fence or crossed[fence]))
+            if can and fence and jumps > 0 then crossed[fence] = true end
+        end
+        local jump = not stopped and can and jumps > 0
         if jump then jumps = jumps - 1 elseif underway then stopped = true end
         table.insert(marks, { from = one.stretch.from, len = one.stretch.len, jump = jump })
     end

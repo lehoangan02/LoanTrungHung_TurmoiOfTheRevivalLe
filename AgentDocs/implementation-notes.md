@@ -80,6 +80,9 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
   read it, so they cannot disagree. A stretch is jumpable when only `wood` solids block it and it is no longer than `Jump.MAX_ARC`
   (2 radians). `level.leap` is a jump under way; `Level:fly` finishes it whatever the input. `level.jumps` and `level.mending`
   hold the count; `JUMPS`, `JUMP_BACK` and `LEAP_SPEED` are at the top of `ThangLongLevel.lua`.
+- Barred fences: `Level:canLeap(stretch, cx, way)` refuses a westward jump over a fence whose `level.barred` is set. The ride and
+  `Level:marks` both ask it; `Level:barredFence` also lets the marks judge a ring while aiming, when the direction is unknown.
+  It is decided live, so only the stretches are cached.
 - `Level:stretches` caches per ring and obstacles. Code that adds, removes or moves a blocking thing must add one to
   `level.changes`. Only the horse jumps: men use their own movement.
 - Sections are `Map.sections`, each starting at its `west` line. `POSTS`, `AMBUSHES` and `HORSEMEN` in `ThangLongLevel.lua` place

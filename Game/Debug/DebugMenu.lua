@@ -1,6 +1,7 @@
--- The Debug menu in the Mac menu bar: jump to any level, or to a spot inside one, and see how they connect.
+-- The Playtest menu in the Mac menu bar: jump to any level, or to a spot inside one.
 -- Its spots are the parts in Tests/Parts.lua, the same ones "love . play <part>" opens.
--- Also adds View > Font, which is remembered from one run to the next, and View > Level Map.
+-- Also adds View > Font, which is remembered from one run to the next, View > Level Map, and View > View Flow, the
+-- chart of how the levels connect.
 local FontLoader = require("Game.Fonts.FontLoader")
 
 local DebugMenu = {}
@@ -41,7 +42,7 @@ local function open(part)
         if part.setup then part.setup() end
     end)
     Driver.releaseControls()
-    if not ok then print("Debug menu could not open " .. part.name .. ": " .. message) end
+    if not ok then print("Playtest menu could not open " .. part.name .. ": " .. message) end
     love.timer.step() -- do not count the skipped time as one long frame
 end
 
@@ -76,11 +77,11 @@ function DebugMenu.install()
             fontItem("Geo (Old Pixel Font)", "Geo"),
         } },
         { title = "Level Map", choose = viewMap },
+        { title = "View Flow", choose = function() require("Game.Debug.FlowWindow").open() end },
     } }, 1)
-    DebugMenu.menu.add({ title = "Debug", items = {
+    DebugMenu.menu.add({ title = "Playtest", items = {
         { title = "Pick a Level", items = levels },
         { title = "Pick a Sublevel", items = sublevels },
-        { title = "View Flow", choose = function() require("Game.Debug.FlowWindow").open() end },
     } })
 end
 
