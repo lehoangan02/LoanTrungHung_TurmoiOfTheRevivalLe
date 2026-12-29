@@ -309,4 +309,36 @@ case("nobody gets round the shut gates of the fort, or out through its walls", f
     end)
 end)
 
+-- A jump puts him exactly where a stretch ends. There, rounding can place him inside the whole of a joined stretch and
+-- past its last piece at once, which once stopped the game.
+table.insert(cases, { "landing exactly at the end of a joined fence and bamboo is no gap in it", function()
+    local Jump = require("Game.Levels.ThangLong.Jump")
+    local level = open()
+    local joined = 0
+    for _, ux in ipairs({ 4.1, 6.25 }) do
+        local fence = (Map.at(ux, 0))
+        local top = Map.banks(fence)
+        for dx = -36, 36, 6 do
+            for dy = 0, 60, 4 do
+                local cx, cy = fence + dx, top + dy
+                local path = level:pathAt(cx, cy)
+                local list = Jump.stretches(cx, cy, level.breakables, path, (level:hard(cx, cy)))
+                for _, stretch in ipairs(list) do
+                    for lap = -4, 4 do
+                        for ulp = -12, 12 do
+                            if stretch.parts then
+                                local a = stretch.from + stretch.len + lap * TURN
+                                a = a + ulp * 2.2e-16 * math.max(1, math.abs(a))
+                                assert(#Jump.split(list, a, cx, cy, path) == #list, "taken for a gap")
+                                joined = joined + 1
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    assert(joined > 0, "no joined stretch was tried")
+end })
+
 return cases

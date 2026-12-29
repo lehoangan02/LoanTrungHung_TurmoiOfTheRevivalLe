@@ -119,6 +119,8 @@ function Jump.split(list, a, cx, cy, path)
                     and before or after
                 side[#side + 1] = part
             end
+            -- He has just landed at the very end, and rounding still counts him inside: not in a gap either
+            if #before == 0 or #after == 0 then return list end
             local out = {}
             for k, other in ipairs(list) do
                 if k ~= i then out[#out + 1] = other end
