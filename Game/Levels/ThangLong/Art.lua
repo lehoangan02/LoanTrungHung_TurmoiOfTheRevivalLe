@@ -416,12 +416,11 @@ local function fence(iron)
     end
 end
 
-local function four(one, below)
+-- One keg or pot of a set
+local function single(one, below)
     return function(list, r)
-        for i = 0, 3 do
-            local x, y = r.x + 6.5 + (i % 2) * 13, r.y + 6.5 + math.floor(i / 2) * 13
-            piece(list, x, y + below, function() one(x, y - 70 * (r.drop or 0) ^ 2) end) -- drop: 1 to 0, falling in
-        end
+        local x, y = r.x + r.w / 2, r.y + r.h / 2
+        piece(list, x, y + below, function() one(x, y - 70 * (r.drop or 0) ^ 2) end) -- drop: 1 to 0, falling in
     end
 end
 
@@ -436,8 +435,8 @@ local PIECES = {
     end,
     cuma = whole(crossed),
     crate = whole(crate),
-    kegs = four(keg, 6),
-    pots = four(pot, 7),
+    kegs = single(keg, 6),
+    pots = single(pot, 7),
     -- A gate of heavy planks with iron bands. Its two halves meet in the middle as r.shut goes from 0 to 1.
     door = function(list, r)
         local count = math.floor(r.h / 10)
@@ -676,8 +675,8 @@ end
 
 -- The plates he has left, over his head
 function Art.plates(x, y, count)
-    for i = 1, 2 do
-        local px = x - 13 + i * 9 - 1
+    for i = 1, 3 do
+        local px = x - 18 + i * 9
         Kit.set(0x000000)
         love.graphics.polygon("fill", px - 4, y - 4, px + 4, y - 4, px + 4, y + 1, px, y + 5, px - 4, y + 1)
         Kit.set(i <= count and 0xb4bcc0 or 0x4a443c)
@@ -760,6 +759,16 @@ function Art.spark(x, y, left, time)
     love.graphics.circle("fill", sx, sy, spit)
     Kit.set(0xffffff)
     love.graphics.circle("fill", sx, sy, spit / 2)
+end
+
+-- A keg thrown by a blast: its shadow, and the keg on its arc with its fuse burning. t: from 0 thrown to 1 landing
+function Art.flying(one, t)
+    local x, y = one.x1 + (one.x2 - one.x1) * t, one.y1 + (one.y2 - one.y1) * t
+    Kit.set(0x000000, 0.3)
+    love.graphics.ellipse("fill", x, y + 5, 6, 2.5)
+    y = y - 36 * 4 * t * (1 - t)
+    keg(x, y)
+    Art.spark(x, y + 5, 1 - t, t * one.time)
 end
 
 -- A pot in the air: where it will land, its shadow and the pot. t: from 0 thrown to 1 landing

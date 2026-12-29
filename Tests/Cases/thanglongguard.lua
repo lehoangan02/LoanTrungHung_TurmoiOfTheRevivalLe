@@ -18,20 +18,15 @@ local function only(level, kind, x, y)
 end
 
 return {
-    { "thirty men in all, and those ahead wait until the horse rides into their section", function()
+    { "sixty men in all, and those ahead drift where they are and notice nothing", function()
         local level = open()
-        assert(#level.enemies == 30, #level.enemies .. " men")
+        assert(#level.enemies == 60, #level.enemies .. " men")
         level:startAt(5.9, 4.1) -- close to the next section, but not in it
         Driver.wait(4)
         for _, enemy in ipairs(level.enemies) do
-            assert(enemy.section == 1 or not enemy.awake, "a man of section " .. enemy.section .. " woke")
+            assert(enemy.section == 1 or not enemy.awake, "a man of section " .. enemy.section .. " noticed")
             assert(enemy.section == 1 or enemy.x > Map.sections[2].west, "someone came forward")
         end
-        level.x, level.y = Map.at(6.8, 4.1)
-        Driver.wait(0.5)
-        local awake = 0
-        for _, enemy in ipairs(level.enemies) do if enemy.section == 2 and enemy.awake then awake = awake + 1 end end
-        assert(awake >= 3, "only " .. awake .. " fight")
     end },
     { "an ambush shakes its bush first, then springs out", function()
         for _, at in ipairs({ { 2, 9.4 }, { 3, 12.4 }, { 4, 15.9 }, { 5, 19.3 } }) do
@@ -184,6 +179,9 @@ return {
     end },
     { "horsemen take turns", function()
         local level = open(19.0, 4.1)
+        for _, enemy in ipairs(level.enemies) do
+            if enemy.kind == "horse" and enemy.section == 5 then enemy.awake, enemy.sees = true, true end
+        end
         local charged = false
         for _ = 1, 600 do
             Driver.step()

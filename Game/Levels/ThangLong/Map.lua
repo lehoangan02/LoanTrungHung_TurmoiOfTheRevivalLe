@@ -79,23 +79,39 @@ local function fence(kind, ux, gapSouth, gapNorth)
     local north, south = 8.9 - (top + SHORT) / U, 8.9 - (bottom - SHORT) / U
     solid(kind, ux - 4 / U, south, ux + 4 / U, gapSouth)
     if gapNorth then solid(kind, ux - 4 / U, gapNorth, ux + 4 / U, north) end
-    table.insert(Map.fences, { ux, north = gapNorth ~= nil })
+    table.insert(Map.fences, { ux, north = gapNorth ~= nil, kind = kind })
+    -- A wooden fence can be jumped. `fence` marks what belongs to it, for when it is barred behind him.
+    if kind == "wood" then
+        for i = #Map.solids - (gapNorth and 1 or 0), #Map.solids do
+            Map.solids[i].soft, Map.solids[i].fence = true, (Map.at(ux, 0))
+        end
+    end
 end
 fence("wood", 4.1, 4.2) -- F1: go round its north end
 fence("wood", 6.25, 3.4, 4.85) -- F2: the middle
 solid("wood", 8.92 - 4 / U, 3.1, 8.92 + 4 / U, 5.1) -- stands alone; go round either end
+Map.solids[#Map.solids].soft = true
 fence("wood", 11.35, 2.85, 4.35) -- F3: low
 fence("iron", 13.85, 3.9, 5.4) -- F4: high
 fence("wood", 17.0, 3.35, 4.85) -- F5: the middle
 
--- Four kegs or four pots together. Each set has a clear circle round it, off the track.
-for _, at in ipairs({ { 5.2, 2.35 }, { 7.45, 5.55 }, { 7.3, 2.3 }, { 10.25, 5.2 }, { 10.35, 2.1 },
-    { 29.3, 5.1 }, { 32.5, 3.1 } }) do
-    thing(Map.breakables, "kegs", at[1], at[2], 26, 26)
+-- Four kegs or four pots together, each a thing of its own that knows its set and the set's middle. Each set has a clear
+-- circle round it, off the track.
+Map.sets = 0
+function Map.set(list, kind, x, y, set)
+    for i = 0, 3 do
+        table.insert(list, { kind = kind, x = x - 13 + (i % 2) * 13, y = y - 13 + math.floor(i / 2) * 13, w = 13, h = 13,
+            set = set, cx = x, cy = y })
+    end
 end
-for _, at in ipairs({ { 12.45, 5.65 }, { 12.75, 2.45 }, { 14.5, 2.5 }, { 16.25, 5.85 }, { 29.3, 3.1 },
-    { 32.5, 5.1 } }) do
-    thing(Map.breakables, "pots", at[1], at[2], 26, 26)
+for _, one in ipairs({ { "kegs", { { 5.2, 2.35 }, { 7.45, 5.55 }, { 7.3, 2.3 }, { 10.25, 5.2 }, { 10.35, 2.1 },
+    { 29.3, 5.1 }, { 32.5, 3.1 } } }, { "pots", { { 12.45, 5.65 }, { 12.75, 2.45 }, { 14.5, 2.5 }, { 16.25, 5.85 },
+    { 29.3, 3.1 }, { 32.5, 5.1 } } } }) do
+    for _, at in ipairs(one[2]) do
+        local x, y = Map.at(at[1], at[2])
+        Map.sets = Map.sets + 1
+        Map.set(Map.breakables, one[1], x, y, Map.sets)
+    end
 end
 
 -- Cự mã: two wings that open towards the horse, a pair in the middle to ride round, and two behind
@@ -157,11 +173,17 @@ for _, at in ipairs(Map.fences) do
     for _, side in ipairs(at.north and { 1, -1 } or { -1 }) do
         local edge = side > 0 and top or bottom
         local from, to = edge + side * (SHORT - 3), edge - side * (Map.EDGE + 8)
-        table.insert(Map.solids, { kind = "thicket", x = x - 13, y = math.min(from, to), w = 26, h = math.abs(from - to) })
+        local wooden = at.kind == "wood"
+        local thicket = { kind = "thicket", x = x - 13, y = math.min(from, to), w = 26, h = math.abs(from - to),
+            soft = wooden, fence = wooden and x or nil }
+        table.insert(Map.solids, thicket)
         for _, one in ipairs({ { "bamboo", -7, -3 }, { "bamboo", 9, -11 }, { "bamboo", -9, -21 }, { "bush", -19, -7, 1 },
             { "bush", 21, -5, 0.8 }, { "bush", 18, -19, 1.1 }, { "bush", 3, -23, 0.9 }, { "reeds", -20, -31 },
             { "reeds", 8, -34 } }) do
             plant(one[1], x + one[2], edge + side * one[3], one[4])
+            if wooden and one[1] == "bamboo" then -- as soft as the thicket it grows from
+                Map.solids[#Map.solids].soft, Map.solids[#Map.solids].fence = true, x
+            end
         end
     end
 end
@@ -283,7 +305,8 @@ end
 function Map.newBreakables()
     local list = {}
     for i, r in ipairs(Map.breakables) do
-        list[i] = { kind = r.kind, x = r.x, y = r.y, w = r.w, h = r.h } -- a copy, since a keg's fuse is kept on it
+        -- A copy, since a keg's fuse is kept on it
+        list[i] = { kind = r.kind, x = r.x, y = r.y, w = r.w, h = r.h, set = r.set, cx = r.cx, cy = r.cy }
     end
     return list
 end

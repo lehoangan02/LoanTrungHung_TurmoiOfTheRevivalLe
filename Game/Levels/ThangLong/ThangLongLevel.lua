@@ -2,26 +2,28 @@
 -- Button up: the horse stands still and the crank swings the ring around it.
 -- Button held: the ring stays put and the crank rides the horse along it, leaving a trail. Cranking back
 -- unwinds the trail. A whole lap cuts down everyone inside the ring (see Strike.lua).
--- Aiming turns with the crank one for one, but a lap takes three crank turns, measured from video of the
--- real game. The camera holds still while riding and glides back to the horse on letting go.
+-- Aiming swings the ring 1.5 times as far as the crank turns (AIM_PER_CRANK), and a lap takes two crank turns. The
+-- camera holds still while riding and glides back to the horse on letting go.
 -- The button is F (or W A S D, a gamepad button, or the knob pushed in).
 --
 -- The level is several screens long and tall (see Map.lua). The middle of the ring stays on dry ground, but the horse can
 -- ride through the mud and shallow water at the edge. Riding into a wooden fence, it jumps it (see Jump.lua). Yellow on
 -- the ring shows where it will jump, broken red where it will stop.
 --
--- The Mạc army is running for the river, and a rear guard holds each section of the road (Map.sections). Men wait until the
--- horse rides into their section; some hide in bushes. Crossed stakes then bar the way back. The way on is always open,
--- and whoever is left alive comes after him. Every section is one-way for them: they can come in from behind, never go
--- back. Only the fort has to be cleared: its west gate shuts behind him, the men he skipped come in a few at a time, the
--- east gate opens when the last of them is dead, and riding out to the river wins.
+-- The Mạc army is running for the river, and a rear guard holds each section of the road (Map.sections). The men drift
+-- about their own patches (see Men.lua). Each notices the horse for himself, when he sees it close by, hears a circle
+-- or a blast, or is run into, and forgets it when it has been far off for a while. Men ahead of the horse's section
+-- notice nothing; some hide in bushes. Crossed stakes bar the way back. The way on is always open, and whoever is left
+-- alive comes after him. Every section is one-way for them: they can come in from behind, never go back. Only the fort
+-- has to be cleared: its west gate shuts behind him, the men he skipped come in a few at a time, the east gate opens
+-- when the last of them is dead, and riding out to the river wins.
 --
--- A lap round a crate breaks it, round kegs lights a fuse, and round pots lets out a cloud. A gunner's shot sets off kegs
--- and pots at once. Clouds and caltrops slow the horse and stun men; the iron spikes wound him.
+-- A lap round a crate breaks it, round kegs lights them, and round pots lets out clouds. A gunner's shot sets off the
+-- keg or pot it hits (see Kegs.lua). Clouds and caltrops slow the horse and stun men; the iron spikes wound him.
 --
--- Men on foot wander, warn, attack and rest. Spearmen close in and lunge, gunners and throwers keep their distance, and
--- horsemen charge. Everyone hurts him if he rides into them.
--- The captain's armor turns the blade until two blasts or clouds have broken it.
+-- Men on foot warn, attack and rest. Spearmen close in and lunge, gunners and throwers keep their distance, and
+-- horsemen charge. Riding into a man who has noticed him hurts.
+-- The captain's armor turns the blade until three sets of kegs or pots have each broken a plate.
 local Kit = require("Game.Levels.Kit")
 local LevelEnum = require("Game.Levels.LevelEnum")
 local InputManager = require("Game.Input.InputManager")
@@ -31,19 +33,24 @@ local Art = require("Game.Levels.ThangLong.Art")
 local Beard = require("Game.Levels.ThangLong.Beard")
 local Strike = require("Game.Levels.ThangLong.Strike")
 local Jump = require("Game.Levels.ThangLong.Jump")
+local Ring = require("Game.Levels.ThangLong.Ring")
+local Men = require("Game.Levels.ThangLong.Men")
+local Kegs = require("Game.Levels.ThangLong.Kegs")
 
 local Level = Kit.new(LevelEnum.ThangLong, "Thăng Long, 1592",
     "Ride down the fleeing Mạc. Crank to aim, hold F and crank to ride. Close the circle to strike.")
 
-Level.RADIUS = 38
-Level.CRANK_PER_LAP = 3
-Level.CRANK_WHEN_SLOWED = 5
--- The blast is smaller than the ring, so a lap with the kegs in the middle is safe. The cloud is larger, so it
--- catches the men a lap just missed.
-Level.FUSE, Level.BLAST = 1, 32
-Level.CLOUD, Level.CLOUD_TIME = 48, 4
+Level.RADIUS = Ring.RADIUS
+Level.CRANK_PER_LAP = 2
+Level.AIM_PER_CRANK = 1.5 -- radians the ring swings, button up, for each radian of the crank (J and K included)
+Level.CRANK_WHEN_SLOWED = 3.5
+local KEY_LAP = 1.3 -- seconds for a lap with J or K held
+Level.FUSE, Level.BLAST = Kegs.FUSE, Kegs.BLAST
+Level.CLOUD, Level.CLOUD_TIME = Kegs.CLOUD, Kegs.CLOUD_TIME
 -- The horse jumps wooden fences by itself. Jumps used come back one at a time.
-local JUMPS, JUMP_BACK, LEAP_SPEED, LEAP_HEIGHT = 2, 5, 170, 18
+local JUMPS, JUMP_BACK, LEAP_SPEED = 2, 5, 170
+-- How high a jump goes: a fence, and a jump with bamboo in it. A longer one lasts longer, up to LEAP_LONGEST seconds.
+local LEAP_HEIGHT, LEAP_TALL, LEAP_LONGEST = 18, 56, 0.7
 local PRICKED = 2 -- how long caltrops stop a man, once for each scatter
 local SHOT_SPEED, AIM_TIME, SHOT_RANGE = 65, 0.9, 150
 local FOLLOW_SPEED, HORSE_FOLLOW = 34, 60
@@ -51,32 +58,26 @@ local FOLLOW_SPEED, HORSE_FOLLOW = 34, 60
 local FORT_GUESTS, HURRY = 4, 90
 -- How they fight. A man locks his aim a moment before he attacks, so a horse that keeps moving is missed.
 local WALK, BACK_OFF, STROLL = 24, 20, 12
-local WAKE = 180 -- how near the horse comes to a post before its men fight
+-- How fast a man who has lost sight of the horse still makes his way after it from a section left behind
+local STRAGGLE, HORSE_STRAGGLE = 24, 40
 local AMBUSH_NEAR, RUSTLE = 95, 0.9
 local SPEAR_NEAR, SPEAR_WARN, SPEAR_LOCK, SPEAR_REST = 40, 0.87, 0.2, 1.2
 local LUNGE, LUNGE_TIME, SPEAR_LONG = 14, 0.15, 14
 local GUN_LOCK, GUN_REST, GUN_NEAR = 0.25, 0.5, 70
-local SPEARS_AT_ONCE = 2
+local SPEARS_AT_ONCE, THROWERS_AT_ONCE = 2, 1
 -- A thrower lobs a pot over anything at where the horse is standing. Its cloud is smaller than one from the four pots.
 local THROW_WINDUP, THROW_TIME, THROW_NEAR, THROW_FAR, THROW_CLOUD = 0.8, 0.9, 45, 145, 32
 -- A horseman rears, then charges. He turns slowly, so he comes in a wide arc and can be led onto stakes and
 -- caltrops. After a charge he has to rest, and that is the time to ride round him.
 local CHARGE_WINDUP, CHARGE_SPEED, CHARGE_TURN, CHARGE_TIME, CHARGE_RANGE = 0.9, 95, 1.5, 2.4, 170
 local REST, CRASHED, HORSE_PRICKED = 1.8, 2.5, 3
--- The posts: section, where in the map's units, and who holds it
-local POSTS = { { 1, 5.2, 4.9, "spear", "spear", "gun" }, { 2, 7.6, 4.1, "spear", "spear", "gun" },
-    { 2, 10.3, 3.7, "spear", "gun" }, { 3, 12.7, 4.1, "spear", "pot", "gun" }, { 4, 15.7, 4.2, "pot", "gun" },
-    { 5, 22.0, 4.1, "spear", "gun" }, { 6, 30.9, 4.1, "spear", "spear", "spear", "pot", "gun" } }
--- Spearmen hiding in bushes on the bank: section, how far east, and 1 for the north bank or -1 for the south
-local AMBUSHES = { { 2, 9.9, 1 }, { 2, 9.9, -1 }, { 3, 12.9, 1 }, { 4, 14.9, 1 }, { 4, 16.4, -1 }, { 5, 19.9, -1 } }
-local HORSEMEN = { { 5, 20.45, 5.2 }, { 5, 20.45, 2.95 }, { 6, 33.6, 4.1 } }
 local FORT = #Map.sections
 local GUNS_AT_ONCE = 2 -- gunners take turns, since men from the last section may join in
--- The captain walks from set to set of kegs and pots in the courtyard, close enough for each to reach him. He turns slowly
--- and fires a wide spread, which can set them off too. A set that is used up is replaced while he still has armor, so
--- there is always a way to break it.
-local BEAT = { { 29.6, 4.9 }, { 32.2, 4.9 }, { 32.2, 3.3 }, { 29.6, 3.3 } }
-local CAPTAIN_ARMOR, CAPTAIN_WALK, CAPTAIN_PAUSE, CAPTAIN_TURN = 2, 24, 1.5, 0.9
+-- The captain walks from set to set of kegs and pots in the courtyard (Men.BEAT). He turns slowly and fires a wide
+-- spread, which can set them off too. A set that is used up is replaced while he still has armor, so there is always a
+-- way to break it.
+local BEAT = Men.BEAT
+local CAPTAIN_ARMOR, CAPTAIN_WALK, CAPTAIN_PAUSE, CAPTAIN_TURN = 3, 24, 1.5, 0.9
 local CAPTAIN_AIM, CAPTAIN_RANGE, CAPTAIN_SPREAD, CAPTAIN_PELLETS = 1.3, 150, 0.42, 5
 local SHAKEN, FRESH = 2.5, 8
 -- Where Retry starts once the horse has got there
@@ -118,6 +119,14 @@ local function spot(x, y, number)
     return x, y
 end
 
+Men.install(Level, hidden)
+-- A used set in the shut courtyard is replaced
+Kegs.install(Level, function(level, thing)
+    if level.shut and thing.cx and thing.cx > INSIDE then
+        table.insert(level.fresh, { kind = thing.kind, cx = thing.cx, cy = thing.cy, wait = FRESH })
+    end
+end)
+
 function Level:reset()
     self.hearts = 3
     if not self.retrying then self.reached = nil end
@@ -129,8 +138,10 @@ function Level:reset()
     self.facing = 1
     self.killed = 0
     self.changes, self.ringCache = 0, nil -- counts what alters the obstacles
+    self.geo, self.fitted = nil, nil
     self:freshJumps()
     self.enemies, self.shots, self.strikes, self.clouds, self.pots = {}, {}, {}, {}, {}
+    self.flying, self.sets = {}, Map.sets
     self.breakables = Map.newBreakables()
     self.fresh = {} -- kegs and pots on their way to replace used ones
     self.shut, self.open = false, false -- the west gate behind him, and the east gate to the river
@@ -138,31 +149,21 @@ function Level:reset()
     self.section, self.barred = 0, {}
     self.hides = {} -- the bushes men wait in
     self.seekIn, self.places, self.hurry = 0, {}, false
-    for _, post in ipairs(POSTS) do
-        local x, y = Map.at(post[2], post[3])
-        for i = 1, #post - 3 do
-            local ex, ey = spot(x, y, i)
-            table.insert(self.enemies, { x = ex, y = ey, section = post[1], kind = post[i + 3], post = { x, y },
-                reload = (post[i + 3] == "spear" and 0 or 1.5) + love.math.random() * 2, stunned = 0,
-                patch = Map.patchAt(ex, ey) }) -- they know the caltrops they stand among
+    for _, man in ipairs(Men.places()) do
+        local x, y = man.x, man.y
+        local enemy = { x = x, y = y, section = man.section, kind = man.kind, home = { x, y }, stunned = 0, reload = 1,
+            patch = Map.patchAt(x, y), phase = love.math.random() * 6 }
+        if man.ambush then
+            table.insert(self.hides, { x = x, y = y })
+            enemy.hiding, enemy.reload = self.hides[#self.hides], 0
+        elseif man.kind == "horse" then
+            enemy.facing, enemy.rest = -1, 0
+        elseif man.kind == "captain" then
+            enemy.facing, enemy.heading, enemy.reload = -1, math.pi, 1.5
+            enemy.armor, enemy.beat, enemy.pause, enemy.broke = CAPTAIN_ARMOR, 3, CAPTAIN_PAUSE, {}
         end
+        table.insert(self.enemies, enemy)
     end
-    for _, one in ipairs(AMBUSHES) do
-        local x = Map.at(one[2], 0)
-        local top, bottom = Map.banks(x)
-        local y = one[3] > 0 and top + 36 or bottom - 36 -- clear of the bank's own bushes, so his is seen to shake
-        table.insert(self.hides, { x = x, y = y })
-        table.insert(self.enemies, { x = x, y = y, section = one[1], kind = "spear", post = { x, y }, reload = 0, stunned = 0,
-            hiding = self.hides[#self.hides], patch = Map.patchAt(x, y) })
-    end
-    for _, one in ipairs(HORSEMEN) do
-        local x, y = Map.at(one[2], one[3])
-        table.insert(self.enemies, { x = x, y = y, section = one[1], kind = "horse", post = { x, y }, facing = -1, stunned = 0,
-            rest = 0, reload = 0.5 + love.math.random(), patch = Map.patchAt(x, y) })
-    end
-    local cx, cy = Map.at(BEAT[2][1], BEAT[2][2])
-    table.insert(self.enemies, { x = cx, y = cy, section = FORT, kind = "captain", post = { cx, cy }, facing = -1,
-        heading = math.pi, stunned = 0, reload = 1.5, armor = CAPTAIN_ARMOR, beat = 3, pause = CAPTAIN_PAUSE })
     self.ways = {}
     for number, section in ipairs(Map.sections) do self.ways[number] = Map.wayTo(section.entry[1], section.entry[2]) end
     self.beard = Beard.new(Art.chin(self.x, self.y, self.facing))
@@ -282,42 +283,136 @@ function Level:left()
     return #self.enemies
 end
 
--- A blast or a cloud breaks one of the captain's two plates and shakes him
-function Level:crack(captain)
+-- A blast or a cloud breaks one of the captain's plates and shakes him. A set of kegs or pots breaks only one.
+function Level:crack(captain, set)
+    captain.broke = captain.broke or {}
+    if set then
+        if captain.broke[set] then return end
+        captain.broke[set] = true
+    end
     captain.armor = captain.armor - 1
     captain.stunned = math.max(captain.stunned, SHAKEN)
     Sfx.play("crack")
-    self:say(captain.armor > 0 and "His armor is cracking. Once more!" or "His armor is broken. Close the circle!", 2.5)
+    self:say(captain.armor > 1 and "His armor is cracking. Twice more!" or captain.armor == 1
+        and "His armor is cracking. Once more!" or "His armor is broken. Close the circle!", 2.5)
+end
+
+-- What the path bends away from round (cx, cy): the fort's walls and shut gates, and, for a ring whose middle is east
+-- of a fence barred behind him, that fence, its thickets and the stakes in its gap. Water and the map's ends are in
+-- Map.canRide already.
+function Level:hard(cx, cy)
+    local reach = Level.RADIUS + 10
+    local barred = {}
+    for number, section in ipairs(Map.sections) do
+        if self.barred[number] and cx > section.west then barred[section.west] = true end
+    end
+    local solids, breakables = {}, {}
+    for _, r in ipairs(Map.solids) do
+        if (r.kind == "wall" or r.fence and barred[r.fence]) and r.x < cx + reach and r.x + r.w > cx - reach
+            and r.y < cy + reach and r.y + r.h > cy - reach then
+            solids[#solids + 1] = r
+        end
+    end
+    for _, r in ipairs(self.breakables) do
+        if (r.kind == "door" or r.kind == "bar" and cx > r.x + r.w / 2) and r.x < cx + reach and r.x + r.w > cx - reach
+            and r.y < cy + reach and r.y + r.h > cy - reach then
+            breakables[#breakables + 1] = r
+        end
+    end
+    return solids, breakables
+end
+
+-- The path round (cx, cy): nil for the whole circle (see Ring.lua)
+function Level:pathAt(cx, cy)
+    return Ring.path(cx, cy, self:hard(cx, cy))
+end
+
+-- The ring for the horse standing where he is with his aim at `aim`. Its middle lies `rho` from him that way, where rho
+-- is the path's radius there, so that he is on his own path. Returns the middle, rho and the path.
+function Level:fit(aim)
+    local f = self.fitted
+    if f and f.aim == aim and f.x == self.x and f.y == self.y and f.changes == self.changes and f.list == self.breakables then
+        return f.cx, f.cy, f.rho, f.path
+    end
+    local ax, ay = math.cos(aim), math.sin(aim)
+    local function short(rho) -- whether the path round that middle passes inside the horse
+        local cx, cy = self.x + ax * rho, self.y + ay * rho
+        local solids, breakables = self:hard(cx, cy)
+        return Ring.radius(cx, cy, solids, breakables, aim) < rho - 0.01
+    end
+    local rho = Level.RADIUS
+    if short(rho) then
+        -- Bisect, keeping the side where the path is no closer in than rho
+        local low, high = Ring.LEAST, Level.RADIUS
+        for _ = 1, 8 do
+            local middle = (low + high) / 2
+            if short(middle) then high = middle else low = middle end
+        end
+        rho = low
+    end
+    local cx, cy = self.x + ax * rho, self.y + ay * rho
+    local path = Ring.pin(self:pathAt(cx, cy), aim, rho)
+    self.fitted = { aim = aim, x = self.x, y = self.y, changes = self.changes, list = self.breakables,
+        cx = cx, cy = cy, rho = rho, path = path }
+    return cx, cy, rho, path
+end
+
+-- Where the ring is now: { cx, cy, rho, path }. It stays put while he rides it and after he lets go.
+function Level:geometry()
+    local g = self.geo
+    local same = g and g.x == self.x and g.y == self.y and g.aim == self.aim
+    if same and g.changes == self.changes and g.list == self.breakables then return g end
+    local cx, cy, rho, path
+    if same then -- something has changed: keep the middle if the horse can still be on the path round it
+        cx, cy, rho = g.cx, g.cy, g.rho
+        path = self:pathAt(cx, cy)
+        if Ring.at(path, self.aim) < rho - 0.05 then same = false else path = Ring.pin(path, self.aim, rho) end
+    end
+    if not same then cx, cy, rho, path = self:fit(self.aim) end
+    self.geo = { cx = cx, cy = cy, rho = rho, path = path, x = self.x, y = self.y, aim = self.aim, changes = self.changes,
+        list = self.breakables }
+    return self.geo
 end
 
 function Level:center()
-    return self.x + math.cos(self.aim) * Level.RADIUS, self.y + math.sin(self.aim) * Level.RADIUS
+    local g = self:geometry()
+    return g.cx, g.cy
 end
 
--- Whether the middle of the ring would leave the dry ground
+-- The middle and path of the ring he is on: in mid-jump the one he leapt from
+function Level:ringNow()
+    local g = self.leap or self:geometry()
+    return g.cx, g.cy, g.path
+end
+
+-- Whether the ring cannot be swung to `aim`, because it would lie out in the water with no bend that could save it
 function Level:blocked(aim)
-    return not Map.dry(self.x + math.cos(aim) * Level.RADIUS, self.y + math.sin(aim) * Level.RADIUS)
+    local cx, cy = self:fit(aim)
+    return not Ring.inMap(cx, cy)
 end
 
--- Swing the ring `turn` radians round the horse. It stops at the banks.
+-- Swing the ring `turn` radians round the horse. It stops where there is no ring to be had.
 function Level:swing(turn)
-    local steps = math.ceil(math.abs(turn) / 0.05)
+    if turn == 0 then return end
+    local steps = math.ceil(math.abs(turn) / 0.08)
     for _ = 1, steps do
         local aim = self.aim + turn / steps
-        if self:blocked(aim) then return end
+        -- Should the ring be out there already, he can always swing it back
+        if self:blocked(aim) and not self:blocked(self.aim) then return end
         self.aim = aim
     end
 end
 
--- Take everyone within `radius` of a point off the field. Returns them, and the captain if his armor saved him.
-function Level:kill(x, y, radius)
+-- Take everyone within `radius` of a point off the field. Returns them, and the captain if his armor saved him. set:
+-- the kegs the blast is from; one that has broken a plate of his does not also kill him.
+function Level:kill(x, y, radius, set, path)
     local victims, saved = {}, nil
     for i = #self.enemies, 1, -1 do
         local enemy = self.enemies[i]
-        if Kit.distance(enemy.x, enemy.y, x, y) < radius then
+        if Kit.distance(enemy.x, enemy.y, x, y) < radius - Level.pulled(path, x, y, enemy.x, enemy.y) then
             if (enemy.armor or 0) > 0 then
                 saved = enemy
-            else
+            elseif not (set and enemy.broke and enemy.broke[set]) then
                 table.insert(victims, table.remove(self.enemies, i))
             end
         end
@@ -328,27 +423,10 @@ end
 
 local function middle(r) return r.x + r.w / 2, r.y + r.h / 2 end
 
--- Break a crate or pots, or set off kegs
-function Level:smash(thing)
-    for i, other in ipairs(self.breakables) do
-        if other == thing then table.remove(self.breakables, i) end
-    end
-    self.changes = self.changes + 1
-    local x, y = middle(thing)
-    if self.shut and thing.kind ~= "crate" and x > INSIDE then
-        table.insert(self.fresh, { kind = thing.kind, x = thing.x, y = thing.y, w = thing.w, h = thing.h, wait = FRESH, drop = 1 })
-    end
-    if thing.kind == "kegs" then
-        local victims, saved = self:kill(x, y, Level.BLAST)
-        table.insert(self.strikes, Strike.blast(x, y, Level.BLAST, victims))
-        if saved then self:crack(saved) end
-        Sfx.play("boom")
-        self:shake(4)
-        if Kit.distance(x, y, self.x, self.y) < Level.BLAST then self:hurt("Blown up!") end
-    elseif thing.kind == "pots" then
-        table.insert(self.clouds, { x = x, y = y, age = 0 })
-        Sfx.play("crack")
-    end
+-- How far a bent path lies inside the full circle in the direction of a point
+function Level.pulled(path, cx, cy, x, y)
+    if not path then return 0 end
+    return Level.RADIUS - Ring.at(path, math.atan2(cy - y, cx - x))
 end
 
 function Level:inCloud(x, y)
@@ -363,45 +441,62 @@ function Level:slowed()
 end
 
 function Level:strike()
-    local cx, cy = self:center()
-    local victims, saved = self:kill(cx, cy, Level.RADIUS - 2)
+    local cx, cy, path = self:ringNow()
+    local victims, saved = self:kill(cx, cy, Level.RADIUS - 2, nil, path)
     if saved then
         Sfx.play("click")
         self:say("His armor turns the blade. Use the kegs and pots.", 2.5)
     end
-    for i = #self.breakables, 1, -1 do
-        local thing = self.breakables[i]
+    local kegs, pots, crates = {}, {}, {}
+    for _, thing in ipairs(self.breakables) do
         local x, y = middle(thing)
-        if thing.kind ~= "door" and thing.kind ~= "bar" and Kit.distance(x, y, cx, cy) < Level.RADIUS - 2 then
-            if thing.kind == "kegs" then
-                thing.fuse = thing.fuse or Level.FUSE
-            else
-                self:smash(thing)
-            end
+        if Kit.distance(x, y, cx, cy) < Level.RADIUS - 2 - Level.pulled(path, cx, cy, x, y) then
+            local list = thing.kind == "kegs" and kegs or thing.kind == "pots" and pots or thing.kind == "crate" and crates
+            if list then table.insert(list, thing) end
         end
     end
-    table.insert(self.strikes, Strike.new(cx, cy, Level.RADIUS, self.aim + math.pi, self.way, victims))
+    for _, thing in ipairs(crates) do self:smash(thing) end
+    -- The kegs inside are lit, and the pots inside break one after another, the first at once
+    self:light(kegs, Level.FUSE)
+    if #pots > 0 then
+        local first = table.remove(pots, love.math.random(#pots))
+        self:light(pots, Kegs.GAP + love.math.random() * (Kegs.GAP_MOST - Kegs.GAP))
+        self:smash(first)
+    end
+    for _, enemy in ipairs(self.enemies) do
+        if Kit.distance(enemy.x, enemy.y, cx, cy)
+            <= Level.RADIUS + Men.RING_HEARD - Level.pulled(path, cx, cy, enemy.x, enemy.y) then
+            self:notice(enemy)
+        end
+    end
+    local strike = Strike.new(cx, cy, Level.RADIUS, self.aim + math.pi, self.way, victims)
+    strike.path = path
+    table.insert(self.strikes, strike)
     Sfx.play("slash")
 end
 
 -- The blocked stretches of the ring round (cx, cy). Worked out again only when the ring or the obstacles change.
-function Level:stretches(cx, cy)
+function Level:stretches(cx, cy, path)
     local c = self.ringCache
-    if not c or math.abs(c.cx - cx) > 0.05 or math.abs(c.cy - cy) > 0.05 or c.list ~= self.breakables
+    if not c or math.abs(c.cx - cx) > 0.05 or math.abs(c.cy - cy) > 0.05 or c.path ~= path or c.list ~= self.breakables
         or c.count ~= #self.breakables or c.changes ~= self.changes then
-        c = { cx = cx, cy = cy, list = self.breakables, count = #self.breakables, changes = self.changes,
-            stretches = Jump.stretches(cx, cy, Level.RADIUS, self.breakables) }
+        c = { cx = cx, cy = cy, path = path, list = self.breakables, count = #self.breakables, changes = self.changes,
+            stretches = Jump.stretches(cx, cy, self.breakables, path or self:pathAt(cx, cy), (self:hard(cx, cy))) }
         self.ringCache = c
     end
-    return c.stretches
+    if self.leap then return c.stretches end
+    return Jump.split(c.stretches, self.aim, cx, cy, path or self:pathAt(cx, cy))
 end
 
 -- Move the horse `turn` radians round the ring with its middle at (cx, cy)
-function Level:advance(cx, cy, turn)
+function Level:advance(cx, cy, path, turn)
     local aim = self.aim + turn
-    local x, y = cx - math.cos(aim) * Level.RADIUS, cy - math.sin(aim) * Level.RADIUS
+    local x, y = Ring.point(cx, cy, path, aim)
     if math.abs(x - self.x) > 0.3 then self.facing = x > self.x and 1 or -1 end
     self.x, self.y, self.aim = x, y, aim
+    -- The middle stays where it is
+    self.geo = { cx = cx, cy = cy, rho = Ring.at(path, aim), path = path, x = x, y = y, aim = aim,
+        changes = self.changes, list = self.breakables }
     self.way = turn > 0 and 1 or -1
     if not self.riding then return end -- a jump finishing after he let go
     self.lap = self.lap + turn
@@ -411,51 +506,55 @@ function Level:advance(cx, cy, turn)
     end
 end
 
--- Where the stretch takes the horse over the line of a fence whose gap is barred behind him, if it does
-function Level:barredFence(stretch, cx)
-    local from = cx - math.cos(stretch.from) * Level.RADIUS
-    local to = cx - math.cos(stretch.from + stretch.len) * Level.RADIUS
+-- The fence barred behind him that a stretch touches the west of while he, or the rest of it, is east of it, if any
+function Level:barredFence(stretch)
     for number, section in ipairs(Map.sections) do
-        if self.barred[number] and (from - section.west) * (to - section.west) < 0 then return section.west end
+        if self.barred[number] and math.min(stretch.x1, stretch.x2) < section.west
+            and math.max(stretch.x1, stretch.x2, self.x) > section.west then
+            return section.west
+        end
     end
 end
 
--- Whether he can jump a stretch met going `way`. Once the stakes are down behind him, its fence cannot be jumped back west.
-function Level:canLeap(stretch, cx, way)
+-- Whether he can jump a stretch met going `way`. Once the stakes are down behind him, no jump takes him back west of
+-- its fence: not over it, and not from a gap between it and its bamboo.
+function Level:canLeap(stretch, way)
     if not stretch.wood then return false end
-    local fence = self:barredFence(stretch, cx)
-    local entry = way > 0 and stretch.from or stretch.from + stretch.len
-    return not fence or cx - math.cos(entry) * Level.RADIUS < fence
+    local fence = self:barredFence(stretch)
+    return not fence or (way > 0 and stretch.x2 or stretch.x1) > fence
 end
 
--- Ride `turn` radians round the ring. Water, walls, fences and crates stop the horse, and iron spikes wound him. A
--- wooden fence he jumps, if he has a jump left (but not back over one barred behind him). He rides through kegs and pots.
+-- Ride `turn` radians round the ring. Crates, stone and stakes stop the horse, and iron spikes wound him. Water, walls,
+-- shut gates and a barred fence the path bends away from. A wooden fence, with the thickets and bamboo at its ends, he
+-- jumps, if he has a jump left (but not back over one barred behind him). He rides through kegs and pots.
 function Level:ride(turn)
     if turn == 0 then return end
-    local cx, cy = self:center()
+    local cx, cy, path = self:ringNow()
     local way = turn > 0 and 1 or -1
-    local stretch, off = Jump.ahead(self:stretches(cx, cy), self.aim, way)
+    local stretch, off = Jump.ahead(self:stretches(cx, cy, path), self.aim, way)
     local met = stretch and off < math.abs(turn)
     local go = met and off or math.abs(turn)
     local steps = math.ceil(go / 0.1) -- in small steps, so the lap closes where it should
     for _ = 1, steps do
-        local aim = self.aim + way * go / steps
-        if not Map.canRide(cx - math.cos(aim) * Level.RADIUS, cy - math.sin(aim) * Level.RADIUS, self.breakables) then
-            return
-        end
-        self:advance(cx, cy, way * go / steps)
+        local x, y = Ring.point(cx, cy, path, self.aim + way * go / steps)
+        if not Map.canRide(x, y, self.breakables) then return end
+        self:advance(cx, cy, path, way * go / steps)
     end
     if not met then return end
-    if self.jumps > 0 and self:canLeap(stretch, cx, way) then
+    if self.jumps > 0 and self:canLeap(stretch, way) then
         self.jumps = self.jumps - 1
         local exit = way > 0 and stretch.from + stretch.len or stretch.from
         local arc = ((exit - self.aim) * way) % (2 * math.pi)
-        self.leap = { cx = cx, cy = cy, way = way, arc = arc, done = 0, age = 0,
-            time = math.max(0.25, math.min(0.5, arc * Level.RADIUS / LEAP_SPEED)) }
+        local length, px, py = 0, self.x, self.y
+        for i = 1, 16 do
+            local x, y = Ring.point(cx, cy, path, self.aim + way * arc * i / 16)
+            length, px, py = length + Kit.distance(px, py, x, y), x, y
+        end
+        self.leap = { cx = cx, cy = cy, path = path, way = way, arc = arc, done = 0, age = 0, tall = stretch.tall,
+            time = math.max(0.25, math.min(LEAP_LONGEST, length / LEAP_SPEED)) }
         Sfx.play("step")
     else
-        local aim = self.aim + way * Jump.STEP * 1.5
-        if Map.spiked(cx - math.cos(aim) * Level.RADIUS, cy - math.sin(aim) * Level.RADIUS) then
+        if Map.spiked(Ring.point(cx, cy, path, self.aim + way * Jump.STEP * 1.5)) then
             self:hurt("Onto the spikes!")
         end
     end
@@ -468,9 +567,10 @@ function Level:fly(dt)
     local t = math.min(1, leap.age / leap.time)
     local turn = leap.arc * t - leap.done
     leap.done = leap.arc * t
-    self.height = math.sin(math.pi * t) * LEAP_HEIGHT
+    -- Bamboo is tall, so he is up quickly and stays up
+    self.height = math.sin(math.pi * t) ^ (leap.tall and 0.5 or 1) * (leap.tall and LEAP_TALL or LEAP_HEIGHT)
     if t >= 1 then self.leap, self.height, self.landed = nil, 0, { x = 0, y = 0, age = 0 } end
-    if turn > 0 then self:advance(leap.cx, leap.cy, leap.way * turn) end
+    if turn > 0 then self:advance(leap.cx, leap.cy, leap.path, leap.way * turn) end
     if t >= 1 then self.landed.x, self.landed.y = self.x, self.y end
 end
 
@@ -555,9 +655,10 @@ function Level:step(dt)
         local keys = (love.keyboard.isDown("k") and 1 or 0) - (love.keyboard.isDown("j") and 1 or 0)
         local keyTurn = keys * math.pi * dt
         local gear = self:slowed() and Level.CRANK_WHEN_SLOWED or Level.CRANK_PER_LAP
-        self:ride((turn - keyTurn) / gear + keyTurn * Level.CRANK_PER_LAP / gear)
+        local keyLap = keys * 2 * math.pi / KEY_LAP * dt
+        self:ride((turn - keyTurn) / gear + keyLap * Level.CRANK_PER_LAP / gear)
     else
-        self:swing(turn)
+        self:swing(turn * Level.AIM_PER_CRANK)
         self:follow(math.min(1, dt * 10))
     end
     self.beard:update(dt, Art.chin(self.x, self.y - self.height, self.facing))
@@ -565,11 +666,9 @@ function Level:step(dt)
     for i = #self.clouds, 1, -1 do
         local cloud = self.clouds[i]
         cloud.age = cloud.age + dt
-        for _, enemy in ipairs(self.enemies) do -- each cloud breaks one plate
-            if (enemy.armor or 0) > 0 and not cloud.cracked
-                and Kit.distance(enemy.x, enemy.y, cloud.x, cloud.y) < (cloud.radius or Level.CLOUD) then
-                cloud.cracked = true
-                self:crack(enemy)
+        for _, enemy in ipairs(self.enemies) do -- the clouds of one set break one plate between them
+            if (enemy.armor or 0) > 0 and Kit.distance(enemy.x, enemy.y, cloud.x, cloud.y) < (cloud.radius or Level.CLOUD) then
+                self:crack(enemy, cloud.set or cloud)
             end
         end
         if cloud.age > Level.CLOUD_TIME then table.remove(self.clouds, i) end
@@ -579,7 +678,7 @@ function Level:step(dt)
         pot.age = pot.age + dt
         if pot.age >= THROW_TIME then
             table.remove(self.pots, i)
-            table.insert(self.clouds, { x = pot.x2, y = pot.y2, age = 0, radius = THROW_CLOUD })
+            table.insert(self.clouds, { x = pot.x2, y = pot.y2, age = 0, radius = THROW_CLOUD, set = pot })
             Sfx.play("crack")
         end
     end
@@ -587,9 +686,13 @@ function Level:step(dt)
         local thing = self.breakables[i]
         if thing.fuse then
             thing.fuse = thing.fuse - dt
-            if thing.fuse <= 0 then self:smash(thing) end
+            if thing.fuse <= 0 then
+                self:smash(thing)
+                break -- smashing changes the list; the next is due another frame
+            end
         end
     end
+    self:flyKegs(dt)
 
     self:enterSections()
     self:runFort(dt)
@@ -600,13 +703,13 @@ function Level:step(dt)
     for i = #self.shots, 1, -1 do
         local shot = self.shots[i]
         shot.x, shot.y = shot.x + shot.vx * dt, shot.y + shot.vy * dt
-        local thing = Map.hit(self.breakables, shot.x, shot.y, 0)
+        local thing = Map.hit(self.breakables, shot.x, shot.y, 1) -- 1, so a shot cannot slip between the kegs of a set
         if Kit.distance(shot.x, shot.y, self.x, self.y) < 7 and self:hurt("Unhorsed!") then
             table.remove(self.shots, i)
         elseif not Map.dry(shot.x, shot.y, 80) or Map.hit(Map.solids, shot.x, shot.y, 0)
             or thing then
             table.remove(self.shots, i)
-            if thing and thing.kind ~= "crate" and thing.kind ~= "door" and thing.kind ~= "bar" then self:smash(thing) end
+            if thing and thing.kind ~= "crate" and thing.kind ~= "door" and thing.kind ~= "bar" then self:setOff(thing) end
         end
     end
 
@@ -655,20 +758,14 @@ function Level:runFort(dt)
         if thing.wait <= 0 then
             table.remove(self.fresh, i)
             if armored then
-                table.insert(self.breakables, thing)
+                self.sets = self.sets + 1
+                local first = #self.breakables + 1
+                Map.set(self.breakables, thing.kind, thing.cx, thing.cy, self.sets)
+                for k = first, #self.breakables do self.breakables[k].drop = 1 end
                 self.changes = self.changes + 1
             end
         end
     end
-end
-
--- Whether a man fights. He waits until the horse is in his section and near his post. A lone man in a test always does.
-function Level:isAwake(enemy)
-    if enemy.section and not enemy.awake then
-        enemy.awake = enemy.section < self.section or enemy.section == self.section
-            and Kit.distance(enemy.post[1], enemy.post[2], self.x, self.y) < WAKE
-    end
-    return enemy.awake or not enemy.section
 end
 
 -- Who can see the horse, looked up a few times a second, and the way to him for those who cannot
@@ -693,11 +790,12 @@ end
 -- Men on foot do not stand on top of each other
 function Level:spread(dt)
     local APART, PUSH = 13, 15 * dt
+    local function foot(man) return man.kind ~= "horse" and man.kind ~= "captain" and not man.hiding end
     for i, a in ipairs(self.enemies) do
-        for k = i + 1, a.awake and a.kind ~= "horse" and a.kind ~= "captain" and #self.enemies or 0 do
+        for k = i + 1, foot(a) and #self.enemies or 0 do
             local b = self.enemies[k]
             local dx, dy = b.x - a.x, b.y - a.y
-            if math.abs(dx) < APART and math.abs(dy) < APART and b.awake and b.kind ~= "horse" and b.kind ~= "captain" then
+            if math.abs(dx) < APART and math.abs(dy) < APART and foot(b) then
                 local far = math.sqrt(dx * dx + dy * dy)
                 if far < 0.1 then dx, dy, far = 1, 0, 1 end
                 for side, one in pairs({ [-1] = a, [1] = b }) do
@@ -855,7 +953,13 @@ function Level:moveCaptain(enemy, dt)
         and Kit.distance(enemy.x, enemy.y, self.x, self.y) < CAPTAIN_RANGE
         and not hidden({}, enemy.x, enemy.y, self.x, self.y) then
         enemy.aiming = CAPTAIN_AIM
-    elseif enemy.pause > 0 then
+    else
+        self:walkBeat(enemy, dt)
+    end
+end
+
+function Level:walkBeat(enemy, dt)
+    if (enemy.pause or 0) > 0 then
         enemy.pause = enemy.pause - dt
     else
         local x, y = Map.at(BEAT[enemy.beat][1], BEAT[enemy.beat][2])
@@ -928,7 +1032,8 @@ function Level:moveThrower(enemy, dt)
         return
     end
     enemy.reload = enemy.reload - dt
-    if enemy.reload <= 0 and far > THROW_NEAR and far < THROW_FAR and self:onScreen(enemy.x, enemy.y) then
+    if enemy.reload <= 0 and far > THROW_NEAR and far < THROW_FAR and self:onScreen(enemy.x, enemy.y)
+        and self:aiming("pot") < THROWERS_AT_ONCE then
         enemy.aiming = THROW_WINDUP
     elseif enemy.section then
         self:keepAway(enemy, THROW_NEAR + 15, THROW_FAR - 20, dt)
@@ -974,12 +1079,15 @@ end
 function Level:followWay(enemy, dt)
     local x, y = Map.nextStep(self.ways[self.section], enemy.x, enemy.y)
     if not x then x, y = enemy.x, Map.start[2] end -- off the paths, on the bank
-    local speed = self.hurry and self:shutOut(enemy) and HURRY or enemy.kind == "horse" and HORSE_FOLLOW or FOLLOW_SPEED
+    local speed = enemy.kind == "horse" and (enemy.awake and HORSE_FOLLOW or HORSE_STRAGGLE)
+        or enemy.awake and FOLLOW_SPEED or STRAGGLE
+    if self.hurry and self:shutOut(enemy) then speed = HURRY end
     local far, step = Kit.distance(enemy.x, enemy.y, x, y), speed * dt
     if far > 0 then
         step = math.min(step, far)
         enemy.x, enemy.y = enemy.x + (x - enemy.x) / far * step, enemy.y + (y - enemy.y) / far * step
         if math.abs(x - enemy.x) > 1 then enemy.facing = x > enemy.x and 1 or -1 end
+        enemy.moving = 0.2
     end
 end
 
@@ -989,6 +1097,9 @@ function Level:comeAfter(enemy, dt)
     if enemy.x > Map.sections[self.section].west + 16 then
         if self.section == FORT and enemy.section < FORT then enemy.admitted = true end
         enemy.section, enemy.entering = self.section, nil
+        -- His new patch lies a little further in, away from the fence
+        local x, y = enemy.x + 30 + love.math.random() * 40, enemy.y + love.math.random() * 60 - 30
+        enemy.home = Map.canStand(x, y) and { x, y } or { enemy.x, enemy.y }
         return
     end
     self:followWay(enemy, dt)
@@ -1000,6 +1111,7 @@ function Level:waitOutside(enemy, dt)
     if enemy.x < Map.doors.west.x - 220 then
         self:followWay(enemy, dt)
     elseif enemy.place then
+        enemy.moving = 0.2
         local x, y = self:place(enemy.place)
         self:walk(enemy, x, y, WALK, dt)
     end
@@ -1007,6 +1119,7 @@ end
 
 local MOVES = { spear = "moveSpearman", gun = "moveGunner", pot = "moveThrower", captain = "moveCaptain", horse = "moveHorseman" }
 function Level:moveSoldier(enemy, dt)
+    enemy.moving = enemy.moving and math.max(0, enemy.moving - dt)
     if enemy.hiding then
         -- The bush shakes, and then he springs out
         if enemy.rustle then
@@ -1019,6 +1132,7 @@ function Level:moveSoldier(enemy, dt)
                 local x, y = enemy.x + (self.x - enemy.x) / far * 18, enemy.y + (self.y - enemy.y) / far * 18
                 if Map.canStand(x, y) and not self:goesBack(enemy, x) then enemy.x, enemy.y = x, y end
                 enemy.patch = Map.patchAt(enemy.x, enemy.y) -- he chose the spot, so he knows the caltrops by it
+                enemy.home = { enemy.x, enemy.y }
                 enemy.hiding, enemy.awake, enemy.sees = nil, true, true
             end
         elseif enemy.section < self.section or enemy.section == self.section
@@ -1028,6 +1142,7 @@ function Level:moveSoldier(enemy, dt)
         end
         return
     end
+    self:senses(enemy, dt)
     -- Caltrops stop him once, on the way in. Otherwise he could never walk out again.
     local patch = Map.patchAt(enemy.x, enemy.y)
     enemy.stunned = math.max(0, (enemy.stunned or 0) - dt)
@@ -1043,65 +1158,86 @@ function Level:moveSoldier(enemy, dt)
     -- However he got outside the horse's section, he comes back in
     if enemy.section and enemy.section <= self.section and self.section > 0
         and enemy.x < Map.sections[self.section].west then
-        enemy.entering, enemy.awake = true, true
+        enemy.entering = true
     end
-    if self:isAwake(enemy) then
-        if self:waiting(enemy) then
-            self:waitOutside(enemy, dt)
-            return
-        elseif enemy.entering or enemy.section and enemy.section < self.section then
-            self:comeAfter(enemy, dt)
-        elseif enemy.kind then
-            self[MOVES[enemy.kind]](self, enemy, dt)
-        end
+    if self:waiting(enemy) then
+        self:waitOutside(enemy, dt)
+        return
+    elseif enemy.lost then
+        -- He stands and wonders where the horse has got to
+    elseif enemy.entering or enemy.section and enemy.section < self.section then
+        self:comeAfter(enemy, dt)
+    elseif self:noticed(enemy) then
+        if enemy.kind then self[MOVES[enemy.kind]](self, enemy, dt) end
+    elseif enemy.kind == "captain" then
+        self:walkBeat(enemy, dt)
+    else
+        self:drift(enemy, dt)
     end
-    if enemy.kind ~= "horse" and Kit.distance(enemy.x, enemy.y, self.x, self.y) < 8 then self:hurt("Unhorsed!") end
+    -- Only a man who has noticed him can hurt by touch, and not in the first moment
+    if enemy.kind ~= "horse" and self:noticed(enemy) and (enemy.grace or 0) <= 0
+        and Kit.distance(enemy.x, enemy.y, self.x, self.y) < 8 then
+        self:hurt("Unhorsed!")
+    end
 end
 
 -- Which parts of the ring to colour: { from, len, jump }. Yellow (jump) as far as his jumps go, counted in the way he
 -- is riding, or from the nearest while he has not set off. Red (not jump) where he will be stopped. It asks canLeap and
 -- barredFence, as the ride does.
 function Level:marks()
-    local cx, cy
-    if self.leap then cx, cy = self.leap.cx, self.leap.cy else cx, cy = self:center() end
+    local cx, cy, path = self:ringNow()
     local underway = self.riding and math.abs(self.lap) > 0.01
     local ahead = 2 * math.pi
     if underway and self.lap * self.way > 0 then ahead = ahead - math.abs(self.lap) end
     local order = {}
-    for _, stretch in ipairs(self:stretches(cx, cy)) do
+    for _, stretch in ipairs(self:stretches(cx, cy, path)) do
         local far = Jump.distance(stretch, self.aim, self.way)
         if not underway then far = math.min(Jump.distance(stretch, self.aim, 1), Jump.distance(stretch, self.aim, -1)) end
         if far <= ahead then table.insert(order, { stretch = stretch, far = far }) end
     end
     table.sort(order, function(a, b) return a.far < b.far end)
-    local jumps, stopped, marks, crossed = self.jumps, false, {}, {}
+    local jumps, marks, crossed = self.jumps, {}, {}
     for _, one in ipairs(order) do
         local can
         if underway then
-            can = self:canLeap(one.stretch, cx, self.way)
+            can = self:canLeap(one.stretch, self.way)
         else
             -- Which way he will go is not known. From east of a barred fence he can only meet it going west; from west
             -- of it he can jump it once, and not back.
-            local fence = self:barredFence(one.stretch, cx)
+            local fence = self:barredFence(one.stretch)
             can = one.stretch.wood and not (fence and (self.x > fence or crossed[fence]))
             if can and fence and jumps > 0 then crossed[fence] = true end
         end
-        local jump = not stopped and can and jumps > 0
-        if jump then jumps = jumps - 1 elseif underway then stopped = true end
+        local jump = can and jumps > 0
+        if jump then jumps = jumps - 1 end
         table.insert(marks, { from = one.stretch.from, len = one.stretch.len, jump = jump })
+        -- While riding, only what stops him is red; what lies beyond it he will not reach, so it is left unmarked
+        if underway and not jump then break end
     end
     return marks
 end
 
-function Level:drawMarks()
-    local cx, cy
-    if self.leap then cx, cy = self.leap.cx, self.leap.cy else cx, cy = self:center() end
-    local function arc(width, from, to)
-        love.graphics.setLineWidth(width)
-        love.graphics.arc("line", "open", cx, cy, Level.RADIUS, from, to, 12)
+-- Points along the path from angle `from` to `to`, about `apart` radians from each other
+local function along(cx, cy, path, from, to, apart)
+    local points = {}
+    local count = math.max(1, math.ceil(math.abs(to - from) / apart))
+    for i = 0, count do
+        local x, y = Ring.point(cx, cy, path, from + (to - from) * i / count)
+        points[#points + 1], points[#points + 2] = x, y
     end
+    return points
+end
+
+local function line(width, points)
+    love.graphics.setLineWidth(width)
+    love.graphics.line(points)
+end
+
+function Level:drawMarks()
+    local cx, cy, path = self:ringNow()
+    local function arc(width, from, to) line(width, along(cx, cy, path, from, to, 0.08)) end
     for _, mark in ipairs(self:marks()) do
-        local from = mark.from + math.pi -- the horse's side of the ring
+        local from = mark.from
         if mark.jump then
             Kit.set(0x000000)
             arc(6, from, from + mark.len)
@@ -1122,28 +1258,29 @@ function Level:drawMarks()
 end
 
 function Level:ring()
-    local cx, cy
-    if self.leap then cx, cy = self.leap.cx, self.leap.cy else cx, cy = self:center() end
+    local cx, cy, path = self:ringNow()
+    local round = along(cx, cy, path, 0, 2 * math.pi, 0.1)
     love.graphics.setLineWidth(1)
     if not self.riding then
         Kit.set(0x000000, 0.6)
-        love.graphics.circle("line", cx, cy, Level.RADIUS, 64)
+        love.graphics.line(round)
         return
     end
     Kit.set(0x655545, 0.3)
-    love.graphics.circle("fill", cx, cy, Level.RADIUS, 64)
+    for i = 1, #round - 3, 2 do -- a fan, since a bent ring need not be convex
+        love.graphics.polygon("fill", cx, cy, round[i], round[i + 1], round[i + 2], round[i + 3])
+    end
     Kit.set(0x000000, 0.6)
+    love.graphics.line(round)
     love.graphics.circle("line", cx, cy, 3)
 
     -- The trail, from where the button went down to the horse
-    local at = self.aim + math.pi
-    local from = at - self.lap
-    local sx, sy = cx + math.cos(from) * Level.RADIUS, cy + math.sin(from) * Level.RADIUS
+    local from = self.aim - self.lap
+    local sx, sy = Ring.point(cx, cy, path, from)
     if math.abs(self.lap) > 0.05 then
         -- The trail turns green while something slows the horse
         Kit.set(self:slowed() and 0x7d9447 or self:windUp() > 0 and 0xffffff or 0xfdf6e3)
-        love.graphics.setLineWidth(4 + 2 * self:windUp())
-        love.graphics.arc("line", "open", cx, cy, Level.RADIUS, math.min(from, at), math.max(from, at), 48)
+        line(4 + 2 * self:windUp(), along(cx, cy, path, from, self.aim, 0.08))
         love.graphics.setLineWidth(1)
     end
     Kit.set(0xf0c656)
@@ -1183,10 +1320,14 @@ function Level:field(cx, cy)
     Art.map(cx, cy, self.time)
     for _, strike in ipairs(self.strikes) do strike:drawBodies(Art.soldier, Kit.set) end
     for _, thing in ipairs(self.breakables) do
-        if thing.fuse then
+        if thing.fuse and thing.kind == "kegs" then
             local x, y = middle(thing)
-            Art.reach(x, y, Level.BLAST, thing.fuse / Level.FUSE)
+            Art.reach(x, y, Level.BLAST, math.min(1, thing.fuse / Level.FUSE))
         end
+    end
+    for _, keg in ipairs(self.flying) do -- where a thrown keg will blow
+        local left = keg.time - keg.age
+        if left < 0.6 then Art.reach(keg.x2, keg.y2, Level.BLAST, left / 0.6) end
     end
     for _, enemy in ipairs(self.enemies) do
         if enemy.kind == "captain" and enemy.aiming then
@@ -1209,14 +1350,17 @@ function Level:field(cx, cy)
         if self:onScreen(enemy.x, enemy.y) and not enemy.hiding then
             table.insert(standing, { base = enemy.y + 1, draw = function()
                 local dazed = (enemy.stunned or 0) > 0
-                Art.soldier(enemy.x, enemy.y, enemy, dazed and math.sin(self.time * 7) * 0.25 or 0, 1)
+                -- A small bob as he walks, and a hop of surprise as he notices
+                local up = (enemy.moving or 0) > 0 and math.abs(math.sin(self.time * 9 + (enemy.phase or 0))) * 2 or 0
+                if (enemy.hop or 0) > 0 then up = math.sin(math.pi * enemy.hop / Men.HOP) * 8 end
+                Art.soldier(enemy.x, enemy.y - up, enemy, dazed and math.sin(self.time * 7) * 0.25 or 0, 1)
             end })
         end
     end
     -- He blinks after a wound, but not while a test keeps him safe for longer
     if self.safeFor <= 0 or self.safeFor > 2 or math.floor(self.time * 10) % 2 == 0 then
-        -- In the air he is over the fence, so in front of it
-        table.insert(standing, { base = self.y + (self.leap and 45 or 2), draw = function()
+        -- In the air he is over the fence, so in front of it, and over bamboo in front of everything near
+        table.insert(standing, { base = self.y + (self.leap and (self.leap.tall and 200 or 45) or 2), draw = function()
             local gallop = self.riding and not self.leap and math.sin(self.aim * 8) * 2 or 0
             Art.rider(self.x, self.y, self.facing, gallop, not self.leap and not Map.dry(self.x, self.y, Map.MUD),
                 self.beard, self.blade, self.way, self.height)
@@ -1232,15 +1376,25 @@ function Level:field(cx, cy)
             local up = enemy.kind == "horse" and 11 or enemy.kind == "captain" and 13 or 0
             if (enemy.armor or 0) > 0 then Art.plates(enemy.x, enemy.y - 37, enemy.armor) end
             if (enemy.stunned or 0) > 0 then Art.daze(enemy.x, enemy.y - up, self.time) end
+            if enemy.lost then
+                -- In a bubble, so it reads over pale ground
+                local high = enemy.y - (enemy.kind == "captain" and 50 or 21 + up)
+                Kit.set(0x000000)
+                love.graphics.circle("fill", enemy.x, high, 9)
+                Kit.set(0xfdf6e3)
+                love.graphics.circle("fill", enemy.x, high, 7.5)
+                Kit.text("?", enemy.x, high - 9, { size = 14, width = 20, color = Kit.color(0x000000) })
+            end
             if enemy.aiming then
                 Kit.text("!", enemy.x, enemy.y - (enemy.kind == "pot" and 38 or enemy.kind == "captain" and 58 or 27 + up), { size = 13, width = 20, color = Kit.color(0x9d4e3d) })
             end
         end
     end
+    for _, keg in ipairs(self.flying) do Art.flying(keg, math.min(1, keg.age / keg.time)) end
     for _, thing in ipairs(self.breakables) do
-        if thing.fuse then
+        if thing.fuse and thing.kind == "kegs" then
             local x, y = middle(thing)
-            Art.spark(x, y, thing.fuse / Level.FUSE, self.time)
+            Art.spark(x, y, math.min(1, thing.fuse / Level.FUSE), self.time)
         end
     end
 
@@ -1258,6 +1412,70 @@ function Level:field(cx, cy)
         Art.cloud(cloud.x, cloud.y, cloud.radius or Level.CLOUD, cloud.age, Level.CLOUD_TIME)
     end
     love.graphics.pop()
+end
+
+-- The ring of each kind of man on the Level Map, and the letter that tells it apart without color
+local KINDS = {
+    spear = { "S", 0xffe14a, "spearman" }, gun = { "G", 0xff7a52, "gunner" }, pot = { "T", 0x7dff6a, "thrower" },
+    horse = { "H", 0x4fd8ff, "horseman" }, captain = { "C", 0xff86e0, "captain" },
+}
+
+local function mark(x, y, kind, hidden)
+    local letter, color = KINDS[kind][1], KINDS[kind][2]
+    Kit.set(0x000000, hidden and 0.35 or 0.75)
+    love.graphics.circle("fill", x, y, 18, 32)
+    local pieces = hidden and 8 or 1 -- a dashed ring for a man in a bush
+    for i = 0, pieces - 1 do
+        local from = i * 2 * math.pi / pieces
+        local len = 2 * math.pi / pieces * (hidden and 0.6 or 1)
+        for _, layer in ipairs({ { 0x000000, 9 }, { color, 5 } }) do
+            Kit.set(layer[1])
+            love.graphics.setLineWidth(layer[2])
+            love.graphics.arc("line", "open", x, y, 20, from, from + len, 24)
+        end
+    end
+    love.graphics.setLineWidth(1)
+    Kit.text(letter, x + 1, y - 16, { size = 27, width = 40, color = Kit.color(0x000000) })
+    Kit.text(letter, x, y - 17, { size = 27, width = 40, color = Kit.color(color) })
+end
+
+-- How many men are at each of the places now. Each place is a section; the first takes in the breach before it.
+function Level:counts()
+    local counts = {}
+    for i = 1, #Map.places do counts[i] = 0 end
+    for _, enemy in ipairs(self.enemies) do
+        local at = 1
+        for number = 2, FORT do
+            if enemy.x >= Map.sections[number].west then at = number end
+        end
+        counts[at] = counts[at] + 1
+    end
+    return counts
+end
+
+-- Everything written over the picture of the map, in map pixels
+function Level:legend()
+    for _, enemy in ipairs(self.enemies) do mark(enemy.x, enemy.y - 5, enemy.kind or "spear", enemy.hiding) end
+    local counts = self:counts()
+    for number, place in ipairs(Map.places) do
+        local px, y = Map.at(place[2], 0), number % 2 == 1 and 6 or 48
+        Kit.set(0xfdf6e3)
+        love.graphics.rectangle("fill", px - 170, y, 340, 38, 8, 8)
+        Kit.text(number .. ". " .. place[1] .. ": " .. counts[number], px, y + 1, { size = 27, width = 340 })
+    end
+    -- The key, on the water under the field
+    local x, y = 90, Map.height - 50
+    Kit.set(0xfdf6e3)
+    love.graphics.rectangle("fill", x, y - 4, 1560, 46, 8, 8)
+    x = x + 30
+    for _, kind in ipairs({ "spear", "gun", "pot", "horse", "captain" }) do
+        mark(x, y + 19, kind)
+        Kit.text(KINDS[kind][3], x + 28, y + 2, { align = "left", width = 200, size = 27 })
+        x = x + 220
+    end
+    mark(x, y + 19, "spear", true)
+    Kit.text("in a bush", x + 28, y + 2, { align = "left", width = 200, size = 27 })
+    Kit.text("Mạc left: " .. self:left(), x + 210, y + 2, { align = "left", width = 220, size = 27 })
 end
 
 -- The whole map as it is now, for View > Level Map: ImageData, and its width and height in game pixels
@@ -1279,12 +1497,7 @@ function Level:overview()
             love.graphics.clear(0, 0, 0, 1)
             self:field(x - MARGIN, y - MARGIN)
             love.graphics.translate(MARGIN - x, MARGIN - y)
-            for number, place in ipairs(Map.places) do
-                local px = Map.at(place[2], 0)
-                Kit.set(0xfdf6e3)
-                love.graphics.rectangle("fill", px - 75, 6, 150, 20, 5, 5)
-                Kit.text(number .. ". " .. place[1], px, 7, { size = 13, width = 150 })
-            end
+            self:legend()
             love.graphics.pop()
             picture:paste(canvas:newImageData(), x * SHARP, y * SHARP, MARGIN * SHARP, MARGIN * SHARP,
                 math.min(TILE, Map.width - x) * SHARP, math.min(TILE, Map.height - y) * SHARP)

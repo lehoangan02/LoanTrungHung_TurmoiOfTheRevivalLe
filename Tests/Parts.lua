@@ -16,6 +16,20 @@ local function aimAtFort()
     end)
 end
 
+-- Thăng Long with the ring centred on the set of kegs or pots at (ux, uy) and the horse on clear ground just west of it.
+-- The men near enough to reach or notice him in the first few seconds are taken away.
+local function besideSet(ux, uy)
+    local Map = require("Game.Levels.ThangLong.Map")
+    local level = Driver.level("ThangLong")
+    level:startAt(ux - level.RADIUS / Map.UNIT, uy)
+    for i = #level.enemies, 1, -1 do
+        -- A man drifts up to about 60 px from his patch, so these stay more than 100 px off and none can notice him
+        local home = level.enemies[i].home
+        if (home[1] - level.x) ^ 2 + (home[2] - level.y) ^ 2 < 170 ^ 2 then table.remove(level.enemies, i) end
+    end
+    Driver.wait(1)
+end
+
 return {
     { name = "menu", about = "Start menu", level = "StartMenu" },
     { name = "levels", about = "Level selector", level = "LevelSelector" },
@@ -86,21 +100,9 @@ return {
             Driver.wait(4)
         end },
     { name = "thanglong-kegs", about = "Thang Long, one lap from lighting kegs", level = "ThangLong",
-        setup = function()
-            local Map = require("Game.Levels.ThangLong.Map")
-            local level = Driver.level("ThangLong")
-            level:startAt(8.13 - 38 / 70, 5.23)
-            level.safeFor = 5
-            Driver.wait(4)
-        end },
+        setup = function() besideSet(7.45, 5.55) end },
     { name = "thanglong-pots", about = "Thang Long, one lap from breaking pots", level = "ThangLong",
-        setup = function()
-            local Map = require("Game.Levels.ThangLong.Map")
-            local level = Driver.level("ThangLong")
-            level:startAt(12.63 - 38 / 70, 5.83)
-            level.safeFor = 5
-            Driver.wait(4)
-        end },
+        setup = function() besideSet(12.45, 5.65) end },
     { name = "thanglong-cuma", about = "Thang Long, the crossed stakes", level = "ThangLong",
         setup = function()
             local Map = require("Game.Levels.ThangLong.Map")
@@ -115,6 +117,13 @@ return {
             local level = Driver.level("ThangLong")
             Driver.wait(4)
             level:startAt(11.7, 3.7)
+            -- One thrower already watching him, wherever the men have drifted to
+            for _, man in ipairs(level.enemies) do
+                if man.kind == "pot" and man.section == level.section then
+                    man.x, man.y, man.awake, man.sees = level.x + 100, level.y, true, true
+                    break
+                end
+            end
             level.safeFor = 2
         end },
     { name = "thanglong-horseman", about = "Thang Long, facing the horsemen", level = "ThangLong",

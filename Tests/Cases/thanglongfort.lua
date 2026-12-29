@@ -27,10 +27,13 @@ local function alone()
     return level, captain
 end
 
+-- How many sets of kegs and pots still stand in the courtyard
 local function sets(level)
-    local count = 0
+    local seen, count = {}, 0
     for _, thing in ipairs(level.breakables) do
-        if (thing.kind == "kegs" or thing.kind == "pots") and thing.x > Map.doors.west.x then count = count + 1 end
+        if thing.set and thing.x > Map.doors.west.x and not seen[thing.set] then
+            seen[thing.set], count = true, count + 1
+        end
     end
     return count
 end
@@ -39,11 +42,17 @@ local function near(level, x, y)
     local best, far
     for _, thing in ipairs(level.breakables) do
         if thing.kind == "kegs" or thing.kind == "pots" then
-            local d = (thing.x + 13 - x) ^ 2 + (thing.y + 13 - y) ^ 2
+            local d = (thing.x + 6 - x) ^ 2 + (thing.y + 6 - y) ^ 2
             if not far or d < far then best, far = thing, d end
         end
     end
     return best
+end
+
+-- Break the whole set nearest a point, as shots would, and let it finish
+local function useUp(level, x, y)
+    level:setOff(near(level, x, y))
+    Driver.wait(2)
 end
 
 local function lose(level)
@@ -68,10 +77,11 @@ return {
         Driver.step()
         assert(level.shut, "it did not shut at once")
         assert(not Map.canRide(Map.doors.west.x + 6, level.y, level.breakables), "rode out through the gate")
-        assert(level:left() == 30, level:left() .. " left")
+        assert(level:left() == 60, level:left() .. " left")
     end },
-    { "men left outside come in, never more than four at a time, and none go back out", function()
-        local level = open() -- all thirty skipped
+    { "all sixty skipped come in, four at a time, none go back out, and every one can be reached", function()
+        local level = open()
+        assert(level:left() == 60)
         level.safeFor = 1000
         level.x, level.y = Map.at(27.6, 4.1)
         level:follow(1)
@@ -102,11 +112,16 @@ return {
         assert(arrowless > 10, "nobody waits outside")
         -- Kill whoever is inside, again and again, until the last has been let in
         local frames = 0
-        Driver.waitUntil("all of them to fall", 240, function()
+        Driver.waitUntil("all of them to fall", 400, function()
             check()
             frames = frames + 1
             for i = #level.enemies, 1, -1 do
-                if level.enemies[i].x > west and frames % 120 == 0 then table.remove(level.enemies, i) end
+                local man = level.enemies[i]
+                if man.x > west and frames % 120 == 0 then
+                    -- On ground the horse can bring its ring over
+                    assert(Map.dry(man.x, man.y, Map.EDGE) and man.x < Map.doors.east.x, "out of reach at " .. man.x)
+                    table.remove(level.enemies, i)
+                end
             end
             assert(#level.enemies == 0 or not level.open, "the east gate opened with men still waiting")
             return #level.enemies == 0
@@ -158,8 +173,8 @@ return {
         assert(not Map.canRide(doors.west.x + 6, level.y, level.breakables), "the west gate broke")
         assert(not Map.canRide(doors.east.x + 6, level.y, level.breakables), "the east gate broke")
     end },
-    { "the captain's armor turns the blade, two blasts or clouds break it, and then a lap kills him", function()
-        for _, kinds in ipairs({ { "kegs", "kegs" }, { "pots", "kegs" } }) do
+    { "the captain's armor turns the blade, three sets break it, and then a lap kills him", function()
+        for _, kinds in ipairs({ { "kegs", "kegs", "kegs" }, { "pots", "kegs", "pots" } }) do
             local level, captain = alone()
             captain.x, captain.y = Map.at(30.9, 4.1) -- away from the courtyard's own kegs and pots
             local function lap()
@@ -167,16 +182,17 @@ return {
                 level:strike()
             end
             lap()
-            assert(level.killed == 0 and captain.armor == 2, "the blade got through")
+            assert(level.killed == 0 and captain.armor == 3, "the blade got through")
+            level.x, level.y = Map.at(27.6, 6.5) -- out of the way
             for i, kind in ipairs(kinds) do
-                local thing = { kind = kind, x = captain.x + 5, y = captain.y - 13, w = 26, h = 26 }
-                table.insert(level.breakables, thing)
-                level:smash(thing)
-                Driver.wait(0.3)
-                assert(captain.armor == 2 - i, "armor " .. captain.armor .. " after " .. i)
+                level.sets = level.sets + 1
+                Map.set(level.breakables, kind, captain.x + 12, captain.y, level.sets)
+                level:setOff(near(level, captain.x, captain.y))
+                level.fresh = {} -- no replacement under his feet
+                Driver.wait(0.1)
                 assert(captain.stunned > 0, "he was not shaken")
-                Driver.wait(5) -- one cloud breaks no more than one plate
-                assert(captain.armor == 2 - i, "one " .. kind .. " broke two plates")
+                Driver.wait(5) -- the rest of the set goes too, and breaks no more
+                assert(level.killed == 0 and captain.armor == 3 - i, "armor " .. captain.armor .. " after " .. i)
             end
             level.strikes = {}
             lap()
@@ -191,24 +207,31 @@ return {
         for _ = 1, 60 * 45 do
             Driver.step()
             for _, thing in ipairs(level.breakables) do
-                local reach = thing.kind == "kegs" and level.BLAST or thing.kind == "pots" and level.CLOUD or 0
-                if (thing.x + 13 - captain.x) ^ 2 + (thing.y + 13 - captain.y) ^ 2 < reach ^ 2 then reached[thing] = true end
+                if thing.set then
+                    -- A keg reaches him from where it stands; a pot's cloud lies a little further out from its set
+                    local x, y, reach = thing.x + 6.5, thing.y + 6.5, level.BLAST
+                    if thing.kind == "pots" then
+                        x, y = thing.cx + (x > thing.cx and 18 or -18), thing.cy + (y > thing.cy and 18 or -18)
+                        reach = level.CLOUD
+                    end
+                    if (x - captain.x) ^ 2 + (y - captain.y) ^ 2 < reach ^ 2 then reached[thing.set] = true end
+                end
             end
         end
         local count = 0
         for _ in pairs(reached) do count = count + 1 end
         assert(count == 4, "he came near " .. count)
     end },
-    { "used kegs and pots are replaced while he has armor, and not after", function()
+    { "used kegs and pots are replaced after 8 seconds while he has armor, and not after", function()
         local level, captain = alone()
         captain.x, captain.y = Map.at(30.9, 4.1)
+        level.x, level.y = Map.at(27.6, 6.5)
         assert(sets(level) == 4, sets(level) .. " sets")
-        for _ = 1, 4 do level:smash(near(level, captain.x, captain.y)) end
-        Driver.wait(1)
-        assert(sets(level) == 0 and captain.armor == 2, "he was too close for this test")
+        for _ = 1, 4 do useUp(level, captain.x, captain.y) end
+        assert(sets(level) == 0 and captain.armor == 3, "he was too close for this test")
         Driver.waitUntil("fresh ones", 10, function() return sets(level) == 4 end)
         captain.armor = 0
-        for _ = 1, 4 do level:smash(near(level, captain.x, captain.y)) end
+        for _ = 1, 4 do useUp(level, captain.x, captain.y) end
         captain.x = captain.x + 1
         Driver.wait(10)
         assert(sets(level) == 0, "replaced for nothing")
@@ -235,7 +258,7 @@ return {
         captain.x, captain.y, captain.heading, captain.reload = x + 24, y, math.pi, 0
         level.x, level.y = x - 70, y
         level:follow(1)
-        Driver.waitUntil("his armor to crack", 4, function() return captain.armor == 1 end)
+        Driver.waitUntil("his armor to crack", 4, function() return captain.armor == 2 end)
     end },
     { "no more than two gunners aim at once", function()
         local level = alone()
@@ -281,7 +304,7 @@ return {
         Driver.waitUntil("the gate to shut", 4, function() return level.shut end)
         lose(level)
         assert(level.shut and level.x > Map.doors.west.x, "not in the fort")
-        assert(level:left() == 7 and captainOf(level).armor == 2, "the wrong men")
+        assert(level:left() == 11 and captainOf(level).armor == 3, "the wrong men")
         Driver.openLevel("ThangLong")
         assert(level.x < Map.at(2, 0) and not level.shut, "opening the level afresh kept the restart point")
     end },

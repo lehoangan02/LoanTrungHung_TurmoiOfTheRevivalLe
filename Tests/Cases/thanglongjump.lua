@@ -2,10 +2,14 @@
 local Driver = require("Tests.Driver")
 local Map = require("Game.Levels.ThangLong.Map")
 local Jump = require("Game.Levels.ThangLong.Jump")
+local Ring = require("Game.Levels.ThangLong.Ring")
 
 local R, TURN = 38, 2 * math.pi
 -- Where each wooden fence across the field stands, by its section
 local FENCES = { [1] = 4.1, [2] = 6.25, [3] = 11.35, [5] = 17.0 }
+
+-- The blocked stretches of the ring round (cx, cy), as the level judges them
+local function stretchesAt(level, cx, cy) return level:stretches(cx, cy) end
 
 local function open(ux, uy)
     Driver.openLevel("ThangLong")
@@ -73,16 +77,14 @@ local function ringFrom(level, px, py, k, visit)
     local aim = (k % 2 == 1 and (k + 1) / 2 or -k / 2) * TURN / 32
     local cx, cy = px + math.cos(aim) * R, py + math.sin(aim) * R
     if not Map.dry(cx, cy) then return end
-    local stretches = Jump.stretches(cx, cy, R, level.breakables)
+    local stretches, path = stretchesAt(level, cx, cy), level:pathAt(cx, cy)
     for way = -1, 1, 2 do
         local stretch, off = Jump.ahead(stretches, aim, way)
         for turn = 0.2, math.min(off or TURN, TURN), 0.2 do
-            local a = aim + way * turn
-            visit(cx - math.cos(a) * R, cy - math.sin(a) * R)
+            visit(Ring.point(cx, cy, path, aim + way * turn))
         end
-        if stretch and level:canLeap(stretch, cx, way) then
-            local exit = way > 0 and stretch.from + stretch.len or stretch.from
-            visit(cx - math.cos(exit) * R, cy - math.sin(exit) * R)
+        if stretch and level:canLeap(stretch, way) then
+            visit(Ring.point(cx, cy, path, way > 0 and stretch.from + stretch.len or stretch.from))
         end
     end
 end
@@ -127,17 +129,17 @@ end
 -- A circle and a start angle from which the horse runs into a thing of this kind first of all
 local function facing(level, kind, list)
     for _, r in ipairs(list) do
-        if r.kind == kind then
+        if r.kind == kind and not r.soft then
             local tx, ty = r.x + r.w / 2, r.y + r.h / 2
             for k = 0, 31 do
                 for _, far in ipairs({ R - 6, R, R + 6 }) do
                     local cx, cy = tx + math.cos(k * TURN / 32) * far, ty + math.sin(k * TURN / 32) * far
-                    for _, stretch in ipairs(Jump.stretches(cx, cy, R, level.breakables)) do
+                    for _, stretch in ipairs(stretchesAt(level, cx, cy)) do
                         local aim = stretch.from - 0.15
                         local x, y = cx - math.cos(aim) * R, cy - math.sin(aim) * R
                         local a = stretch.from + 2.5 * Jump.STEP
                         local hx, hy = cx - math.cos(a) * R, cy - math.sin(a) * R
-                        local _, off = Jump.ahead(Jump.stretches(cx, cy, R, level.breakables), aim, 1)
+                        local _, off = Jump.ahead(stretchesAt(level, cx, cy), aim, 1)
                         if Map.canRide(x, y, level.breakables) and math.abs(off - 0.15) < 0.01
                             and hx > r.x - 9 and hx < r.x + r.w + 9 and hy > r.y - 3 and hy < r.y + r.h + 3 then
                             return cx, cy, aim, stretch
@@ -201,12 +203,13 @@ local cases = {
     end },
     { "nothing but wooden fences can be jumped, and the spikes still wound", function()
         local level = open(27.6, 4.1) -- the gates and every stake are up
-        level:shutFort(1)
         level.enemies = { { x = 2000, y = 336 } }
         local bar = Map.sections[2].bar
         table.insert(level.breakables, { kind = "bar", x = bar.x, y = bar.y, w = bar.w, h = bar.h })
-        local kinds = { cuma = Map.solids, iron = Map.solids, wall = Map.solids, barricade = Map.solids, boulder = Map.solids,
-            bamboo = Map.solids, thicket = Map.solids, crate = level.breakables, door = level.breakables, bar = level.breakables }
+        -- Walls and shut gates the path bends away from instead (thanglongbend). The bamboo and thickets here are the
+        -- ones that do not belong to a wooden fence.
+        local kinds = { cuma = Map.solids, iron = Map.solids, barricade = Map.solids, boulder = Map.solids,
+            bamboo = Map.solids, thicket = Map.solids, crate = level.breakables, bar = level.breakables }
         for kind, list in pairs(kinds) do
             local cx, cy, aim, stretch = facing(level, kind, list)
             on(level, cx, cy, aim)
@@ -217,7 +220,7 @@ local cases = {
             assert(level.hearts == (kind == "iron" and 2 or 3), kind .. ": " .. level.hearts .. " hearts")
         end
     end },
-    { "no jump without a clear landing, nor along a fence", function()
+    { "no jump without a clear landing, but one however long, even along a fence", function()
         local level = open()
         local cx, cy, fence = atFenceEnd(level)
         table.insert(level.breakables, { kind = "crate", x = fence + 4, y = cy - 26, w = 16, h = 30 })
@@ -227,7 +230,7 @@ local cases = {
         cx, cy = Map.at(6.25, 2.2)
         on(level, cx - 29, cy, -math.pi / 2)
         ridden = gallop(level, 1, TURN)
-        assert(level.jumps == 2 and ridden > 3.4 and ridden < 3.7, "a jump along the fence, ridden " .. ridden)
+        assert(level.jumps == 1 and ridden > TURN - 0.1, "not jumped along the fence, ridden " .. ridden)
     end },
     { "letting go in mid-jump still lands him on the other side", function()
         local level = open()
@@ -303,6 +306,7 @@ local cases = {
     { "the ring's colours are what a ride then does, all over the map", function()
         for _, start in ipairs({ 3, 19 }) do -- no gap barred, then every one
         local level = open(start, 4.1)
+        local strike = level.strike
         level.strike = function() end -- so no crate breaks on the way round
         local tried, yellow, red = 0, 0, 0
         local ok, problem = pcall(function()
@@ -338,7 +342,7 @@ local cases = {
                 end
             end
         end)
-        level.strike = nil
+        level.strike = strike
         assert(ok, problem)
         print(tried, yellow, red)
         assert(tried > 800 and yellow > 100 and red > 100, tried .. " tried, " .. yellow .. " yellow, " .. red .. " red")
@@ -347,6 +351,7 @@ local cases = {
     { "while aiming, the nearest colour is what riding to it does, barred or not", function()
         for _, start in ipairs({ 3, 19 }) do
             local level = open(start, 4.1)
+            local strike = level.strike
             level.strike = function() end
             local seen = { [true] = 0, [false] = 0 }
             for _ = 1, 4000 do
@@ -370,7 +375,7 @@ local cases = {
                     end
                 end
             end
-            level.strike = nil
+            level.strike = strike
             assert(seen[true] > 100 and seen[false] > 100, seen[true] .. " yellow, " .. seen[false] .. " red")
         end
     end },

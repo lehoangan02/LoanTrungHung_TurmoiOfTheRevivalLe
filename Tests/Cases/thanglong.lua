@@ -72,7 +72,7 @@ return {
         assert(level.x == x and level.y == y, "the horse moved after letting go")
         assert(level.lap == 0, "the trail stayed")
     end },
-    { "a lap takes three crank turns, but aiming takes one", function()
+    { "a lap takes two crank turns, but aiming takes two thirds of one, and J and K aim as much faster", function()
         local level = open()
         local InputManager = require("Game.Input.InputManager")
         local function crankOnce()
@@ -81,13 +81,24 @@ return {
             InputManager.sensorTurn = 0
         end
         local aim = level.aim
-        crankOnce()
+        InputManager.sensorTurn = 2 * math.pi / 90 -- two thirds of a turn in the same second
+        for _ = 1, 60 do Driver.step() end
+        InputManager.sensorTurn = 0
         assert(math.abs(level.aim - aim - 2 * math.pi) < 0.01, "aimed " .. (level.aim - aim))
+        local before = level.aim
+        Driver.hold("k")
+        for _ = 1, 30 do Driver.step() end
+        Driver.release("k")
+        local keyed = level.aim - before
+        assert(math.abs(keyed - 0.5 * math.pi * 1.5) < 0.01, "keys aimed " .. keyed)
+        InputManager.sensorTurn = -keyed / 1.5 / 30 -- back again, so the ride starts where it did
+        for _ = 1, 30 do Driver.step() end
+        InputManager.sensorTurn = 0
         Driver.hold("f")
         crankOnce()
         Driver.release("f")
         assert(math.abs(level.killed) == 0 and #level.strikes == 0, "lapped in one turn")
-        assert(math.abs(level.aim - aim - 2 * math.pi - 2 * math.pi / 3) < 0.01, "rode " .. level.aim)
+        assert(math.abs(level.aim - aim - 3 * math.pi) < 0.01, "rode " .. level.aim)
     end },
     { "the camera holds still while riding and returns to the horse after", function()
         local level = open()
@@ -133,16 +144,17 @@ return {
         end
         assert(level.killed == 0, "killed without a closed ring")
     end },
-    { "the middle of the ring stays on dry ground, but the horse rides through the mud", function()
+    { "the ring swings out over the mud only as far as a bent path can still be ridden, and the horse rides through it", function()
         local level = open()
-        level.x, level.y = Map.at(19.8, 6.5)
-        level.aim = 0
-        local top = Map.banks(level.x)
+        local x = Map.at(19.8, 0)
+        local top = Map.banks(x)
+        level.x, level.y, level.aim = x, top - 10, 0 -- on the mud already
         Driver.hold("j") -- swing up, towards the paddies
         Driver.wait(2)
         Driver.release("j")
         local _, cy = level:center()
-        assert(math.abs(cy - top) < 8, "middle of the ring at " .. cy .. ", bank at " .. top)
+        local most = Map.EDGE - 19 -- the tightest a bend may be, short of the water
+        assert(cy < top - most + 5 and cy > top - most - 3, "middle of the ring at " .. cy .. ", bank at " .. top)
         Driver.hold("f")
         Driver.holdUntil("j", "into the mud", 5, function() return level.y < top - 15 end)
         Driver.release("f")
@@ -188,6 +200,10 @@ return {
         end
     end },
     { "riding only in circles, the horse can get from the gate to the river", function()
+        local crates = {} -- kegs and pots never stop the horse, and leaving them out is much quicker
+        for _, thing in ipairs(Map.breakables) do
+            if thing.kind == "crate" then table.insert(crates, thing) end
+        end
         local R = 38
         local seen, queue, head = {}, { { Map.start[1], Map.start[2], 0 } }, 1
         local rides
@@ -202,7 +218,7 @@ return {
                         for i = 1, 31 do
                             local at = a + math.pi + way * i * 0.1
                             local nx, ny = cx + math.cos(at) * R, cy + math.sin(at) * R
-                            if not Map.canRide(nx, ny, Map.breakables) then break end
+                            if not Map.canRide(nx, ny, crates) then break end
                             local key = math.floor(nx / 10) * 1000 + math.floor(ny / 10)
                             if not seen[key] then
                                 seen[key] = true
@@ -241,7 +257,7 @@ return {
             for _, r in ipairs(list) do
                 local w, h = r.w or 0, r.h or 0
                 if WIDE[r.kind] then
-                    table.insert(things, { kind = r.kind, x = r.x + w / 2, half = WIDE[r.kind], top = r.y, bottom = r.y + h })
+                    table.insert(things, { kind = r.kind, set = r.set, x = r.x + w / 2, half = WIDE[r.kind], top = r.y, bottom = r.y + h })
                 end
             end
         end
@@ -255,7 +271,8 @@ return {
                 local both = PLANT[a.kind] and PLANT[b.kind]
                 local crates = a.kind == "crate" and b.kind == "crate"
                 -- Plants may grow close together; everything else needs air round it
-                if not crates and (both and apart < 9 and deep < 3 or not both and across < 8 and deep < 10) then
+                local set = a.set and a.set == b.set -- the four of a set stand together
+                if not crates and not set and (both and apart < 9 and deep < 3 or not both and across < 8 and deep < 10) then
                     table.insert(problems, string.format("%s and %s at %.2f, %.2f", a.kind, b.kind,
                         a.x / 70 - 0.9, 8.9 - a.bottom / 70))
                 end
@@ -324,18 +341,23 @@ return {
         end
         assert(math.abs(x - Map.exit[1]) < 11 and math.abs(y - Map.exit[2]) < 11, "stuck at " .. x .. ", " .. y)
     end },
-    { "a lap round kegs lights a fuse, and the blast spares a rider who kept them in the middle", function()
+    { "a lap round kegs lights a fuse, and the first blast spares a rider on the ring", function()
         local level = open()
         local kegs = find(level, "kegs")
-        local x, y = besideRing(level, kegs)
+        local x, y = kegs.cx, kegs.cy
+        level.x, level.y, level.aim = x - level.RADIUS, y, 0
         ride("a lap", function() return kegs.fuse end)
-        local near = still(x + 25, y)
-        table.insert(level.enemies, near)
+        -- A man right beside whichever keg is due first
+        local first
+        for _, thing in ipairs(level.breakables) do
+            if thing.set == kegs.set and (not first or thing.fuse < first.fuse) then first = thing end
+        end
+        table.insert(level.enemies, still(first.x + 6, first.y + 6))
+        local count = #level.breakables
         Driver.wait(0.7)
-        assert(find(level, "kegs") == kegs, "it went up too early")
+        assert(#level.breakables == count and level.killed == 0, "it went up too early")
         Driver.waitUntil("the blast", 1, function() return level.killed == 1 end)
-        assert(level.hearts == 3, "the blast hurt a rider on the ring")
-        assert(find(level, "kegs") ~= kegs, "the kegs are still there")
+        assert(level.hearts == 3, "the first blast hurt a rider on the ring")
     end },
     { "the horse rides through kegs and pots without breaking them", function()
         for _, kind in ipairs({ "kegs", "pots" }) do
@@ -379,7 +401,7 @@ return {
         for _, kind in ipairs({ "kegs", "pots" }) do
             local level = open()
             local thing = find(level, kind)
-            level.shots = { { x = thing.x - 10, y = thing.y + 13, vx = 65, vy = 0 } }
+            level.shots = { { x = thing.x - 10, y = thing.y + 6, vx = 65, vy = 0 } }
             Driver.waitUntil("the shot to hit the " .. kind, 1, function() return find(level, kind) ~= thing end)
             assert(#level.shots == 0, "the shot flew on")
             assert(kind == "kegs" and level.strikes[1] or #level.clouds == 1, "nothing came of it")
@@ -400,7 +422,7 @@ return {
         Driver.waitUntil("the cloud to clear", 2, function() return #level.clouds == 0 end)
         Driver.waitUntil("him to fight again", 3, function() return gunner.aiming end)
     end },
-    { "a lap takes five crank turns in a cloud or on caltrops", function()
+    { "a lap takes three and a half crank turns in a cloud or on caltrops", function()
         local InputManager = require("Game.Input.InputManager")
         for _, place in ipairs({ "cloud", "caltrops" }) do
             local level = open()
@@ -417,7 +439,7 @@ return {
             InputManager.sensorTurn = 0
             Driver.release("f")
             local rode = level.aim - aim
-            assert(math.abs(rode - 2 * math.pi / 3 / 5) < 0.02, place .. ": rode " .. rode)
+            assert(math.abs(rode - 2 * math.pi / 3 / 3.5) < 0.02, place .. ": rode " .. rode)
         end
     end },
     { "the iron spikes wound the horse, but wooden fences do not", function()

@@ -3,6 +3,8 @@
 --   0.00  everything holds still for a moment (only if someone is hit)
 --   0.07  the blade goes round, the cut deepening towards the middle
 --   0.29  the last man is hit; the cut fades
+local Ring = require("Game.Levels.ThangLong.Ring")
+
 local Strike = {}
 Strike.__index = Strike
 
@@ -50,6 +52,13 @@ function Strike:holding() return self.age < self.hold end
 -- The blade's angle round the ring, for drawing the rider's own swing
 function Strike:angle() return self.from + self.way * self:progress() * 2 * math.pi end
 function Strike:swinging() return not self.burst and self.age < self.hold + Strike.SWEEP end
+
+-- How far the ring lies from its middle towards a screen angle. A bent ring has a path (see Ring.lua), whose angles
+-- are from the horse's side.
+function Strike:reach(angle)
+    if not self.path then return self.radius end
+    return Ring.at(self.path, angle + math.pi)
+end
 
 -- Returns how many men the blade reached in this step
 function Strike:update(dt)
@@ -114,7 +123,14 @@ function Strike:drawCut(set)
     if self:holding() then
         set(0xffffff)
         love.graphics.setLineWidth(3)
-        love.graphics.circle("line", self.x, self.y, self.radius, 64)
+        local round = {}
+        for i = 0, 64 do
+            local angle = i * math.pi / 32
+            local r = self:reach(angle)
+            round[#round + 1] = self.x + math.cos(angle) * r
+            round[#round + 1] = self.y + math.sin(angle) * r
+        end
+        love.graphics.line(round)
         love.graphics.setLineWidth(1)
         return
     end
@@ -129,7 +145,7 @@ function Strike:drawCut(set)
     local function point(i, inner)
         local k = i / PIECES
         local angle = self.from + self.way * (tail + (round - tail) * k)
-        local r = self.radius * (inner and 1 - depth * k * k or 1.04)
+        local r = self:reach(angle) * (inner and 1 - depth * k * k or 1.04)
         return self.x + math.cos(angle) * r, self.y + math.sin(angle) * r
     end
     for i = 0, PIECES - 1 do
