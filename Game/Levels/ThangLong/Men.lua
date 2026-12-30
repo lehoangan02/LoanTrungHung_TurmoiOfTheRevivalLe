@@ -1,6 +1,7 @@
 -- The Mạc: how many hold each section, where each man starts, and how he drifts, notices the horse and forgets it
 local Kit = require("Game.Levels.Kit")
 local Map = require("Game.Levels.ThangLong.Map")
+local Room = require("Game.Levels.ThangLong.Room")
 
 local Men = {}
 
@@ -35,6 +36,10 @@ local AHEAD_STEP = 0.1 -- men well off the screen are moved this often, not ever
 local SEE, RING_HEARD, BLAST_HEARD, BUMP, HORSE_BUMP = 50, 40, 120, 9, 14
 local LOSE_AT, LOSE_AFTER, PUZZLED, KEEP_AT = 130, 5, 1, 90
 Men.HOP, Men.GRACE = 0.25, 0.6 -- the start of surprise, and how long before the touch of a man just bumped can hurt
+-- Room (see Room.lua): the least a man picks for himself, and how long he may be somewhere he cannot be caught before
+-- he sets off out of it, and the room he is after then
+local MARGIN, LINGER, CLEAR = 2, 0.4, 4
+Men.MARGIN = MARGIN
 Men.RING_HEARD, Men.BLAST_HEARD = RING_HEARD, BLAST_HEARD
 
 -- Whether a man may start at a point of a section
@@ -61,6 +66,8 @@ local function fits(number, x, y, way, kind)
         local top, bottom = Map.banks(x)
         if y < top or y > bottom then return false end
     end
+    -- Nobody starts where a ring cannot catch him
+    if Room.at(x, y, Map.breakables) < CLEAR then return false end
     -- A horseman needs room to pace
     return kind ~= "horse" or Map.canStand(x - 30, y) and Map.canStand(x + 30, y)
 end
@@ -198,6 +205,82 @@ function Men.install(Level, hidden)
         end
     end
 
+    -- How much room there is for a man at a point
+    function Level:room(x, y)
+        return Room.at(x, y, self.breakables, self.changes)
+    end
+
+    -- A man on his way somewhere: coming after the horse, or queueing outside the fort. Room is not asked of him, nor
+    -- of a lone man in a test, who holds no section.
+    function Level:passing(enemy)
+        return not enemy.section or enemy.entering or enemy.section < self.section or self:waiting(enemy)
+            or self:shutOut(enemy)
+    end
+
+    -- Whether going to (x, y) would take him where he cannot be caught, or further into it
+    function Level:crowds(enemy, x, y)
+        if self:passing(enemy) then return false end
+        local there = self:room(x, y)
+        return there < MARGIN and there < self:room(enemy.x, enemy.y)
+    end
+
+    -- The nearest place with room, the further from the horse the better, and not past the horse if it can be helped
+    local function wayOut(level, enemy)
+        for r = 8, 96, 8 do
+            local best, bx, by = -math.huge, nil, nil
+            for i = 0, 15 do
+                local a = i * math.pi / 8
+                local x, y = enemy.x + math.cos(a) * r, enemy.y + math.sin(a) * r
+                if Map.canStand(x, y) and not level:goesBack(enemy, x) and level:room(x, y) >= CLEAR then
+                    local far = Kit.distance(x, y, level.x, level.y)
+                    local mx, my = (enemy.x + x) / 2, (enemy.y + y) / 2
+                    if Kit.distance(mx, my, level.x, level.y) < 22 then far = far - 200 end
+                    if Map.patchAt(x, y) then far = far - 100 end
+                    if far > best then best, bx, by = far, x, y end
+                end
+            end
+            if bx then return bx, by end
+        end
+    end
+
+    -- A man who has ended up where he cannot be caught (pushed, after a charge, when the stakes drop) walks back out.
+    -- An attack under way is finished first. Returns whether he is busy with this.
+    function Level:comeOut(enemy, speed, dt)
+        if self:passing(enemy) or enemy.kind == "captain" then
+            enemy.cramped, enemy.out = nil, nil
+            return false
+        end
+        local room = self:room(enemy.x, enemy.y)
+        if not enemy.out then
+            enemy.cramped = room < 0 and (enemy.cramped or 0) + dt or nil
+            if not enemy.cramped or enemy.cramped < LINGER or enemy.aiming or enemy.thrust or enemy.charge then
+                return false
+            end
+        elseif room >= MARGIN then
+            enemy.cramped, enemy.out, enemy.dir, enemy.leg = nil, nil, nil, nil
+            if self:room(enemy.home[1], enemy.home[2]) < MARGIN then enemy.home = { enemy.x, enemy.y } end
+            return false
+        end
+        enemy.home = enemy.home or { enemy.x, enemy.y }
+        local out = enemy.out
+        if out then out.time = out.time - dt end
+        if not out or out.time <= 0 then
+            local x, y = wayOut(self, enemy)
+            if not x then return false end
+            out = { x = x, y = y, time = 0.8 }
+            enemy.out = out
+        end
+        if self:walk(enemy, out.x, out.y, speed, dt, true) then
+            enemy.moving = 0.2
+        else
+            out.time = math.min(out.time, 0.2)
+        end
+        -- His next attack comes no later for this
+        enemy.reload = enemy.reload and enemy.reload - dt
+        enemy.rest = enemy.rest and math.max(0, enemy.rest - dt)
+        return true
+    end
+
     local function step(level, enemy, speed, dt)
         local x = enemy.x + math.cos(enemy.dir) * speed * dt
         local y = enemy.y + math.sin(enemy.dir) * speed * dt
@@ -207,6 +290,7 @@ function Men.install(Level, hidden)
         if (off > ROAM and off > Kit.distance(enemy.x, enemy.y, home[1], home[2]))
             or Map.canStand(enemy.x, enemy.y) and not Map.canStand(x, y)
             or Map.patchAt(x, y) and not Map.patchAt(enemy.x, enemy.y) or level:goesBack(enemy, x)
+            or level:crowds(enemy, x, y)
             -- nor out through the shut east gate
             or x > Map.doors.east.x - 8 and x > enemy.x then
             return false

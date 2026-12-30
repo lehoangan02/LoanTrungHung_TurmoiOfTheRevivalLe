@@ -64,7 +64,7 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
 | [Beard.lua](../Game/Levels/ThangLong/Beard.lua) | The hanging chain of points |
 | [Art.lua](../Game/Levels/ThangLong/Art.lua) | All other drawing, plain shapes for now |
 
-- After moving anything on the map, run `love . test thanglong thanglongfort thanglongguard thanglongjump thanglongbend thanglongkegs thanglongmen`. It fails if a fighting area has room for a lap in under 25% of ring
+- After moving anything on the map, run `love . test thanglong thanglongfort thanglongguard thanglongjump thanglongbend thanglongkegs thanglongmen thanglongroom thanglongroomplaces`. It fails if a fighting area has room for a lap in under 25% of ring
   positions, or if the horse or soldiers cannot get from the gate to the river. Measured: 32% (the
   stakes) to 60% (F4 to F5). It also fails if two things overlap or a plant stands on a dike.
 - Riding uses `InputManager:isKnobButtonHeld()`, like the escape level. Not tried on the Pi.
@@ -115,6 +115,13 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
   over 0.15 s, timed in a weak table on the level, not on the man.
 - **God mode** is the flag in `Game/Debug/GodMode.lua`, set only by the Mac Playtest menu. `Kit.hurt` skips the heart loss
   while it is on; `Kit.godSign` draws the GOD sign at the bottom left of every level with hearts.
+- **Room** (`Room.lua`, `Level:room`): how far a man is from being uncatchable, below 0 meaning no ring can hold him. It is
+  plain distances to walls, doors, iron, barricades, crates and every fence that will get stakes (counted only east of it),
+  with a rounded cut in corners, plus `POCKETS`, a list of places found with real rings. `Level:crowds` stops drift, walk,
+  lunge and pushes from going there; `Level:fleeWay` chooses where to back off to and holds it 0.6 s; `Level:comeOut`
+  walks out a man who has been there 0.4 s. `Level:passing` (coming after the horse, queueing outside) exempts. After a
+  change to the map, `love . test thanglongroomplaces` lists places to add to `POCKETS` (it samples every 7 px; set it to
+  3 to see their shape). The real-ring test itself is `Tests/Reach.lua`.
 - `Level:drift` moves unaware men with `Map.canStand` checks. Men well off the screen are moved ten times a second.
 - One-way rule: every move of a man (walk, lunge, charge, push) goes through `Level:goesBack`. A man west of the horse's section is
   marked `entering` and `comeAfter` walks him in along `level.ways`. It moves him directly, without collision.

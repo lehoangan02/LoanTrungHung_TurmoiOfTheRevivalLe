@@ -800,7 +800,9 @@ function Level:spread(dt)
                 if far < 0.1 then dx, dy, far = 1, 0, 1 end
                 for side, one in pairs({ [-1] = a, [1] = b }) do
                     local x, y = one.x + side * dx / far * PUSH, one.y + side * dy / far * PUSH
-                    if far < APART and Map.canStand(x, y) and not self:goesBack(one, x) then one.x, one.y = x, y end
+                    if far < APART and Map.canStand(x, y) and not self:goesBack(one, x) and not self:crowds(one, x, y) then
+                        one.x, one.y = x, y
+                    end
                 end
             end
         end
@@ -817,8 +819,8 @@ function Level:goesBack(enemy, x)
 end
 
 -- Walk towards a point, sliding along whatever is in the way. He does not go back out of a section or walk into the
--- horse by himself. Returns whether he moved.
-function Level:walk(enemy, x, y, speed, dt)
+-- horse by himself, nor where he has no room unless `anywhere`. Returns whether he moved.
+function Level:walk(enemy, x, y, speed, dt, anywhere)
     local far, step = Kit.distance(enemy.x, enemy.y, x, y), speed * dt
     if far < step then return false end
     local dx, dy = (x - enemy.x) / far * step, (y - enemy.y) / far * step
@@ -828,7 +830,8 @@ function Level:walk(enemy, x, y, speed, dt)
         local nx, ny = enemy.x + try[1], enemy.y + try[2]
         local toHorse = Kit.distance(nx, ny, self.x, self.y)
         if (stuck or Map.canStand(nx, ny)) and not self:goesBack(enemy, nx)
-            and (toHorse > 22 or toHorse >= now) and math.abs(try[1]) + math.abs(try[2]) > step * 0.2 then
+            and (toHorse > 22 or toHorse >= now) and math.abs(try[1]) + math.abs(try[2]) > step * 0.2
+            and (anywhere or not self:crowds(enemy, nx, ny)) then
             enemy.x, enemy.y = nx, ny
             if math.abs(try[1]) > 0.05 then enemy.facing = try[1] > 0 and 1 or -1 end
             return true
@@ -848,10 +851,14 @@ function Level:approach(enemy, dt)
     end
     if enemy.think < enemy.stop then return end
     if enemy.sees then
-        self:walk(enemy, self.x + enemy.off[1], self.y + enemy.off[2], WALK, dt)
+        local x, y = self.x + enemy.off[1], self.y + enemy.off[2]
+        -- A place with no room may lie between: he goes on through it, unless the horse is in such a place itself
+        if not self:walk(enemy, x, y, WALK, dt) and self:room(self.x, self.y) >= Men.MARGIN then
+            self:walk(enemy, x, y, WALK, dt, true)
+        end
     elseif self.chase then
         local x, y = Map.nextStep(self.chase, enemy.x, enemy.y)
-        if x then self:walk(enemy, x, y, WALK, dt) end
+        if x then self:walk(enemy, x, y, WALK, dt, true) end -- only passing through
     end
 end
 
@@ -862,16 +869,59 @@ function Level:wander(enemy, dt)
         enemy.stroll = 1 + love.math.random() * 1.5
         local a = love.math.random() * 2 * math.pi
         local x, y = enemy.x + math.cos(a) * 30, enemy.y + math.sin(a) * 30
-        enemy.goal = not Map.patchAt(x, y) and { x, y } or nil
+        enemy.goal = not Map.patchAt(x, y) and not self:crowds(enemy, x, y) and { x, y } or nil
     end
     if enemy.goal and enemy.stroll > 0.7 then self:walk(enemy, enemy.goal[1], enemy.goal[2], STROLL, dt) end
+end
+
+local FLEE_HOLD = 0.6 -- the least time between two changes of mind while backing off
+
+-- Which way to back off: away from the horse, but towards room, so along a boundary or round the horse rather than into
+-- it. It holds to the way it chose, so that he does not dither. nil: nowhere better than where he stands.
+function Level:fleeWay(enemy)
+    local x, y = enemy.x, enemy.y
+    local now = Kit.distance(x, y, self.x, self.y)
+    local away = math.atan2(y - self.y, x - self.x)
+    local best, angle = -math.huge, nil
+    for i = 0, 15 do
+        local a = away + i * math.pi / 8
+        local dx, dy = math.cos(a), math.sin(a)
+        local nx, ny = x + dx * 6, y + dy * 6
+        local near = Kit.distance(nx, ny, self.x, self.y)
+        if Map.canStand(nx, ny) and not self:goesBack(enemy, nx) and not self:crowds(enemy, nx, ny)
+            and (near > 22 or near >= now) then
+            local fx, fy = x + dx * 40, y + dy * 40
+            local room = self:room(fx, fy)
+            local score = Kit.distance(fx, fy, self.x, self.y) - now + room
+            if room < 0 or not Map.canStand(fx, fy) then score = score - 40 end
+            if not self:onScreen(fx, fy) then score = score - 20 end -- he wants the horse in sight
+            if enemy.flee then score = score + 12 * math.cos(a - enemy.flee) end
+            if score > best then best, angle = score, a end
+        end
+    end
+    return angle
+end
+
+function Level:backOff(enemy, dt)
+    if self:passing(enemy) then
+        self:walk(enemy, enemy.x * 2 - self.x, enemy.y * 2 - self.y, BACK_OFF, dt)
+        return
+    end
+    enemy.fleeFor = (enemy.fleeFor or 0) - dt
+    if enemy.fleeFor <= 0 then
+        enemy.flee, enemy.fleeFor = self:fleeWay(enemy), FLEE_HOLD
+    end
+    if enemy.flee and not self:walk(enemy, enemy.x + math.cos(enemy.flee) * 30, enemy.y + math.sin(enemy.flee) * 30,
+        BACK_OFF, dt) then
+        enemy.fleeFor = math.min(enemy.fleeFor, 0.2)
+    end
 end
 
 -- For those who fight from afar: back off when the horse is near, come closer when he is far or out of sight
 function Level:keepAway(enemy, near, far, dt)
     local gap = Kit.distance(enemy.x, enemy.y, self.x, self.y)
     if gap < near then
-        self:walk(enemy, enemy.x * 2 - self.x, enemy.y * 2 - self.y, BACK_OFF, dt)
+        self:backOff(enemy, dt)
     elseif gap > far or not enemy.sees then
         self:approach(enemy, dt)
     else
@@ -905,6 +955,7 @@ function Level:moveHorseman(enemy, dt)
         else
             enemy.charge = nil
             enemy.rest = REST
+            enemy.recoil = 0.25
             if Map.dry(x, y, Map.EDGE) then -- into a fence, a wall or the stakes, not just to the water
                 enemy.stunned = CRASHED
                 Sfx.play("thud")
@@ -990,7 +1041,10 @@ function Level:moveSpearman(enemy, dt)
         enemy.thrust = enemy.thrust - dt
         local dx, dy = math.cos(enemy.heading), math.sin(enemy.heading)
         local x, y = enemy.x + dx * LUNGE / LUNGE_TIME * dt, enemy.y + dy * LUNGE / LUNGE_TIME * dt
-        if Map.canStand(x, y) and not self:goesBack(enemy, x) and Kit.distance(x, y, self.x, self.y) > 12 then enemy.x, enemy.y = x, y end
+        if Map.canStand(x, y) and not self:goesBack(enemy, x) and Kit.distance(x, y, self.x, self.y) > 12
+            and not self:crowds(enemy, x, y) then
+            enemy.x, enemy.y = x, y
+        end
         -- The nearest point of the spear to the horse
         local along = math.max(0, math.min(SPEAR_LONG, (self.x - enemy.x) * dx + (self.y - enemy.y) * dy))
         if Kit.distance(enemy.x + dx * along, enemy.y + dy * along, self.x, self.y) < 9 then self:hurt("Unhorsed!") end
@@ -1099,7 +1153,7 @@ function Level:comeAfter(enemy, dt)
         enemy.section, enemy.entering = self.section, nil
         -- His new patch lies a little further in, away from the fence
         local x, y = enemy.x + 30 + love.math.random() * 40, enemy.y + love.math.random() * 60 - 30
-        enemy.home = Map.canStand(x, y) and { x, y } or { enemy.x, enemy.y }
+        enemy.home = Map.canStand(x, y) and self:room(x, y) >= Men.MARGIN and { x, y } or { enemy.x, enemy.y }
         return
     end
     self:followWay(enemy, dt)
@@ -1114,6 +1168,15 @@ function Level:waitOutside(enemy, dt)
         enemy.moving = 0.2
         local x, y = self:place(enemy.place)
         self:walk(enemy, x, y, WALK, dt)
+    end
+end
+
+-- Thrown back by what he charged into, far enough that a ring can still catch him
+local function recoil(level, enemy, dt)
+    enemy.recoil = enemy.recoil > dt and enemy.recoil - dt or nil
+    local x, y = enemy.x - math.cos(enemy.heading) * 60 * dt, enemy.y - math.sin(enemy.heading) * 60 * dt
+    if level:room(enemy.x, enemy.y) < Men.MARGIN and Map.canStand(x, y) and not level:goesBack(enemy, x) then
+        enemy.x, enemy.y = x, y
     end
 end
 
@@ -1143,6 +1206,7 @@ function Level:moveSoldier(enemy, dt)
         return
     end
     self:senses(enemy, dt)
+    if enemy.recoil then recoil(self, enemy, dt) end
     -- Caltrops stop him once, on the way in. Otherwise he could never walk out again.
     local patch = Map.patchAt(enemy.x, enemy.y)
     enemy.stunned = math.max(0, (enemy.stunned or 0) - dt)
@@ -1163,10 +1227,12 @@ function Level:moveSoldier(enemy, dt)
     if self:waiting(enemy) then
         self:waitOutside(enemy, dt)
         return
+    elseif enemy.entering or enemy.section and enemy.section < self.section then
+        if not enemy.lost then self:comeAfter(enemy, dt) end
+    elseif self:comeOut(enemy, enemy.kind == "horse" and HORSE_FOLLOW or WALK, dt) then
+        -- He is making his way back to where there is room
     elseif enemy.lost then
         -- He stands and wonders where the horse has got to
-    elseif enemy.entering or enemy.section and enemy.section < self.section then
-        self:comeAfter(enemy, dt)
     elseif self:noticed(enemy) then
         if enemy.kind then self[MOVES[enemy.kind]](self, enemy, dt) end
     elseif enemy.kind == "captain" then

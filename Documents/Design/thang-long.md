@@ -82,6 +82,8 @@ There are 60 men in all, with the captain.
 - **Only a man who has noticed can hurt by touch, and he shows it with a short knife in his free hand.**
 - **Forgetting.** Once the rider has been far off for five seconds, the man stops with a "?" over his head for a second. If the
   rider comes near again in that second he is after him again; otherwise he goes back to drifting where he now is.
+- **They keep room round them.** A man does not linger in a corner or hard against a boundary where no circle could
+  catch him: he backs off along it or round the rider, and if pushed or thrown there he soon walks out.
 - **Nobody retreats.** Men in stretches ahead notice nothing and do not come back into the one before.
 - **Ambushes.** Some spearmen hide in bushes. The bush shakes and throws leaves for a moment, then they spring out. They stay
   still until then. The first and last stretches have none.
