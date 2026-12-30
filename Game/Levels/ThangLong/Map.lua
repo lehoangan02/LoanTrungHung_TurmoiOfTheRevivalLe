@@ -59,6 +59,9 @@ local function solid(kind, left, bottom, right, top)
     table.insert(Map.solids, { kind = kind, x = x, y = y, w = x2 - x, h = y2 - y })
 end
 
+-- A fence is drawn as stakes this far to each side of its line (see Art.lua)
+local FENCE = 7 / U
+
 -- A thing of a fixed size in pixels round its middle
 local function thing(list, kind, ux, uy, w, h)
     local x, y = Map.at(ux, uy)
@@ -77,8 +80,8 @@ local SHORT = 12 -- pixels between the end of a fence and the bank
 local function fence(kind, ux, gapSouth, gapNorth)
     local top, bottom = Map.banks((Map.at(ux, 0)))
     local north, south = 8.9 - (top + SHORT) / U, 8.9 - (bottom - SHORT) / U
-    solid(kind, ux - 4 / U, south, ux + 4 / U, gapSouth)
-    if gapNorth then solid(kind, ux - 4 / U, gapNorth, ux + 4 / U, north) end
+    solid(kind, ux - FENCE, south, ux + FENCE, gapSouth)
+    if gapNorth then solid(kind, ux - FENCE, gapNorth, ux + FENCE, north) end
     table.insert(Map.fences, { ux, north = gapNorth ~= nil, kind = kind })
     -- A wooden fence can be jumped. `fence` marks what belongs to it, for when it is barred behind him.
     if kind == "wood" then
@@ -89,7 +92,7 @@ local function fence(kind, ux, gapSouth, gapNorth)
 end
 fence("wood", 4.1, 4.2) -- F1: go round its north end
 fence("wood", 6.25, 3.4, 4.85) -- F2: the middle
-solid("wood", 8.92 - 4 / U, 3.1, 8.92 + 4 / U, 5.1) -- stands alone; go round either end
+solid("wood", 8.92 - FENCE, 3.1, 8.92 + FENCE, 5.1) -- stands alone; go round either end
 Map.solids[#Map.solids].soft = true
 fence("wood", 11.35, 2.85, 4.35) -- F3: low
 fence("iron", 13.85, 3.9, 5.4) -- F4: high
@@ -117,7 +120,7 @@ end
 -- Cự mã: two wings that open towards the horse, a pair in the middle to ride round, and two behind
 for _, at in ipairs({ { 18.0, 5.7 }, { 18.45, 5.2 }, { 18.45, 3.0 }, { 18.0, 2.5 }, { 19.8, 4.4 }, { 19.8, 3.85 },
     { 21.1, 5.75 }, { 21.1, 2.45 } }) do
-    thing(Map.solids, "cuma", at[1], at[2], 26, 10)
+    thing(Map.solids, "cuma", at[1], at[2], 28, 10)
 end
 
 -- Plants and rocks grow in clumps along the banks, away from the fences, and the clumps change from place to place.
@@ -125,7 +128,7 @@ end
 Map.plants = {}
 local function plant(kind, x, y, size)
     if kind == "boulder" then
-        table.insert(Map.solids, { kind = kind, x = x - 13, y = y - 5, w = 26, h = 10 })
+        table.insert(Map.solids, { kind = kind, x = x - 16, y = y - 5, w = 32, h = 10 })
     elseif kind == "bamboo" then
         table.insert(Map.solids, { kind = kind, x = x - 8, y = y - 4, w = 16, h = 8 })
     else
@@ -256,12 +259,13 @@ function Map.patchAt(x, y)
     end
 end
 
--- The stacks of crates at the east end of the field, thicker towards the banks
+-- The stacks of crates at the east end of the field, thicker towards the banks, with a way 90 px wide between them: a
+-- whole ring is 76 across
 for _, side in ipairs({ -1, 1 }) do
-    for row = 0, 6 do
-        for column = 0, row >= 4 and 2 or 1 do
+    for row = 0, 5 do
+        for column = 0, row >= 3 and 2 or 1 do
             local x, y = Map.at(22.9, 4.1)
-            table.insert(Map.breakables, { kind = "crate", x = x - 16 * (column + 1), y = y + side * (32 + 16 * row) - 8,
+            table.insert(Map.breakables, { kind = "crate", x = x - 16 * (column + 1), y = y + side * (53 + 16 * row) - 8,
                 w = 16, h = 16 })
         end
     end
@@ -298,7 +302,7 @@ for number, section in ipairs(Map.sections) do
     if number > 1 and number < #Map.sections then
         local _, top = Map.at(0, north)
         local _, bottom = Map.at(0, south)
-        section.bar = { x = section.west - 7, y = top, w = 14, h = bottom - top }
+        section.bar = { x = section.west - 10, y = top, w = 20, h = bottom - top }
     end
 end
 
@@ -320,10 +324,23 @@ function Map.hit(rects, x, y, margin)
     end
 end
 
--- The horse is longer than it is deep, so it stops further from a thing's side than from its front or back
-local LONG, DEEP = 9, 3
+-- Every solid's rectangle is the drawn base of its picture (Tests/Cases/thanglongjumphigh.lua measures the drawing), and
+-- the horse's middle stops this far outside it: at its sides, and in front of and behind it
+local LONG, DEEP = 3, 3
+Map.LONG, Map.DEEP = LONG, DEEP
 local function blocks(r, x, y)
     return x > r.x - LONG and x < r.x + r.w + LONG and y > r.y - DEEP and y < r.y + r.h + DEEP
+end
+Map.blocks = blocks
+
+-- What stops the horse but can be jumped at the cost of two jumps (see Jump.lua)
+Map.HIGH = { cuma = true, boulder = true, crate = true, barricade = true }
+
+-- How far a point is from the ground where `r` stops the horse, 0 inside it
+function Map.clearance(r, x, y)
+    local dx = math.max(r.x - LONG - x, x - r.x - r.w - LONG, 0)
+    local dy = math.max(r.y - DEEP - y, y - r.y - r.h - DEEP, 0)
+    return math.sqrt(dx * dx + dy * dy)
 end
 -- `solids`: only these fixed things, when the caller has already picked out those that matter
 function Map.canRide(x, y, breakables, solids)

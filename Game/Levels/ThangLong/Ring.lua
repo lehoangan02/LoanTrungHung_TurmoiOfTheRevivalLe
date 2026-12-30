@@ -1,12 +1,13 @@
 -- The path the horse rides round the middle of the ring. It is a circle, except where the circle would go past a hard
--- boundary (water, the ends of the map, the fort's walls and gates, a fence barred behind him). There it bends inwards:
+-- boundary (water, the ends of the map, the fort's walls and gates, a fence barred behind him) or would only brush
+-- something (see Level:hard). There it bends inwards:
 -- it leaves the circle early, runs along the boundary and joins the circle again, with no corner. It is described as a
 -- radius for each angle (the level's `aim`), so the crank still turns him one angle at a time.
 --
 -- How a bend is made: for each angle, the furthest legal radius. Each angle then takes the least of those within
 -- 2 * HALF of it, and the result is averaged twice over HALF to either side. That is smooth, and never goes past the
--- legal radius. Where less than LEAST is legal the path stays at LEAST, which runs into the boundary: the ring shows red
--- there and the horse stops.
+-- legal radius. Where less than LEAST is legal the path stays at LEAST, which runs into the boundary: the ring is crossed
+-- out there and the horse stops.
 local Map = require("Game.Levels.ThangLong.Map")
 
 local Ring = {}
@@ -16,6 +17,7 @@ Ring.LEAST = 19 -- half: any tighter and it is no circle
 local SAMPLES = 126
 local STEP = 2 * math.pi / SAMPLES
 local HALF = 7 -- samples, about a third of a radian
+local SPARE = 1 -- a bent path keeps this far inside, or a corner could poke between two spokes
 local PROBE = 9.5 -- how far apart the first looks along a spoke are; every hard thing is thicker
 
 local COS, SIN = {}, {}
@@ -69,7 +71,7 @@ local function spoke(cx, cy, solids, breakables, i)
         local middle = (low + high) / 2
         if canRide(cx + dx * middle, cy + dy * middle, breakables, solids) then low = middle else high = middle end
     end
-    return low, true
+    return math.max(Ring.LEAST, low - SPARE), true
 end
 
 -- The path round (cx, cy), or nil where it is the whole circle. solids and breakables: the hard things near it.

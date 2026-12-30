@@ -6,6 +6,7 @@ local RATE = 22050
 -- length in seconds, pitch in Hz at the start and end, noise from 0 (pure tone) to 1
 local sounds = {
     thud  = { 0.09, 180, 60, 0.3, 0.5 },
+    clang = { 0.22, 1250, 1180, 0.08, 0.45 }, -- a plate of armor taking a hit
     boom  = { 0.5, 120, 30, 0.8, 0.8 },
     star  = { 0.18, 660, 1320, 0.0, 0.35 },
     gong  = { 1.2, 196, 185, 0.02, 0.5 },

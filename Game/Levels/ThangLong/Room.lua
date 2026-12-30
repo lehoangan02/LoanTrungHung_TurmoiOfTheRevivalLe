@@ -6,18 +6,15 @@ local Map = require("Game.Levels.ThangLong.Map")
 local Room = {}
 
 -- How far from a side of a hard thing a man must be, and from its top or bottom (the horse is longer than it is deep)
-local SIDE, FRONT = 15, 9
+local SIDE, FRONT = Map.LONG + 6, Map.DEEP + 6
 local ROUND = 14 -- in an inner corner the ring cuts it off: the radius of what it cannot reach
 local MOST = 24 -- more room than this is all the same
 local BESIDE = 6 -- soldiers cannot stand nearer than this, so within it a man is beside the thing and not past it
 local BUCKET = 64
--- Places no ring can reach that the distances below do not show: between the stakes and a barred fence, and among the
--- crates. Found with real rings by Tests/Cases/thanglongroom.lua, which lists new ones after a change to the map.
-local POCKETS = {
-    { 368, 503, 377, 515 }, { 876, 515, 891, 531 }, { 917, 527, 921, 531 }, { 1007, 506, 1011, 510 },
-    { 1272, 150, 1280, 250 }, { 1272, 424, 1280, 507 }, { 1588, 203, 1602, 246 }, { 1588, 430, 1612, 486 },
-    { 1596, 481, 1668, 531 }, { 1607, 416, 1611, 420 }, { 1625, 317, 1677, 354 }, { 1652, 176, 1674, 195 },
-}
+-- Places no ring can reach that the distances below do not show, as { left, top, right, bottom }. Found with real rings
+-- by Tests/Cases/thanglongroomplaces.lua, which lists new ones after a change to the map. There are none since rings
+-- bend round what they brush and the horse jumps what stops him.
+local POCKETS = {}
 local buckets, list, count, changes
 
 -- Every hard thing as a rectangle. `east`: it only counts for a man east of this x, which is the side the horse is on

@@ -56,14 +56,14 @@ local function useUp(level, x, y)
 end
 
 local function lose(level)
-    for _ = 1, 3 do
+    for _ = 1, Driver.life(level) do
         level.safeFor = 0
         level:hurt("Test")
     end
     assert(level.isLost, "still alive")
     Driver.wait(2)
     Driver.confirm()
-    Driver.waitUntil("a new try", 5, function() return level.hearts == 3 and not level.isLost end)
+    Driver.waitUntil("a new try", 5, function() return Driver.life(level) == 6 and not level.isLost end)
     Driver.wait(1)
 end
 
@@ -249,7 +249,7 @@ return {
             assert(#level.shots == 5, #level.shots .. " pellets")
             captain.reload = 1000
             Driver.wait(3)
-            assert(level.hearts == (aside and 3 or 2), level.hearts .. " hearts")
+            assert(Driver.life(level) == (aside and 6 or 5), Driver.life(level) .. " left")
         end
     end },
     { "his own shot sets off the kegs beside him", function()

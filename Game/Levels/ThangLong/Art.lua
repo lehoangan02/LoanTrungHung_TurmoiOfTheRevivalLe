@@ -296,6 +296,36 @@ local function crossed(r)
     love.graphics.setLineWidth(1)
 end
 
+-- Two long dark stakes lashed together with rope where they cross: taller and darker than the crossed stakes of the
+-- field, which can be jumped. (x, y): the middle of their feet.
+local function closing(x, y)
+    for _, layer in ipairs({ { 0x000000, 5.5 }, { 0x4a2f1c, 3 } }) do
+        Kit.set(layer[1])
+        love.graphics.setLineWidth(layer[2])
+        love.graphics.line(x - 8, y - 2, x + 7, y - 32)
+        love.graphics.line(x + 8, y - 2, x - 7, y - 32)
+    end
+    love.graphics.setLineWidth(1)
+    for _, at in ipairs({ { -7, -32 }, { 7, -32 } }) do -- cut to points
+        Kit.set(0x000000)
+        love.graphics.polygon("fill", x + at[1] - 3, y + at[2] + 2, x + at[1] * 1.3, y + at[2] - 6, x + at[1] + 3, y + at[2] + 2)
+    end
+    Kit.set(0x000000)
+    love.graphics.rectangle("fill", x - 5, y - 21, 10, 7)
+    Kit.set(0xe0cc92)
+    love.graphics.rectangle("fill", x - 4, y - 20, 8, 5)
+    Kit.set(0x6b4a2c)
+    love.graphics.line(x - 4, y - 18.5, x + 4, y - 17.5)
+end
+
+local function pennant(x, y)
+    Kit.set(0x000000)
+    love.graphics.rectangle("fill", x - 1.5, y - 52, 3, 36)
+    love.graphics.polygon("fill", x, y - 54, x + 19, y - 47, x, y - 39)
+    Kit.set(0xd8392b)
+    love.graphics.polygon("fill", x + 1, y - 52, x + 16, y - 47, x + 1, y - 41)
+end
+
 local function crate(r)
     -- The lid, and the front below it
     box(r.x, r.y - 10, r.w, r.h, 0xc99a55)
@@ -453,15 +483,18 @@ local PIECES = {
             end)
         end
     end,
-    -- Crossed stakes thrown across a gap in a fence
+    -- Closing stakes, thrown across a gap in a fence behind him. A red pennant: no way back.
     bar = function(list, r)
-        local count = math.ceil(r.h / 20)
+        local count = math.ceil(r.h / 16)
         for i = 1, count do
             local y = r.y + r.h * i / count
             piece(list, r.x + r.w / 2, y, function()
-                crossed({ x = r.x, w = r.w, y = y - 10 - 70 * (r.drop or 0) ^ 2, h = 10 })
+                closing(r.x + r.w / 2, y - 70 * (r.drop or 0) ^ 2)
             end)
         end
+        -- One pennant over the middle of the gap, on a pole of its own
+        local y = r.y + r.h * math.ceil(count / 2) / count
+        piece(list, r.x + r.w / 2, y + 0.5, function() pennant(r.x + r.w / 2, y - 70 * (r.drop or 0) ^ 2) end, 20, 56)
     end,
     barricade = function(list, r)
         for x = r.x, r.x + r.w - 9, 9 do
@@ -492,6 +525,13 @@ local function piecesOf(r)
         PIECES[r.kind](broken[r], r)
     end
     return broken[r]
+end
+
+-- The pieces of one thing on its own, for the test that measures the drawing against what stops the horse
+function Art.pieces(r)
+    local list = {}
+    PIECES[r.kind](list, r)
+    return list
 end
 
 -- Everything standing within the screen, unsorted. people: a list of { x, y }; bamboo in front of them is faded.
@@ -635,20 +675,23 @@ local function horseman(man, alpha)
     love.graphics.pop()
 end
 
--- The side of him that is free: away from his gun, his club or his levelled spear, otherwise his left
+-- The side of him that is free: away from his gun, otherwise his left
 local function knifeSide(man)
     local at = 0
     if man.kind == "captain" then at = man.heading or math.pi
-    elseif man.kind == "gun" then at = man.barrel or 0
-    elseif not man.kind and (man.aiming or man.thrust) then at = man.heading end
+    elseif man.kind == "gun" then at = man.barrel or 0 end
     return math.cos(at) < 0 and 1 or -1
 end
 
+-- How long each kind's knife blade is. Spearmen carry none.
+Art.KNIFE = { gun = 5, pot = 5, captain = 7 }
+
 -- A short knife in his hand on side -1 (his left) or 1, drawn out by `out` from 0 to 1. Black outline, bright blade.
-local function knife(side, out, alpha, size)
+-- `long`: the blade's length. `size`: how big the man is.
+local function knife(side, out, alpha, long, size)
     local hx, hy = side * 5 * size, 2 * size
     local dx, dy = side * 0.45, -0.9 -- up and outward
-    local length = 9 * size * out
+    local length = long * out
     if length <= 0 then return end
     local tx, ty = hx + dx * length, hy + dy * length
     Kit.set(0x000000, alpha)
@@ -691,7 +734,7 @@ local function captain(man, alpha, out)
     love.graphics.setLineWidth(3)
     love.graphics.line(0, -2, math.cos(at) * 14, math.sin(at) * 14 - 2)
     love.graphics.setLineWidth(1)
-    if out then knife(knifeSide(man), out, alpha, 1.4) end
+    if out then knife(knifeSide(man), out, alpha, Art.KNIFE.captain, 1.4) end
 end
 
 -- Where his shot will spread, on the ground. t: from 0 taking aim to 1 firing
@@ -713,14 +756,46 @@ function Art.plates(x, y, count)
     end
 end
 
--- One of the Mạc. man.kind: nil for a spearman, "gun", "pot", "horse" or "captain". man.aiming: he is about to attack, a
--- gunner towards man.heading. lean: radians he has tipped over. out: how far his knife is drawn out, 0 to 1, or nil
--- for no knife (a horseman, or a man who is down).
-function Art.soldier(x, y, man, lean, alpha, out)
+-- What a man's hands show. For a spearman: "upright" (touching him is safe), "low" (it is not: the spear points at the
+-- horse), "warn" (drawn back, about to dash) or "dash". For the others: "knife" and its length, or nothing. `out`: as for
+-- Art.soldier.
+function Art.weapon(man, out)
+    if man.kind == "horse" then return "lance" end
+    if man.kind == "gun" or man.kind == "pot" or man.kind == "captain" then
+        if out then return "knife", Art.KNIFE[man.kind] end
+        return nil
+    end
+    if man.thrust then return "dash" end
+    if man.aiming then return "warn" end
+    return out and "low" or "upright"
+end
+
+-- A spear along the angle `at` through (ox, oy), from `back` behind it to `front` ahead, with a steel head
+local function spear(ox, oy, at, back, front, alpha)
+    local dx, dy = math.cos(at), math.sin(at)
+    Kit.set(0x000000, alpha)
+    love.graphics.setLineWidth(3)
+    love.graphics.line(ox - dx * back, oy - dy * back, ox + dx * front, oy + dy * front)
+    love.graphics.setLineWidth(1)
+    local bx, by = ox + dx * (front - 5), oy + dy * (front - 5)
+    love.graphics.polygon("fill", bx - dy * 3.2, by + dx * 3.2, ox + dx * (front + 2), oy + dy * (front + 2),
+        bx + dy * 3.2, by - dx * 3.2)
+    Kit.set(0xdfe6e4, alpha)
+    love.graphics.polygon("fill", bx - dy * 1.8, by + dx * 1.8, ox + dx * front, oy + dy * front,
+        bx + dy * 1.8, by - dx * 1.8)
+end
+
+-- One of the Mạc. man.kind: "spear" or nil for a spearman, "gun", "pot", "horse" or "captain". man.aiming: he is about
+-- to attack, a gunner towards man.heading. lean: radians he has tipped over. out: how far his knife is drawn out, or a
+-- spearman's spear brought down towards the angle `look`, 0 to 1; nil when touching him does not hurt.
+function Art.soldier(x, y, man, lean, alpha, out, look)
     local gun, pot = man.kind == "gun", man.kind == "pot"
+    local weapon = Art.weapon(man, out)
     love.graphics.push()
     love.graphics.translate(x, y - 5)
-    love.graphics.rotate(lean or 0)
+    -- He leans back as he gathers himself, and throws himself forward in the dash
+    local tip = weapon == "warn" and -0.3 or weapon == "dash" and 0.45 or 0
+    love.graphics.rotate((lean or 0) + tip * (tip ~= 0 and math.cos(man.heading) or 0))
     if man.kind == "horse" then
         horseman(man, alpha)
         love.graphics.pop()
@@ -750,24 +825,46 @@ function Art.soldier(x, y, man, lean, alpha, out)
         love.graphics.setLineWidth(2)
         love.graphics.line(dx * 3, dy * 3, dx * 18, dy * 18)
         love.graphics.setLineWidth(1)
-    elseif man.aiming or man.thrust then -- the spear is levelled at the horse
-        local dx, dy = math.cos(man.heading), math.sin(man.heading)
-        local out = man.thrust and 6 or 0
-        love.graphics.setLineWidth(3)
-        love.graphics.line(dx * (out - 6), dy * (out - 6), dx * (out + 14), dy * (out + 14))
-        Kit.set(0xdfe6e4, alpha)
-        love.graphics.setLineWidth(2)
-        love.graphics.line(dx * (out + 9), dy * (out + 9), dx * (out + 14), dy * (out + 14))
-        love.graphics.setLineWidth(1)
-    else
-        love.graphics.line(4, -11, 4, 5)
     end
     Kit.set(gun and 0x9d4e3d or pot and 0xc9a24a or 0x3d5c4a, alpha)
     love.graphics.rectangle("fill", -3, -1, 6, 6)
     Kit.set(0xd3b988, alpha)
     love.graphics.rectangle("fill", -2, -5, 4, 4)
-    if out then knife(knifeSide(man), out, alpha, 1) end
+    if weapon == "upright" then
+        spear(5, 0, -math.pi / 2, 6, 14, alpha)
+    elseif weapon == "low" then -- it comes down towards the horse as `out` goes to 1
+        local turn = ((look or math.pi) + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi
+        spear(5 * (1 - out), 1 * out, -math.pi / 2 + turn * out, 6, 14, alpha)
+    elseif weapon == "warn" then -- drawn right back, the butt far behind him
+        spear(0, 1, man.heading, 15, 7, alpha)
+    elseif weapon == "dash" then -- at the full stretch of his arms
+        spear(0, 1, man.heading, 3, 17, alpha)
+    elseif weapon == "knife" then
+        knife(knifeSide(man), out, alpha, Art.KNIFE[man.kind], 1)
+    end
     love.graphics.pop()
+end
+
+-- The dust a dash leaves, from where he set off to where he is, and streaks behind him while it is fresh. t: 0 to 1.
+function Art.dash(dust, t)
+    local dx, dy = dust.x2 - dust.x, dust.y2 - dust.y
+    local far = math.sqrt(dx * dx + dy * dy)
+    if far < 2 then return end
+    for i = 0, 3 do
+        local at = i / 4
+        Kit.set(0x6b5a40, 0.55 * (1 - t))
+        love.graphics.circle("fill", dust.x + dx * at, dust.y + dy * at + 1, 3 + i * 0.3 + 5 * t)
+        Kit.set(0xf2ead2, 0.95 * (1 - t))
+        love.graphics.circle("fill", dust.x + dx * at, dust.y + dy * at, 2 + i * 0.3 + 4 * t)
+    end
+    if t < 0.5 then
+        Kit.set(0x000000, 0.7 * (1 - 2 * t))
+        local ux, uy = dx / far, dy / far
+        for side = -1, 1 do
+            local x, y = dust.x2 - ux * 8 - uy * 6 * side, dust.y2 - 6 - uy * 8 + ux * 6 * side
+            love.graphics.line(x, y, x - ux * 11, y - uy * 11)
+        end
+    end
 end
 
 -- Lit kegs: the reach of the blast on the ground. `left`: how much of the fuse is left, from 1 to 0

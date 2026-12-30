@@ -147,9 +147,9 @@ return {
         level.x, level.y, level.aim = x - level.RADIUS, y, 0
         level:light({ unpack(level.breakables) }, level.FUSE)
         Driver.waitUntil("the first", 2, function() return #level.flying == 3 end)
-        assert(level.hearts == 3, "the first blast reached the ring")
+        assert(Driver.life(level) == 6, "the first blast reached the ring")
         level.x, level.y = level.flying[1].x2, level.flying[1].y2
-        Driver.waitUntil("the wound", 2, function() return level.hearts == 2 end)
+        Driver.waitUntil("the wound", 2, function() return Driver.life(level) == 5 end)
         -- And without moving to meet one: some throws land on the ring by themselves
         local wounded = 0
         for try = 1, 30 do
@@ -159,7 +159,7 @@ return {
             level.x, level.y = x - level.RADIUS, y
             level:light({ unpack(level.breakables) }, 0.1)
             Driver.wait(2)
-            if level.hearts < 3 then wounded = wounded + 1 end
+            if Driver.life(level) < 6 then wounded = wounded + 1 end
         end
         io.stdout:write(string.format("      a rider on the ring was wounded in %d of 30 tries\n", wounded))
         assert(wounded > 0, "keeping the kegs in the middle is still always safe")

@@ -42,11 +42,13 @@ local function ring(level, state, cx, cy)
                 break
             end
         end
-        local stretches = clear and Jump.stretches(cx, cy, level.breakables, path, (level:hard(cx, cy)))
-        local good = stretches and #stretches <= 2 -- he has two jumps
+        local stretches = clear and Jump.stretches(cx, cy, level.breakables, path, level:hard(cx, cy))
+        local cost = 0
+        for _, stretch in ipairs(stretches or {}) do cost = cost + stretch.cost end
+        local good = stretches and cost <= 2 -- he has two jumps
         for _, stretch in ipairs(good and stretches or {}) do
             local fence = level:barredFence(stretch)
-            if not stretch.wood or fence and not (stretch.x1 > fence and stretch.x2 > fence) then good = false end
+            if not stretch.can or fence and not (stretch.x1 > fence and stretch.x2 > fence) then good = false end
         end
         if good then found = { path = path } end
     end

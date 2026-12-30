@@ -12,7 +12,7 @@ What the board asked for is in [Design/board-requests.md](../Documents/Design/bo
   approve them. Cards would need a shared screen between levels, like the page list in
   [EndingLevel.lua](../Game/Levels/Ending/EndingLevel.lua).
 - Play each level (`love . play <name>`) and say what feels wrong.
-- **[Thăng Long](../Documents/Design/thang-long.md):** the full map, the kill, the beard, the hazards, all the enemies, sixty scattered men who drift, notice and forget, kegs and pots that go off one by one, the fence jump, the circle that bends at hard boundaries, men who keep out of places no circle reaches and the fort are built in plain shapes. Not yet tried on the Pi. Passed by tests and pictures, not by hand. An tries it next
+- **[Thăng Long](../Documents/Design/thang-long.md):** the full map, the kill, the beard, the hazards, all the enemies, sixty scattered men who drift, notice and forget, kegs and pots that go off one by one, the fence jump and the high jump, spearmen who dash, men who spread out round the horse, the ring marks, the circle that bends at hard boundaries and round what it brushes, men who keep out of places no circle reaches, the fort, Easy, Medium and Hard with armor, the arrow that fades and the horsemen's straight charge are built in plain shapes. The armor's clang has not been heard by anyone. Not yet tried on the Pi. Passed by tests and pictures, not by hand. An tries it next
   (`love . play thanglong`); the steps after that are listed on that page. Code notes are in
   [implementation-notes.md](implementation-notes.md#thăng-long).
 - [The escape level](../Documents/Design/escape.md) was rebuilt on 25 December 2026, then its movement redone from measured footage. Passed by a script, not by hand: try

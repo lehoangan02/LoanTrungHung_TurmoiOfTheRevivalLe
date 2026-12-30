@@ -86,21 +86,21 @@ return {
         local man = only(level, "spear", Map.at(9.7, 4.1))
         man.sees, man.reload = nil, 1000
         Driver.waitUntil("him to come round", 25, function()
-            return (man.x - level.x) ^ 2 + (man.y - level.y) ^ 2 < 45 ^ 2
+            return (man.x - level.x) ^ 2 + (man.y - level.y) ^ 2 < 55 ^ 2 -- he waits at about 48
         end)
     end },
-    { "a spearman warns, then lunges at a horse that stands still, and rests", function()
+    { "a spearman warns, then dashes at a horse that stands still, and rests", function()
         local level = open(5.2, 3.0)
         local man = only(level, "spear", level.x + 70, level.y)
         level.safeFor = 0
         Driver.waitUntil("the warning", 6, function() return man.aiming end)
-        assert(level.hearts == 3, "hurt without warning")
-        Driver.wait(0.7)
-        assert(level.hearts == 3 and man.aiming, "too quick")
-        Driver.waitUntil("the wound", 0.5, function() return level.hearts == 2 end)
+        assert(Driver.life(level) == 6, "hurt without warning")
+        Driver.wait(0.5)
+        assert(Driver.life(level) == 6 and man.aiming, "too quick")
+        Driver.waitUntil("the wound", 0.5, function() return Driver.life(level) == 5 end)
         Driver.waitUntil("his rest", 0.5, function() return (man.rest or 0) > 1 end)
     end },
-    { "a lunge misses a horse that moves after he locks his aim, and he gives up on one that is gone", function()
+    { "a dash misses a horse that moves once his aim is fixed, and he gives up on one that is gone", function()
         for _, away in ipairs({ 25, 80 }) do
             local level = open(5.2, 3.0)
             local man = only(level, "spear", level.x + 30, level.y)
@@ -112,7 +112,7 @@ return {
                 Driver.step()
                 lunged = lunged or man.thrust
             end
-            assert(level.hearts == 3, "hit at " .. away)
+            assert(Driver.life(level) == 6, "hit at " .. away)
             assert((lunged and true or false) == (away == 25), "wrong choice at " .. away)
         end
     end },
@@ -124,7 +124,7 @@ return {
         Driver.hold("f")
         Driver.holdUntil("k", "the kill", 4, function() return level.killed == 1 end)
         Driver.release("f")
-        assert(level.hearts == 3, "he was wounded on the way round")
+        assert(Driver.life(level) == 6, "he was wounded on the way round")
     end },
     { "no more than two spearmen attack at once", function()
         local level = open(5.2, 3.0)

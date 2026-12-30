@@ -186,14 +186,14 @@ return {
         -- Behind the horse's back, as it were: nothing lets him see it first
         level.safeFor = 0
         Driver.step()
-        assert(level.hearts == 3 and enemy.awake, "hurt at once, or not noticed")
+        assert(Driver.life(level) == 6 and enemy.awake, "hurt at once, or not noticed")
         Driver.wait(0.4)
-        assert(level.hearts == 3, "no fair moment")
+        assert(Driver.life(level) == 6, "no fair moment")
         for _ = 1, 40 do
             enemy.x, enemy.y = level.x + 5, level.y
             Driver.step()
         end
-        assert(level.hearts == 2, "his touch never hurt")
+        assert(Driver.life(level) == 5, "his touch never hurt")
     end },
     { "far off for 5 s he forgets: a ? for 1 s, then he drifts where he is", function()
         local level = open(5.0, 4.1)

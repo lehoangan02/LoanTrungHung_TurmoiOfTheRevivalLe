@@ -27,16 +27,16 @@ return {
                 Driver.openLevel(name)
                 local level = Driver.level(name)
                 assert(level.hearts and level.hearts >= 3, name .. " has no hearts")
-                local start = level.hearts
-                assert(hit(level) == true and level.hearts == start - 1, name .. " did not lose a heart with god mode off")
+                local start = Driver.life(level)
+                assert(hit(level) == true and Driver.life(level) == start - 1, name .. " did not lose a heart with god mode off")
                 GodMode.on = true
                 for _ = 1, 10 do
                     assert(hit(level) == true, name .. " did not hit under god mode")
-                    assert(level.hearts == start - 1, name .. " lost a heart under god mode")
+                    assert(Driver.life(level) == start - 1, name .. " lost a heart under god mode")
                 end
                 assert(not level.isLost and not level.isWon, name .. " ended under god mode")
                 GodMode.on = false
-                assert(hit(level) == true and level.hearts == start - 2, name .. " did not lose a heart once switched off")
+                assert(hit(level) == true and Driver.life(level) == start - 2, name .. " did not lose a heart once switched off")
             end
         end)
     end },
@@ -44,13 +44,13 @@ return {
         withGodMode(function()
             Driver.openLevel("ThangLong")
             local level = Driver.level("ThangLong")
-            local start = level.hearts
+            local start = Driver.life(level)
             GodMode.on = true
             hit(level)
-            assert(level.hearts == start, "lost a heart after switching on")
+            assert(Driver.life(level) == start, "lost a heart after switching on")
             GodMode.on = false
             hit(level)
-            assert(level.hearts == start - 1, "did not lose a heart after switching off")
+            assert(Driver.life(level) == start - 1, "did not lose a heart after switching off")
         end)
     end },
 }

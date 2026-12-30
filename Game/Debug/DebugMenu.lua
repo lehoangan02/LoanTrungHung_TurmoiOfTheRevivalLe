@@ -39,8 +39,7 @@ local function open(part)
     -- Like "love . play", this leaves the player's saved progress alone for the rest of the run
     Driver.takeControls()
     local ok, message = pcall(function()
-        Driver.openLevel(part.level, not part.setup)
-        if part.setup then part.setup() end
+        Driver.openPart(part, true)
     end)
     Driver.releaseControls()
     if not ok then print("Playtest menu could not open " .. part.name .. ": " .. message) end

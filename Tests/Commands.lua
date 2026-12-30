@@ -24,10 +24,9 @@ local function usage(problem)
     end
 end
 
-local function openPart(part)
+local function openPart(part, ask)
     Driver.takeControls()
-    Driver.openLevel(part.level, not part.setup)
-    if part.setup then part.setup() end
+    Driver.openPart(part, ask)
 end
 
 -- Every line of the talk, saved at the size and sharpness of the Mac window, each after its picture has played
@@ -56,7 +55,7 @@ local function reviewStory()
 end
 
 local function play(part)
-    openPart(part)
+    openPart(part, true)
     Driver.releaseControls()
     love.timer.step() -- do not count the skipped time as one long frame
 end
@@ -86,6 +85,10 @@ local function test(names)
     love.window.setMode(BASE_W, BASE_H, { vsync = 0 })
     love.resize(BASE_W, BASE_H)
     Driver.takeControls()
+    -- Nor over the player's chosen mode
+    local Modes = require("Game.Levels.Modes")
+    Modes.file = "mode-test.txt"
+    love.filesystem.remove(Modes.file)
 
     local passed, failed = 0, 0
     for _, name in ipairs(names) do

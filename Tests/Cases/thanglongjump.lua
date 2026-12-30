@@ -141,8 +141,13 @@ local function facing(level, kind, list)
                         local hx, hy = cx - math.cos(a) * R, cy - math.sin(a) * R
                         local _, off = Jump.ahead(stretchesAt(level, cx, cy), aim, 1)
                         if Map.canRide(x, y, level.breakables) and math.abs(off - 0.15) < 0.01
-                            and hx > r.x - 9 and hx < r.x + r.w + 9 and hy > r.y - 3 and hy < r.y + r.h + 3 then
-                            return cx, cy, aim, stretch
+                            and Map.blocks(r, hx, hy) then
+                            -- and the ring the game gives a horse there is this one
+                            level.x, level.y, level.aim, level.geo = x, y, aim, nil
+                            local mx, my = level:center()
+                            if math.abs(mx - cx) + math.abs(my - cy) < 0.1 and level.aim == aim then
+                                return cx, cy, aim, stretch
+                            end
                         end
                     end
                 end
@@ -168,7 +173,7 @@ local cases = {
         ride("the lap", function() return level.killed == 1 end)
         Driver.release("f")
         assert(level.jumps == 1, level.jumps .. " jumps left")
-        assert(level.hearts == 3, "wounded")
+        assert(Driver.life(level) == 6, "wounded")
     end },
     { "a ring across the middle of a fence uses both jumps", function()
         local level = open()
@@ -201,31 +206,32 @@ local cases = {
         Driver.release("f")
         assert(level.jumps == 2, "nothing came back while riding")
     end },
-    { "nothing but wooden fences can be jumped, and the spikes still wound", function()
+    { "the spikes, the groves, their thickets and the closing stakes are never jumped, and the spikes still wound", function()
         local level = open(27.6, 4.1) -- the gates and every stake are up
         level.enemies = { { x = 2000, y = 336 } }
         local bar = Map.sections[2].bar
         table.insert(level.breakables, { kind = "bar", x = bar.x, y = bar.y, w = bar.w, h = bar.h })
         -- Walls and shut gates the path bends away from instead (thanglongbend). The bamboo and thickets here are the
         -- ones that do not belong to a wooden fence.
-        local kinds = { cuma = Map.solids, iron = Map.solids, barricade = Map.solids, boulder = Map.solids,
-            bamboo = Map.solids, thicket = Map.solids, crate = level.breakables, bar = level.breakables }
+        -- Crossed stakes, boulders, crates and barricades take two jumps (thanglongjumphigh)
+        local kinds = { iron = Map.solids, bamboo = Map.solids, thicket = Map.solids, bar = level.breakables }
         for kind, list in pairs(kinds) do
             local cx, cy, aim, stretch = facing(level, kind, list)
             on(level, cx, cy, aim)
-            level.jumps, level.hearts, level.safeFor = 2, 3, 0
+            level.jumps, level.hearts, level.armor, level.safeFor = 2, 3, 0, 0
             gallop(level, 1, 1)
-            assert(level.jumps == 2 and not stretch.wood, "jumped a " .. kind)
-            assert(math.abs(math.sin(level.aim - stretch.from)) < 0.03, "not stopped at the " .. kind)
+            assert(level.jumps == 2 and not stretch.can, "jumped a " .. kind)
+            assert(math.abs(math.sin(level.aim - stretch.from)) < 0.03, "not stopped at the " .. kind
+                .. string.format(" %.2f %.2f at %.0f %.0f c %.0f %.0f aim %.2f", level.aim, stretch.from, level.x, level.y, cx, cy, aim))
             assert(level.hearts == (kind == "iron" and 2 or 3), kind .. ": " .. level.hearts .. " hearts")
         end
     end },
     { "no jump without a clear landing, but one however long, even along a fence", function()
         local level = open()
         local cx, cy, fence = atFenceEnd(level)
-        table.insert(level.breakables, { kind = "crate", x = fence + 4, y = cy - 26, w = 16, h = 30 })
+        table.insert(level.breakables, { kind = "bar", x = fence + 4, y = cy - 26, w = 16, h = 30 })
         local ridden = gallop(level, 1, TURN)
-        assert(level.jumps == 2 and ridden < 2.5, "jumped onto a crate")
+        assert(level.jumps == 2 and ridden < 2.5, "jumped onto closing stakes")
         level = open()
         cx, cy = Map.at(6.25, 2.2)
         on(level, cx - 29, cy, -math.pi / 2)
@@ -270,7 +276,7 @@ local cases = {
         ride("the lap the other way", function() return level.killed == 1 end, "j")
         Driver.release("f")
         Driver.release("j")
-        assert(level.jumps == 1 and level.hearts == 3, level.jumps .. " jumps left")
+        assert(level.jumps == 1 and Driver.life(level) == 6, level.jumps .. " jumps left")
     end },
     { "the first fence and the lone fence are jumped both ways, whatever is barred", function()
         local level = open(19, 4.1)
@@ -320,6 +326,7 @@ local cases = {
                     level.riding, level.lap, level.jumps = true, way * 0.02, love.math.random(0, 2)
                     level.safeFor, level.leap = 1000, nil
                     local marks = level:marks()
+                    aim = level.aim -- beside a wall or a gate the ring is moved to where it can close
                     local ridden, jumps = gallop(level, way, TURN - 0.05)
                     local place = string.format("at %.0f, %.0f aim %.2f way %d", x, y, aim, way)
                     local made = 0
@@ -360,7 +367,9 @@ local cases = {
                 if Map.canRide(x, y, level.breakables) and Map.dry(x + math.cos(aim) * R, y + math.sin(aim) * R) then
                     level.x, level.y, level.aim, level.riding, level.lap, level.jumps, level.leap = x, y, aim, false, 0, 2, nil
                     local near, far, way
-                    for _, mark in ipairs(level:marks()) do
+                    local marks = level:marks()
+                    aim = level.aim
+                    for _, mark in ipairs(marks) do
                         for side = -1, 1, 2 do
                             local d = Jump.distance(mark, aim, side)
                             if not far or d < far then near, far, way = mark, d, side end

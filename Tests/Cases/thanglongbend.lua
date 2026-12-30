@@ -79,7 +79,7 @@ for number, south in ipairs({ 55, 21 }) do
     case("reported case " .. number .. ": a long stretch over the second fence is jumped, both ways", function()
         local level = open(5, 4.1)
         local fence = Map.at(6.25, 0)
-        local cx = fence - 27
+        local cx = fence - 30 -- the ring reaches just past the fence, and comes back without landing there
         local cy = Map.banks(cx) + south
         quietly(level, function()
             for _, way in ipairs({ -1, 1 }) do
@@ -322,7 +322,7 @@ table.insert(cases, { "landing exactly at the end of a joined fence and bamboo i
             for dy = 0, 60, 4 do
                 local cx, cy = fence + dx, top + dy
                 local path = level:pathAt(cx, cy)
-                local list = Jump.stretches(cx, cy, level.breakables, path, (level:hard(cx, cy)))
+                local list = Jump.stretches(cx, cy, level.breakables, path, level:hard(cx, cy))
                 for _, stretch in ipairs(list) do
                     for lap = -4, 4 do
                         for ulp = -12, 12 do

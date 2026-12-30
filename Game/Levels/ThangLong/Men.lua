@@ -15,6 +15,16 @@ Men.ROSTER = {
     { spear = 3, ambush = 3, gun = 2, pot = 1, horse = 4 },
     { spear = 3, ambush = 0, gun = 3, pot = 1, horse = 3, captain = 1 },
 }
+-- Who stays away on Easy, section by section: a quarter of each kind (6 spearmen in the open, 2 from bushes, 4 gunners,
+-- 1 thrower and 2 horsemen), which leaves 5, 10, 6, 6, 10 and 8 men. The captain stays.
+Men.EASY = {
+    { spear = 1 },
+    { spear = 2, gun = 1, pot = 1 },
+    { ambush = 1, gun = 1 },
+    { spear = 1, gun = 1 },
+    { spear = 1, ambush = 1, horse = 1 },
+    { spear = 1, gun = 1, horse = 1 },
+}
 -- The bushes men wait in: how far east, and 1 for the north bank or -1 for the south
 local AMBUSHES = { [2] = { { 9.9, 1 }, { 9.9, -1 }, { 7.9, 1 } }, [3] = { { 12.9, 1 }, { 11.95, -1 } },
     [4] = { { 14.9, 1 }, { 16.4, -1 } }, [5] = { { 19.9, -1 }, { 22.3, 1 }, { 23.6, -1 } } }
@@ -89,8 +99,36 @@ local function ground(number)
 end
 
 local placed -- where everyone starts, the same every time
--- The list of { x, y, section, kind, ambush }
-function Men.places()
+
+-- The places without those `away` names (as Men.EASY does). The last of a kind to have been placed goes first, having
+-- had the least room. Everyone else stands where he did.
+local thinned = setmetatable({}, { __mode = "k" })
+local function without(away)
+    if thinned[away] then return thinned[away] end
+    local left, list = {}, {}
+    for number, count in ipairs(away) do
+        left[number] = {}
+        for kind, n in pairs(count) do left[number][kind] = n end
+    end
+    for i = #placed, 1, -1 do
+        local man = placed[i]
+        local kind, count = man.ambush and "ambush" or man.kind, left[man.section]
+        if (count[kind] or 0) > 0 then
+            count[kind] = count[kind] - 1
+        else
+            table.insert(list, 1, man)
+        end
+    end
+    thinned[away] = list
+    return list
+end
+
+-- The list of { x, y, section, kind, ambush }. away: who is left out, or nil for everyone.
+function Men.places(away)
+    if away then
+        Men.places()
+        return without(away)
+    end
     if placed then return placed end
     placed = {}
     local random = love.math.newRandomGenerator(SEED)

@@ -357,7 +357,7 @@ return {
         Driver.wait(0.7)
         assert(#level.breakables == count and level.killed == 0, "it went up too early")
         Driver.waitUntil("the blast", 1, function() return level.killed == 1 end)
-        assert(level.hearts == 3, "the first blast hurt a rider on the ring")
+        assert(Driver.life(level) == 6, "the first blast hurt a rider on the ring")
     end },
     { "the horse rides through kegs and pots without breaking them", function()
         for _, kind in ipairs({ "kegs", "pots" }) do
@@ -395,7 +395,7 @@ return {
         local kegs = find(level, "kegs")
         level.x, level.y = kegs.x - 8, kegs.y + 13
         kegs.fuse = 0.1
-        Driver.waitUntil("the wound", 1, function() return level.hearts == 2 end)
+        Driver.waitUntil("the wound", 1, function() return Driver.life(level) == 5 end)
     end },
     { "a shot sets off kegs and breaks pots at once", function()
         for _, kind in ipairs({ "kegs", "pots" }) do
@@ -443,7 +443,7 @@ return {
         end
     end },
     { "the iron spikes wound the horse, but wooden fences do not", function()
-        for ux, hearts in pairs({ [13.85] = 2, [6.25] = 3 }) do
+        for ux, hearts in pairs({ [13.85] = 5, [6.25] = 6 }) do
             local level = open()
             level.x, level.y = Map.at(ux - 0.25, 2.6)
             level.aim = math.pi / 2
@@ -452,7 +452,7 @@ return {
             Driver.wait(1)
             Driver.release("k")
             Driver.release("f")
-            assert(level.hearts == hearts, level.hearts .. " hearts at the fence at " .. ux)
+            assert(Driver.life(level) == hearts, Driver.life(level) .. " left at the fence at " .. ux)
         end
     end },
     { "a lap breaks the crates inside the ring", function()
@@ -517,7 +517,7 @@ return {
         Driver.waitUntil("the throw", 2, function() return level.pots[1] end)
         Driver.waitUntil("the cloud", 2, function() return level.clouds[1] end)
         assert(level:slowed(), "it missed a horse that stood still")
-        assert(level.hearts == 3, "the pot itself hurt")
+        assert(Driver.life(level) == 6, "the pot itself hurt")
         Driver.waitUntil("the cloud to clear", 6, function() return not level:slowed() end)
     end },
     { "a pot misses a rider who moves on, and killing the thrower first stops the throw", function()
@@ -545,20 +545,45 @@ return {
         level.enemies = { man }
         Driver.waitUntil("him to rear", 1, function() return man.aiming end)
         Driver.waitUntil("the charge", 2, function() return man.charge end)
-        assert(level.hearts == 3, "hurt before the charge")
-        Driver.waitUntil("the wound", 3, function() return level.hearts == 2 end)
+        assert(Driver.life(level) == 6, "hurt before the charge")
+        Driver.waitUntil("the wound", 3, function() return Driver.life(level) == 5 end)
         assert(not man.charge and man.rest > 1, "no rest after the charge")
         Driver.wait(1.5)
-        assert(level.hearts == 2, "hurt again while he rested")
+        assert(Driver.life(level) == 5, "hurt again while he rested")
     end },
-    { "a horseman turns too slowly to follow a rider who steps aside", function()
+    { "a horseman fixes his direction as he rears, so a rider who steps aside is missed", function()
         local level = open()
         local man = horseman(level.x + 120, level.y)
         level.enemies = { man }
-        Driver.waitUntil("him to be close", 4, function() return man.charge and man.x < level.x + 45 end)
-        level.y = level.y - 45
+        Driver.waitUntil("the rearing", 2, function() return man.aiming end)
+        local heading = man.heading
+        level.x, level.y = level.x, level.y + 45
+        Driver.waitUntil("the charge", 2, function() return man.charge end)
+        local x, y = man.x, man.y
         Driver.waitUntil("the end of the charge", 4, function() return not man.charge end)
-        assert(level.hearts == 3, "he turned on the spot")
+        assert(man.heading == heading, "he turned")
+        assert(math.abs((man.x - x) * math.sin(heading) - (man.y - y) * math.cos(heading)) < 0.01, "not straight")
+        assert(math.abs(man.x - (x - 165)) < 3, "he charged " .. (x - man.x) .. " px")
+        assert(Driver.life(level) == 6, "he turned on the spot")
+    end },
+    { "a charge keeps one direction from the rearing to the end, however the rider circles", function()
+        local level = open()
+        local man = horseman(level.x + 120, level.y)
+        level.enemies = { man }
+        Driver.waitUntil("the rearing", 2, function() return man.aiming end)
+        local heading, facing, x, y = man.heading, man.facing, man.x, man.y
+        Driver.hold("f")
+        Driver.hold("k")
+        local frames = 0
+        Driver.waitUntil("the end of the charge", 4, function()
+            frames = frames + 1
+            assert(man.heading == heading and man.facing == facing, "he turned")
+            local off = (man.x - x) * math.sin(heading) - (man.y - y) * math.cos(heading)
+            assert(math.abs(off) < 0.01, "off his line by " .. off)
+            return frames > 1 and not man.aiming and not man.charge
+        end)
+        Driver.release("k")
+        Driver.release("f")
     end },
     { "stakes and caltrops stop a charging horseman, and then a lap kills him", function()
         for _, trap in ipairs({ "cuma", "caltrops" }) do
@@ -588,11 +613,11 @@ return {
         gunner.kind, gunner.reload = "gun", 0
         level.enemies = { gunner }
         Driver.waitUntil("the warning", 1, function() return gunner.aiming end)
-        Driver.waitUntil("the hit", 4, function() return level.hearts == 2 end)
+        Driver.waitUntil("the hit", 4, function() return Driver.life(level) == 5 end)
     end },
-    { "three spear wounds lose, and Retry starts again", function()
+    { "six spear wounds lose, a plate and five hearts, and Retry starts again", function()
         local level = open()
-        for _ = 1, 3 do
+        for _ = 1, 6 do
             level.enemies = { still(level.x, level.y), still(2000, 336) }
             Driver.wait(1.6)
         end
@@ -600,6 +625,6 @@ return {
         level.enemies = {}
         Driver.wait(2)
         Driver.confirm()
-        Driver.waitUntil("a fresh start", 5, function() return level.hearts == 3 end)
+        Driver.waitUntil("a fresh start", 5, function() return Driver.life(level) == 6 end)
     end },
 }

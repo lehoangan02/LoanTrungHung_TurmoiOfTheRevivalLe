@@ -92,6 +92,9 @@ function Pause:choose()
     local LevelEnum = require("Game.Levels.LevelEnum")
     self:toggle()
     if option == "Restart level" and GameManager.currentLevelEnum then
+        -- A level with modes keeps the one being played: to change it, leave to the level list
+        local level = GameManager.currentLevel
+        if level.modes and not level.choosing then level.keepMode = true end
         GameManager:loadLevel(GameManager.currentLevelEnum)
     elseif option == "Main menu" then
         GameManager:loadLevel(LevelEnum.StartMenu)

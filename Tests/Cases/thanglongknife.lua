@@ -1,4 +1,5 @@
--- The knife a man holds in his free hand when touching him hurts the horse, and the touch that hurts
+-- The weapon a man shows when touching him hurts the horse (a spearman's lowered spear, the others' knife), and the
+-- touch that hurts
 local Driver = require("Tests.Driver")
 
 local function open()
@@ -30,7 +31,7 @@ local HURTS = { unaware = false, grace = false, noticed = true, lost = true, stu
 local ORDER = { "unaware", "grace", "noticed", "lost", "stunned", "bush" }
 
 return {
-    { "a man holds a knife exactly when his touch hurts: once noticed, not in grace, not stunned, never in a bush", function()
+    { "a man shows his weapon exactly when his touch hurts: once noticed, not in grace, not stunned, never in a bush", function()
         local level = open()
         for _, kind in ipairs(KINDS) do
             for _, state in ipairs(ORDER) do
@@ -46,7 +47,7 @@ return {
             assert(not level:touchHurts(enemy), "a horseman hurts by touch when " .. state)
         end
     end },
-    { "the knife slides out over 0.15 s once touching hurts, and not before", function()
+    { "the knife or spear moves out over 0.15 s once touching hurts, and not before", function()
         local level = open()
         local unaware = man(level, "spear", "unaware", level.x + 40, level.y)
         assert(level:knifeAmount(unaware) == nil, "a knife on an unaware man")
@@ -65,10 +66,10 @@ return {
                 level.enemies = { enemy }
                 level.x, level.y = enemy.x, enemy.y
                 local expected = level:touchHurts(enemy)
-                local before = level.hearts
+                local before = Driver.life(level)
                 level.safeFor = 0
                 Driver.step()
-                local lost = before - level.hearts
+                local lost = before - Driver.life(level)
                 assert(lost == (expected and 1 or 0), kind .. " " .. state .. " lost " .. lost .. " hearts")
             end
         end
@@ -77,9 +78,9 @@ return {
             local enemy = man(level, "horse", state, level.x, level.y)
             level.enemies = { enemy }
             level.safeFor = 0
-            local before = level.hearts
+            local before = Driver.life(level)
             Driver.step()
-            assert(level.hearts == before, "a horseman in " .. state .. " cost a heart")
+            assert(Driver.life(level) == before, "a horseman in " .. state .. " cost a heart")
         end
     end },
 }
