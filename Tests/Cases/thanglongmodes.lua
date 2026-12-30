@@ -259,6 +259,38 @@ return {
             assert(level:stage() == want, want .. ": " .. level:stage())
         end
     end },
+    { "the stage's name is in the middle of its sign, in both fonts", function()
+        local FontLoader = require("Game.Fonts.FontLoader")
+        local before = FontLoader.choice
+        local ok, problem = pcall(function()
+            love.window.setMode(720, 720, { vsync = 0 })
+            love.resize(720, 720)
+            for _, choice in ipairs({ "Itim", "Geo" }) do
+                FontLoader.choice = choice == "Geo" and choice or nil
+                Driver.openLevel("ThangLong")
+                Driver.wait(4)
+                local shot
+                love.graphics.captureScreenshot(function(image) shot = image end)
+                Driver.draw()
+                -- The sign runs from 2 to 18 down the screen, 3 pixels to each. Ink in the T and h of "The":
+                local dpi = shot:getHeight() / 720
+                local top, bottom
+                for y = 7 * dpi, 53 * dpi do
+                    for x = 30 * dpi, 75 * dpi do
+                        local red, green, blue = shot:getPixel(math.floor(x), math.floor(y))
+                        if red + green + blue < 0.6 then top, bottom = top or y, y + 1 end
+                    end
+                end
+                assert(top, choice .. ": no name")
+                local above, below = top / dpi - 6, 54 - bottom / dpi
+                assert(math.abs(above - below) <= 3, choice .. ": " .. above .. " above, " .. below .. " below")
+            end
+        end)
+        FontLoader.choice = before
+        love.window.setMode(BASE_W, BASE_H, { vsync = 0 })
+        love.resize(BASE_W, BASE_H)
+        assert(ok, problem)
+    end },
     { "the other levels have their hearts as before: no armor and no question", function()
         for _, name in ipairs({ "ThiNai", "CourierRide", "ElephantCharge", "OctopusArm" }) do
             Driver.openLevel(name, true, "ask")

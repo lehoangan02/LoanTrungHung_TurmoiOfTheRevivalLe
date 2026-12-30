@@ -1911,7 +1911,7 @@ function Level:paint()
         local filled = i <= self.jumps and 1 or i == self.jumps + 1 and self.mending / JUMP_BACK or nil
         Art.horseshoe(BASE_W - 2 - 15 * (JUMPS - i + 1) + 7, plated and 39 or 27, filled)
     end
-    Kit.text(stage, 8, 2, { align = "left", width = 150, size = 11 })
+    Kit.text(stage, 8, 10, { align = "left", width = 150, size = 11, middle = true })
 end
 
 return Level

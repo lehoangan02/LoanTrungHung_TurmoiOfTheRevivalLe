@@ -27,7 +27,33 @@ local function font(name, size)
     return fonts[key]
 end
 
--- Text in 240x240 coordinates. options: size, font, align ("left", "center", "right"), color, width
+-- Where the middle of the tall letters is, in pixels below the top of the line. Fonts differ in this, and in whether H or
+-- h is taller, so it is read once off a drawn "Hh" for each font.
+local middles = setmetatable({}, { __mode = "k" })
+local function middleOf(face)
+    if not middles[face] then
+        local wide, high = face:getWidth("Hh") + 4, face:getHeight() + 4
+        local canvas = love.graphics.newCanvas(wide, high, { dpiscale = 1 })
+        love.graphics.push("all")
+        love.graphics.reset()
+        love.graphics.setCanvas(canvas)
+        love.graphics.setFont(face)
+        love.graphics.print("Hh", 0, 0)
+        love.graphics.pop()
+        local data, top, bottom = canvas:newImageData(), nil, nil
+        for y = 0, high - 1 do
+            for x = 0, wide - 1 do
+                local _, _, _, alpha = data:getPixel(x, y)
+                if alpha > 0.5 then top, bottom = top or y, y + 1 end
+            end
+        end
+        middles[face] = top and (top + bottom) / 2 or face:getHeight() / 2
+    end
+    return middles[face]
+end
+
+-- Text in 240x240 coordinates. options: size, font, align ("left", "center", "right"), color, width, middle (y is the
+-- middle of the tall letters, not the top of the line)
 function Kit.text(text, x, y, options)
     options = options or {}
     -- Fonts are loaded at the size they end up on screen, so they stay sharp
@@ -36,6 +62,7 @@ function Kit.text(text, x, y, options)
     local width = options.width or 232
     local align = options.align or "center"
     local left = align == "center" and x - width / 2 or align == "right" and x - width or x
+    if options.middle then y = math.floor(y * scale - middleOf(face) + 0.5) / scale end
     love.graphics.setFont(face)
     love.graphics.setColor(options.color or { 0, 0, 0, 1 })
     love.graphics.push()
