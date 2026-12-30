@@ -101,7 +101,9 @@ circle.
 - **What is drawn is what happens.** The ring, its colors, the trail, the ride, who is caught, which kegs and pots go off and
   who notices all follow the bent path. A man left outside the bend is safe.
 - **Beside a wall or a gate the circle moves off it.** While aiming, where the circle could not close, it stays at the nearest
-  direction where it can, and swings across to the other side once that one is nearer.
+  direction where it can, and slides quickly across to the other side once that one is nearer. It never jumps there. With a
+  little more room it draws in instead, and swings all the way round without stopping.
+- **A fence barred behind him counts as a wall wherever the circle points.** Its middle never goes back over the stakes.
 - **Too tight is no circle.** Where the path would have to pull in to less than half its size, he is stopped. This can still
   happen deep in a corner. Aiming stops only when the middle of the ring would be so far out in the water that no bend could
   save it.

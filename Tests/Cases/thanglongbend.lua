@@ -309,6 +309,38 @@ case("nobody gets round the shut gates of the fort, or out through its walls", f
     end)
 end)
 
+case("aiming beside closed stakes or a fort wall, the ring never flips past them, sticks early or pops", function()
+    local west = Map.sections[2].west
+    local wall = Map.at(Map.fort.left + Map.fort.wall, 0)
+    for _, from in ipairs({ { 7.5, west, "stakes" }, { 27.6, wall, "wall" } }) do
+        local level = open(from[1], 4.1)
+        if from[3] == "wall" then level:shutFort(1) end
+        for _, off in ipairs({ 14, 22, 27, 34, 45, 60 }) do
+            for _, uy in ipairs({ 2.6, 4.1 }) do
+                for _, way in ipairs({ -1, 1 }) do
+                    level.x, level.y = from[2] + off, select(2, Map.at(0, uy))
+                    if Map.canRide(level.x, level.y, level.breakables) then
+                        level.geo, level.wanted, level.aimed, level.sliding, level.aim = nil, nil, nil, nil, 0
+                        local name = string.format("%s +%d, %.1f", from[3], off, uy)
+                        local px, py, ppath
+                        for _ = 1, 126 do
+                            level:swing(way * TURN / 126)
+                            level:slide(1 / 60, way * TURN / 126)
+                            assert(level:ringNow() > from[2], name .. ": the middle is past it")
+                            local cx, cy, path = level:ringDrawn()
+                            local gone = px and Ring.apart(px, py, ppath, cx, cy, path) or 0
+                            assert(gone < 14, string.format("%s: the drawn ring popped %.0f px", name, gone))
+                            px, py, ppath = cx, cy, path
+                        end
+                        for _ = 1, 15 do level:slide(1 / 60, 0) end
+                        assert(not level.sliding, name .. ": still sliding")
+                    end
+                end
+            end
+        end
+    end
+end)
+
 -- A jump puts him exactly where a stretch ends. There, rounding can place him inside the whole of a joined stretch and
 -- past its last piece at once, which once stopped the game.
 table.insert(cases, { "landing exactly at the end of a joined fence and bamboo is no gap in it", function()

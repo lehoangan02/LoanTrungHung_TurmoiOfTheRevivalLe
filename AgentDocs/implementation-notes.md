@@ -85,11 +85,11 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
   spokes it finds the furthest legal radius, down to `Ring.LEAST` (19, half of 38). Each angle takes the least of those within
   `2 * HALF` samples and averages that twice over `HALF` (7) to either side, which leaves no corner and never passes the legal
   radius. Where less than `LEAST` is legal the path runs into the boundary, and that stops him. What bends it is
-  `Level:hard` (walls, shut doors, for a middle east of a barred fence its solids and stakes, and what is only brushed) plus
+  `Level:hard` (walls, shut doors, for a horse or middle east of a barred fence its solids and stakes, and what is only brushed) plus
   the water and map ends in `Map.canRide`. Everything else is left to the jump.
 - **The ring is its middle plus its path.** `Level:fit(aim)` puts the middle where the path round it passes through the horse
   (bisection, using `Ring.radius`, which looks only at the spokes that matter), and `Ring.pin` draws the path in where no
-  middle fits exactly. `Level:geometry` keeps the result while he rides and after he lets go. `Level:ringNow` is what
+  middle fits exactly. Beside a wall `fit` first brings the middle in as far as `Level:closes` needs. `Level:geometry` keeps the result while he rides and after he lets go. `Level:ringNow` is what
   riding, marks, drawing, the strike, noticing and `Strike.lua` all read.
 - Aiming (`Level:swing`) stops where `Ring.inMap` fails: the middle further out than `Map.EDGE - Ring.LEAST`.
 - **Stopping areas** (`Map.lua`): each solid's rectangle is the drawn base of its art, and `Map.blocks` stops the horse's
@@ -101,8 +101,11 @@ Design: [thang-long.md](../Documents/Design/thang-long.md). Code in `Game/Levels
   across a corner too thin for the marks' samples to see.
 - **Walls while aiming:** `Level:settle` turns the aim to the nearest of 63 angles whose ring `Level:closes` (middle at least
   `Ring.LEAST + 0.25` from a wall, shut gate, barred fence or map end). Each angle is judged once per horse position
-  (`level.settled`). `level.wanted` keeps where the crank points while the ring is held off. `Level:geometry` settles too, so
+  (`level.settled`), and the edge of the open side is then narrowed down between two of them. `closes` also refuses a middle
+  west of a barred fence the horse is east of. `level.wanted` keeps where the crank points while the ring is held off. `Level:geometry` settles too, so
   read `level.aim` after it.
+- **Sliding:** where the ring moves further in a frame than the crank swung it, `Level:slide` makes the drawn ring take `SLIDE`
+  (0.18 s) to get there. Only drawing reads it (`Level:ringDrawn`); riding uses `ringNow` and ends the slide.
 - Jumping: `Jump.stretches` samples the bent path every `Jump.STEP`. `Level:ride`, `Level:marks` and `Level:stopAt` all read it,
   so they cannot disagree. A stretch can be jumped (`can`) when only soft solids and `Map.HIGH` kinds (`cuma`, `boulder`,
   `crate`, `barricade`) block it, of any length; `cost` is 2 with any of the latter. `Map.lua` marks what is soft. Jumpable

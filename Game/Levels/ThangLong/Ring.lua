@@ -137,6 +137,27 @@ function Ring.pin(path, a, rho)
     return pinned
 end
 
+-- How far apart two rings are, at the angle where they are furthest apart
+function Ring.apart(x1, y1, path1, x2, y2, path2)
+    local most = 0
+    for i = 0, SAMPLES - 1, 3 do
+        local more = Ring.at(path2, i * STEP) - Ring.at(path1, i * STEP)
+        local dx, dy = x2 - x1 - COS[i] * more, y2 - y1 - SIN[i] * more
+        most = math.max(most, dx * dx + dy * dy)
+    end
+    return math.sqrt(most)
+end
+
+-- The ring `share` of the way (0 to 1) from one to another, for drawing: its middle and path
+function Ring.between(x1, y1, path1, x2, y2, path2, share)
+    local path = {}
+    for i = 0, SAMPLES - 1 do
+        local from = path1 and path1[i] or Ring.RADIUS
+        path[i] = from + ((path2 and path2[i] or Ring.RADIUS) - from) * share
+    end
+    return x1 + (x2 - x1) * share, y1 + (y2 - y1) * share, path
+end
+
 -- Whether a ring round (cx, cy) has room inside the map's edges: its middle not so far out in the water (or past an
 -- end of the map) that even the tightest bend would be in deep water
 function Ring.inMap(cx, cy)

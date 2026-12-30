@@ -61,6 +61,8 @@ Level.CLOUD, Level.CLOUD_TIME = Kegs.CLOUD, Kegs.CLOUD_TIME
 local JUMPS, JUMP_BACK, LEAP_SPEED = 2, 5, 170
 -- A thing the ring reaches no further into than this is only brushed: the path bends round it
 local BRUSH = 10
+-- How long the drawn ring takes to slide to a place the crank did not swing it to, and how far off that has to be
+local SLIDE, SLIDE_FROM = 0.18, 3
 -- How high a jump goes: a wooden fence, a jump with bamboo in it, and the high jump for two (with bamboo or without). A
 -- longer one lasts longer, up to LEAP_LONGEST seconds.
 local LEAP_HEIGHT, LEAP_BAMBOO, LEAP_TALL, LEAP_LONGEST = 18, 30, 45, 0.7
@@ -188,7 +190,7 @@ function Level:reset()
     self.facing = 1
     self.killed = 0
     self.changes, self.ringCache = 0, nil -- counts what alters the obstacles
-    self.geo, self.fitted = nil, nil
+    self.geo, self.fitted, self.aimed, self.sliding = nil, nil, nil, nil
     self:freshJumps()
     self.enemies, self.shots, self.strikes, self.clouds, self.pots = {}, {}, {}, {}, {}
     self.flying, self.sets = {}, Map.sets
@@ -349,14 +351,15 @@ function Level:crack(captain, set)
         and "His armor is cracking. Once more!" or "His armor is broken. Close the circle!", 2.5)
 end
 
--- The hard boundaries near (cx, cy): the fort's walls and shut gates, and, for a ring whose middle is east of a fence
--- barred behind him, that fence, its thickets and the stakes in its gap. Water and the map's ends are in Map.canRide
--- already.
+-- The hard boundaries near (cx, cy): the fort's walls and shut gates, and, where he or the ring's middle is east of a
+-- fence barred behind him, that fence, its thickets and the stakes in its gap. Water and the map's ends are in
+-- Map.canRide already.
 function Level:walls(cx, cy)
     local reach = Level.RADIUS + 16
+    local east = math.max(cx, self.x)
     local barred = {}
     for number, section in ipairs(Map.sections) do
-        if self.barred[number] and cx > section.west then barred[section.west] = true end
+        if self.barred[number] and east > section.west then barred[section.west] = true end
     end
     local solids, breakables = {}, {}
     for _, r in ipairs(Map.solids) do
@@ -366,7 +369,7 @@ function Level:walls(cx, cy)
         end
     end
     for _, r in ipairs(self.breakables) do
-        if (r.kind == "door" or r.kind == "bar" and cx > r.x + r.w / 2) and r.x < cx + reach and r.x + r.w > cx - reach
+        if (r.kind == "door" or r.kind == "bar" and east > r.x + r.w / 2) and r.x < cx + reach and r.x + r.w > cx - reach
             and r.y < cy + reach and r.y + r.h > cy - reach then
             breakables[#breakables + 1] = r
         end
@@ -402,6 +405,9 @@ end
 function Level:closes(cx, cy)
     local least = Ring.LEAST + 0.25 -- at exactly LEAST the tightest path would graze along a wall
     if cx - Map.gate < least or Map.width - 6 - cx < least then return false end
+    for number, section in ipairs(Map.sections) do -- no ring has its middle back over a fence barred behind him
+        if self.barred[number] and self.x > section.west and cx < section.west then return false end
+    end
     local solids, breakables = self:walls(cx, cy)
     for _, list in ipairs({ solids, breakables }) do
         for _, r in ipairs(list) do
@@ -439,10 +445,11 @@ function Level:settle(aim)
     local known = self.settled
     if not (known and known.x == self.x and known.y == self.y and known.changes == self.changes
         and known.list == self.breakables) then
-        known = { x = self.x, y = self.y, changes = self.changes, list = self.breakables }
+        known = { x = self.x, y = self.y, changes = self.changes, list = self.breakables, edge = {} }
         self.settled = known
     end
     local STEP = 2 * math.pi / 63
+    local function open(a) return self:couldClose(a) and not self:blocked(a) and self:closes(self:fit(a)) end
     local at = aim / STEP
     local low = math.floor(at)
     for k = 0, 62 do
@@ -451,10 +458,23 @@ function Level:settle(aim)
             or low + 1 + (k % 2 == 0 and k / 2 or -(k + 1) / 2)
         local i = n % 63
         if known[i] == nil then
-            local a = i * STEP
-            known[i] = self:couldClose(a) and not self:blocked(a) and self:closes(self:fit(a))
+            known[i] = open(i * STEP)
         end
-        if known[i] then return aim + ((i * STEP - aim + math.pi) % (2 * math.pi) - math.pi) end
+        if known[i] then
+            -- As far from there towards the aim as it still closes, so that the ring stops without a hitch
+            local off = (i * STEP - aim + math.pi) % (2 * math.pi) - math.pi
+            local side = off > 0 and -1 or 1
+            local key = side * (i + 1)
+            if not known.edge[key] then
+                local good, bad = 0, STEP
+                for _ = 1, 3 do
+                    local middle = (good + bad) / 2
+                    if open(i * STEP + side * middle) then good = middle else bad = middle end
+                end
+                known.edge[key] = good
+            end
+            return aim + off + side * math.min(known.edge[key], math.abs(off))
+        end
     end
     return aim
 end
@@ -477,16 +497,21 @@ function Level:fit(aim)
         local solids, breakables = self:hard(cx, cy)
         return Ring.radius(cx, cy, solids, breakables, aim) < rho - 0.01
     end
-    local rho = Level.RADIUS
-    if short(rho) then
-        -- Bisect, keeping the side where the path is no closer in than rho
-        local low, high = Ring.LEAST, Level.RADIUS
+    local function wide(rho) return not self:closes(self.x + ax * rho, self.y + ay * rho) end
+    -- The furthest out that `fails` allows, up to `high`, by bisection
+    local function furthest(fails, high)
+        if not fails(high) then return high end
+        local low = Ring.LEAST
         for _ = 1, 8 do
             local middle = (low + high) / 2
-            if short(middle) then high = middle else low = middle end
+            if fails(middle) then high = middle else low = middle end
         end
-        rho = low
+        return low
     end
+    -- Beside a wall the middle comes nearer to the horse, as long as that gives the ring room to close
+    local rho = Level.RADIUS
+    if not wide(Ring.LEAST) then rho = furthest(wide, rho) end
+    rho = furthest(short, rho)
     local cx, cy = self.x + ax * rho, self.y + ay * rho
     local path = Ring.pin(self:pathAt(cx, cy), aim, rho)
     self.fitted = { aim = aim, x = self.x, y = self.y, changes = self.changes, list = self.breakables,
@@ -546,6 +571,38 @@ function Level:swing(turn)
     end
     self.aim = self:settle(want)
     self.wanted = { want = want, aim = self.aim, x = self.x, y = self.y }
+end
+
+-- While aiming, the drawn ring slides to where the ring is, if that is further off than the crank swung it: across the
+-- front of a wall, or into and out of a bend. `turn`: how far it was swung this frame.
+function Level:slide(dt, turn)
+    local cx, cy, path = self:ringNow()
+    local last = self.aimed
+    self.aimed = { cx = cx, cy = cy, path = path, x = self.x, y = self.y }
+    if not last or last.x ~= self.x or last.y ~= self.y then
+        self.sliding = nil
+        return
+    end
+    local gone = Ring.apart(last.cx, last.cy, last.path, cx, cy, path)
+    if gone > SLIDE_FROM + 2 * Level.RADIUS * math.abs(turn) then
+        local s = self.sliding
+        if s then last.cx, last.cy, last.path = Ring.between(s.cx, s.cy, s.path, last.cx, last.cy, last.path, s.share) end
+        self.sliding = { cx = last.cx, cy = last.cy, path = last.path, age = 0, share = 0 }
+    elseif self.sliding then
+        local s = self.sliding
+        s.age = s.age + dt
+        local t = s.age / SLIDE
+        s.share = t * t * (3 - 2 * t)
+        if t >= 1 then self.sliding = nil end
+    end
+end
+
+-- The middle and path of the ring as drawn: the one he is on, but for the moment it slides there
+function Level:ringDrawn()
+    local cx, cy, path = self:ringNow()
+    local s = self.sliding
+    if not s then return cx, cy, path end
+    return Ring.between(s.cx, s.cy, s.path, cx, cy, path, s.share)
 end
 
 -- Take everyone within `radius` of a point off the field. Returns them, and the captain if his armor saved him. set:
@@ -801,6 +858,7 @@ function Level:step(dt)
     if self.holdOver then self.holdOver, riding = riding or nil, false end
     if riding ~= self.riding then
         self.riding = riding
+        self.aimed, self.sliding = nil, nil
         self.lap = 0 -- letting go rubs the trail out; holding starts a new one here
     end
 
@@ -818,6 +876,7 @@ function Level:step(dt)
         self:ride((turn - keyTurn) / gear + keyLap * Level.CRANK_PER_LAP / gear)
     else
         self:swing(turn * Level.AIM_PER_CRANK)
+        self:slide(dt, turn * Level.AIM_PER_CRANK)
         self:follow(math.min(1, dt * 10))
     end
     self.beard:update(dt, Art.chin(self.x, self.y - self.height, self.facing))
@@ -1541,7 +1600,7 @@ end
 local YELLOW, ORANGE, RED = 0xffd23f, 0xff7a1a, 0xd8392b
 
 function Level:drawMarks()
-    local cx, cy, path = self:ringNow()
+    local cx, cy, path = self:ringDrawn()
     local function arc(width, from, to) line(width, along(cx, cy, path, from, to, 0.08)) end
     local shown = self:ringMarks()
     for _, mark in ipairs(shown.marks) do
@@ -1580,7 +1639,7 @@ function Level:drawMarks()
 end
 
 function Level:ring()
-    local cx, cy, path = self:ringNow()
+    local cx, cy, path = self:ringDrawn()
     local round = along(cx, cy, path, 0, 2 * math.pi, 0.1)
     local shown = self:ringMarks()
     -- The outline, faint where he cannot get to
